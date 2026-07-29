@@ -1,0 +1,12 @@
+{
+  "/api/admin/courses/route": "app/api/admin/courses/route.js",
+  "/api/courses/route": "app/api/courses/route.js",
+  "/api/courses/[id]/route": "app/api/courses/[id]/route.js",
+  "/api/courses/[id]/modules/route": "app/api/courses/[id]/modules/route.js",
+  "/admin/analytics/page": "app/admin/analytics/page.js",
+  "/admin/certificates/page": "app/admin/certificates/page.js",
+  "/admin/announcements/page": "app/admin/announcements/page.js",
+  "/admin/courses/page": "app/admin/courses/page.js",
+  "/teacher/courses/new/page": "app/teacher/courses/new/page.js",
+  "/teacher/courses/[id]/page": "app/teacher/courses/[id]/page.js"
+}
