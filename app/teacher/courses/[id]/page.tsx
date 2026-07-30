@@ -214,6 +214,7 @@ function LessonRow({ lesson: l, onChange }: { lesson: Lesson; onChange: () => vo
   const [expanded, setExpanded] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadingAudio, setUploadingAudio] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   async function deleteLesson() {
@@ -275,6 +276,37 @@ function LessonRow({ lesson: l, onChange }: { lesson: Lesson; onChange: () => vo
     onChange();
   }
 
+  async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    setUploadError(null);
+
+    try {
+      const { fileUrl } = await uploadFileToStorage(file);
+      await fetch(`/api/lessons/${l.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ videoUrl: fileUrl }),
+      });
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Video upload failed.");
+    } finally {
+      setUploadingVideo(false);
+      e.target.value = "";
+      onChange();
+    }
+  }
+
+  async function removeVideo() {
+    await fetch(`/api/lessons/${l.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ videoUrl: null }),
+    });
+    onChange();
+  }
+
   async function removeAttachment(attId: string) {
     await fetch(`/api/attachments/${attId}`, { method: "DELETE" });
     onChange();
@@ -321,11 +353,34 @@ function LessonRow({ lesson: l, onChange }: { lesson: Lesson; onChange: () => vo
       {expanded && (
         <div className="mt-4 space-y-4 border-t border-deep/10 pt-4">
           {l.content && <p className="text-sm text-ink/70">{l.content}</p>}
-          {l.videoUrl && (
-            <p className="text-xs text-ink/60">
-              Video: <span className="font-mono">{l.videoUrl}</span>
+
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-deep">
+              🎬 Lesson Video
             </p>
-          )}
+            {l.videoUrl ? (
+              <div className="flex items-center gap-3">
+                <video src={l.videoUrl} controls className="h-24 rounded-lg" preload="metadata" />
+                <button
+                  onClick={removeVideo}
+                  className="focus-ring shrink-0 text-xs font-semibold text-red-500 hover:text-red-700"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
+                {uploadingVideo ? "Uploading…" : "＋ Upload video file"}
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  className="hidden"
+                  disabled={uploadingVideo}
+                  onChange={handleVideoUpload}
+                />
+              </label>
+            )}
+          </div>
 
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-deep">

@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 const adminNav: NavItem[] = [
   { href: "/admin", label: "Overview", icon: "📊" },
   { href: "/admin/courses", label: "Courses", icon: "📚" },
+  { href: "/admin/live-classes", label: "Live Classes", icon: "🔴" },
   { href: "/admin/students", label: "Students", icon: "🎓" },
   { href: "/admin/teachers", label: "Teachers", icon: "🧑‍🏫" },
   { href: "/admin/certificates", label: "Certificates", icon: "📜" },

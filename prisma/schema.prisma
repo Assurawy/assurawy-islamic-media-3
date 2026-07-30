@@ -181,14 +181,14 @@ model LiveAttendance {
 }
 
 model Quiz {
-  id               String        @id @default(cuid())
-  title            String
-  passingScore     Int           @default(60)
+  id              String        @id @default(cuid())
+  title           String
+  passingScore    Int           @default(60)
   timeLimitMinutes Int?
-  lessonId         String        @unique
-  questions        Question[]
-  lesson           Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  attempts         QuizAttempt[]
+  lessonId        String        @unique
+  questions    Question[]
+  lesson       Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  attempts     QuizAttempt[]
 }
 
 model Question {
@@ -206,19 +206,19 @@ model Question {
 }
 
 model QuizAttempt {
-  id               String   @id @default(cuid())
-  studentId        String
-  quizId           String
-  answers          Json
-  score            Int
-  maxScore         Int
-  percentage       Int
-  passed           Boolean
+  id              String   @id @default(cuid())
+  studentId       String
+  quizId          String
+  answers         Json
+  score           Int
+  maxScore        Int
+  percentage      Int
+  passed          Boolean
   timeTakenSeconds Int?
-  autoSubmitted    Boolean  @default(false)
-  submittedAt      DateTime @default(now())
-  quiz             Quiz     @relation(fields: [quizId], references: [id])
-  student          User     @relation(fields: [studentId], references: [id])
+  autoSubmitted   Boolean  @default(false)
+  submittedAt     DateTime @default(now())
+  quiz        Quiz     @relation(fields: [quizId], references: [id])
+  student     User     @relation(fields: [studentId], references: [id])
 
   @@index([studentId, quizId])
 }
@@ -401,7 +401,6 @@ model ActivityLog {
   userId      String?
   action      String
   description String?
-  details     Json?    // <-- An kara wannan filin
   ipAddress   String?
   createdAt   DateTime @default(now())
   user        User?    @relation(fields: [userId], references: [id])
@@ -410,20 +409,20 @@ model ActivityLog {
 }
 
 model SiteSettings {
-  id                 String   @id @default("default")
-  siteName           String   @default("Assurawy Islamic Media")
-  siteTagline        String   @default("Designing Da'wah with Excellence")
-  logoUrl            String   @default("/logo.png")
-  faviconUrl         String?
-  primaryColor       String   @default("#D4AF37")
-  secondaryColor     String   @default("#1B2A4A")
-  fontFamily         String   @default("Inter")
-  defaultLanguage    String   @default("ha")
-  supportEmail       String?
-  emailNotifications Boolean  @default(true)
-  maintenanceMode    Boolean  @default(false)
-  allowRegistration  Boolean  @default(true)
-  updatedAt          DateTime @updatedAt
+  id                String   @id @default("default")
+  siteName          String   @default("Assurawy Islamic Media")
+  siteTagline       String   @default("Designing Da'wah with Excellence")
+  logoUrl           String   @default("/logo.png")
+  faviconUrl        String?
+  primaryColor      String   @default("#D4AF37")
+  secondaryColor    String   @default("#1B2A4A")
+  fontFamily        String   @default("Inter")
+  defaultLanguage   String   @default("ha")
+  supportEmail      String?
+  emailNotifications Boolean @default(true)
+  maintenanceMode   Boolean  @default(false)
+  allowRegistration Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
 }
 
 enum Role {

@@ -28,6 +28,7 @@ export default function QuizBuilderPage() {
   const [quizId, setQuizId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [passingScore, setPassingScore] = useState(60);
+  const [timeLimitMinutes, setTimeLimitMinutes] = useState<number | "">("");
   const [questions, setQuestions] = useState<Question[]>([blankQuestion()]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -41,6 +42,9 @@ export default function QuizBuilderPage() {
       setQuizId(data.quiz.id);
       setTitle(data.quiz.title);
       setPassingScore(data.quiz.passingScore);
+      setTimeLimitMinutes(
+        typeof data.quiz.timeLimitMinutes === "number" ? data.quiz.timeLimitMinutes : ""
+      );
       setQuestions(
         data.quiz.questions.map((q: any) => ({
           id: q.id,
@@ -102,6 +106,7 @@ export default function QuizBuilderPage() {
     const payload = {
       title,
       passingScore,
+      timeLimitMinutes: timeLimitMinutes === "" ? null : timeLimitMinutes,
       questions: questions.map((q) => ({
         id: q.id,
         type: q.type,
@@ -187,6 +192,22 @@ export default function QuizBuilderPage() {
                 onChange={(e) => setPassingScore(Number(e.target.value))}
                 className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
               />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">
+                Time Limit (minutes)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={timeLimitMinutes}
+                onChange={(e) =>
+                  setTimeLimitMinutes(e.target.value === "" ? "" : Number(e.target.value))
+                }
+                placeholder="No limit"
+                className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
+              />
+              <p className="mt-1 text-xs text-ink/45">Leave blank for no time limit.</p>
             </div>
           </div>
         </div>
