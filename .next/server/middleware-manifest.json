@@ -10,15 +10,30 @@
       "page": "/",
       "matchers": [
         {
-          "regexp": "^/.*$",
-          "originalSource": "/:path*"
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/dashboard(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$",
+          "originalSource": "/dashboard/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$",
+          "originalSource": "/admin/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/teacher(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$",
+          "originalSource": "/teacher/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/api\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(.json)?[\\/#\\?]?$",
+          "originalSource": "/api/admin/:path*"
         }
       ],
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "development",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "DLXPJnB+/96zEaUrsPtuFOZ1zar1j0p5NiPr/8FACSM="
+        "__NEXT_BUILD_ID": "69Gm0SiS8WG657DGaAOAf",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "gSE5TP8wJp2efNDDKsnfAhYDBpnouKz3ekR3XnhrVvw=",
+        "__NEXT_PREVIEW_MODE_ID": "f5707a69b11ccf4b3d58fc0538bd3d83",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "f38288c224c9b116866896a5e80f8dd94055bf6e567cd51b416335e5ace89606",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "a9a1c8eecb576e7250314759b1d6fe94aa1ef98ade5d8b7831d194abc435286a"
       }
     }
   },
