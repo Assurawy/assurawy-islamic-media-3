@@ -33,9 +33,14 @@ export async function POST(req: NextRequest) {
     "audio/mp4",
     "audio/x-m4a",
     "audio/aac",
+    "image/png",
+    "image/jpeg",
+    "image/jpg",
+    "image/webp",
+    "image/svg+xml",
   ];
   if (!allowed.includes(contentType)) {
-    return NextResponse.json({ error: "Only PDF, MP4/WebM video, or audio files are allowed." }, { status: 415 });
+    return NextResponse.json({ error: "Only PDF, images, MP4/WebM video, or audio files are allowed." }, { status: 415 });
   }
 
   const { uploadUrl, publicUrl } = await createPresignedUpload(fileName, contentType);

@@ -157,6 +157,7 @@ function ModuleCard({
   onChange: () => void;
 }) {
   const [addingLesson, setAddingLesson] = useState(false);
+  const [autoExpandId, setAutoExpandId] = useState<string | null>(null);
 
   async function deleteModule() {
     if (!confirm(`Delete module "${m.title}" and all its lessons?`)) return;
@@ -182,7 +183,7 @@ function ModuleCard({
         {m.lessons
           .sort((a, b) => a.order - b.order)
           .map((l) => (
-            <LessonRow key={l.id} lesson={l} onChange={onChange} />
+            <LessonRow key={l.id} lesson={l} onChange={onChange} autoExpand={l.id === autoExpandId} />
           ))}
         {m.lessons.length === 0 && (
           <p className="text-sm text-ink/45">No lessons in this module yet.</p>
@@ -192,8 +193,9 @@ function ModuleCard({
       {addingLesson ? (
         <AddLessonForm
           moduleId={m.id}
-          onDone={() => {
+          onDone={(lessonId) => {
             setAddingLesson(false);
+            if (lessonId) setAutoExpandId(lessonId);
             onChange();
           }}
           onCancel={() => setAddingLesson(false)}
@@ -210,8 +212,21 @@ function ModuleCard({
   );
 }
 
-function LessonRow({ lesson: l, onChange }: { lesson: Lesson; onChange: () => void }) {
+function LessonRow({
+  lesson: l,
+  onChange,
+  autoExpand,
+}: {
+  lesson: Lesson;
+  onChange: () => void;
+  autoExpand?: boolean;
+}) {
   const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (autoExpand) setExpanded(true);
+  }, [autoExpand]);
+
   const [uploading, setUploading] = useState(false);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
@@ -325,7 +340,7 @@ function LessonRow({ lesson: l, onChange }: { lesson: Lesson; onChange: () => vo
         <div className="flex flex-wrap items-center gap-2">
           {l.videoUrl && <Badge tone="emerald">Video</Badge>}
           {l.audioUrl && <Badge tone="emerald">🎙️ Audio</Badge>}
-          {l.attachments.length > 0 && <Badge tone="gold">{l.attachments.length} PDF</Badge>}
+          {l.attachments.length > 0 && <Badge tone="gold">{l.attachments.length} file{l.attachments.length > 1 ? "s" : ""}</Badge>}
           {l.quiz ? (
             <Link
               href={`/teacher/lessons/${l.id}/quiz`}
@@ -412,37 +427,45 @@ function LessonRow({ lesson: l, onChange }: { lesson: Lesson; onChange: () => vo
 
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-deep">
-              PDF Attachments
+              PDF & Image Attachments
             </p>
             <ul className="space-y-1.5">
-              {l.attachments.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
-                  <a
-                    href={a.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="truncate text-emerald hover:text-deep"
-                  >
-                    📄 {a.fileName}
-                  </a>
-                  <button
-                    onClick={() => removeAttachment(a.id)}
-                    className="focus-ring shrink-0 text-xs text-red-500 hover:text-red-700"
-                  >
-                    Remove
-                  </button>
-                </li>
-              ))}
+              {l.attachments.map((a) => {
+                const isImage = /\.(png|jpe?g|webp|svg)$/i.test(a.fileUrl);
+                return (
+                  <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
+                    <a
+                      href={a.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 truncate text-emerald hover:text-deep"
+                    >
+                      {isImage ? (
+                        <img src={a.fileUrl} alt={a.fileName} className="h-8 w-8 rounded object-cover" />
+                      ) : (
+                        "📄"
+                      )}
+                      {a.fileName}
+                    </a>
+                    <button
+                      onClick={() => removeAttachment(a.id)}
+                      className="focus-ring shrink-0 text-xs text-red-500 hover:text-red-700"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                );
+              })}
               {l.attachments.length === 0 && (
-                <li className="text-xs text-ink/45">No PDFs attached yet.</li>
+                <li className="text-xs text-ink/45">No PDFs or images attached yet.</li>
               )}
             </ul>
 
             <label className="focus-ring mt-3 inline-block cursor-pointer rounded-full border border-deep/15 px-4 py-2 text-xs font-semibold text-deep hover:border-emerald hover:text-emerald">
-              {uploading ? "Uploading…" : "Upload PDF"}
+              {uploading ? "Uploading…" : "Upload PDF or Image"}
               <input
                 type="file"
-                accept="application/pdf"
+                accept="application/pdf,image/png,image/jpeg,image/webp,image/svg+xml"
                 className="hidden"
                 onChange={handleFileUpload}
                 disabled={uploading}
@@ -499,14 +522,16 @@ function AddLessonForm({
   onCancel,
 }: {
   moduleId: string;
-  onDone: () => void;
+  onDone: (lessonId?: string) => void;
   onCancel: () => void;
 }) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -525,17 +550,34 @@ function AddLessonForm({
     }
   }
 
+  async function handleAudioUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAudio(true);
+    setUploadError(null);
+    try {
+      const { fileUrl } = await uploadFileToStorage(file);
+      setAudioUrl(fileUrl);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Audio upload failed.");
+    } finally {
+      setUploadingAudio(false);
+      e.target.value = "";
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     setSubmitting(true);
-    await fetch(`/api/modules/${moduleId}/lessons`, {
+    const res = await fetch(`/api/modules/${moduleId}/lessons`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, content, videoUrl }),
+      body: JSON.stringify({ title, content, videoUrl, audioUrl }),
     });
+    const data = await res.json().catch(() => ({}));
     setSubmitting(false);
-    onDone();
+    onDone(data?.lesson?.id);
   }
 
   return (
@@ -588,6 +630,34 @@ function AddLessonForm({
           </div>
         )}
       </div>
+      <div>
+        {audioUrl ? (
+          <div className="flex items-center gap-3">
+            <audio src={audioUrl} controls className="h-9 flex-1" preload="metadata" />
+            <button
+              type="button"
+              onClick={() => setAudioUrl("")}
+              className="focus-ring shrink-0 text-xs font-semibold text-red-500 hover:text-red-700"
+            >
+              Remove
+            </button>
+          </div>
+        ) : (
+          <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 bg-white px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
+            {uploadingAudio ? "Uploading…" : "＋ Upload audio recording"}
+            <input
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              disabled={uploadingAudio}
+              onChange={handleAudioUpload}
+            />
+          </label>
+        )}
+      </div>
+      <p className="text-xs text-ink/45">
+        PDF and image attachments can be added right after you save the lesson below.
+      </p>
       <div className="flex gap-2">
         <button
           type="submit"
