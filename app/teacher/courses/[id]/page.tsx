@@ -506,6 +506,24 @@ function AddLessonForm({
   const [content, setContent] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    setUploadError(null);
+    try {
+      const { fileUrl } = await uploadFileToStorage(file);
+      setVideoUrl(fileUrl);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Video upload failed.");
+    } finally {
+      setUploadingVideo(false);
+      e.target.value = "";
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -536,12 +554,40 @@ function AddLessonForm({
         rows={2}
         className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
       />
-      <input
-        value={videoUrl}
-        onChange={(e) => setVideoUrl(e.target.value)}
-        placeholder="Video URL (optional — e.g. an uploaded or hosted video link)"
-        className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
-      />
+      <div>
+        {videoUrl ? (
+          <div className="flex items-center gap-3">
+            <video src={videoUrl} controls className="h-20 rounded-lg" preload="metadata" />
+            <button
+              type="button"
+              onClick={() => setVideoUrl("")}
+              className="focus-ring shrink-0 text-xs font-semibold text-red-500 hover:text-red-700"
+            >
+              Remove
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 bg-white px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
+              {uploadingVideo ? "Uploading…" : "＋ Upload video file"}
+              <input
+                type="file"
+                accept="video/mp4,video/webm"
+                className="hidden"
+                disabled={uploadingVideo}
+                onChange={handleVideoUpload}
+              />
+            </label>
+            <input
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="…or paste a hosted video link instead"
+              className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
+            />
+            {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+          </div>
+        )}
+      </div>
       <div className="flex gap-2">
         <button
           type="submit"
