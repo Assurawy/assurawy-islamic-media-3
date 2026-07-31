@@ -43,6 +43,14 @@ function getClient() {
     // virtual-hosted-style (bucket.endpoint) only resolves for real AWS S3
     // or providers with wildcard DNS configured for it.
     forcePathStyle: Boolean(process.env.S3_ENDPOINT),
+    // Newer AWS SDK versions attach an x-amz-checksum-* header to every
+    // upload by default. Cloudflare R2 (and most other S3-compatible
+    // providers) don't support that newer checksum feature, which causes
+    // presigned PUT uploads to fail — showing up in the browser as a CORS
+    // error even though CORS is configured correctly, because R2 rejects
+    // the request before CORS headers are added. Restrict checksums to only
+    // when explicitly required to avoid this.
+    requestChecksumCalculation: "WHEN_REQUIRED",
     credentials: {
       accessKeyId: process.env.S3_ACCESS_KEY_ID!,
       secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
