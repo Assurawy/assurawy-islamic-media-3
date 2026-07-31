@@ -106,6 +106,15 @@ export default function QuranAcademyPage() {
               Enroll Now
             </Link>
           </div>
+
+          <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
+            <Link href="/quran-academy/memorization" className="text-[#F5D77F] hover:underline">
+              Track Memorization →
+            </Link>
+            <Link href="/quran-academy/recitation" className="text-[#F5D77F] hover:underline">
+              Submit Recitation →
+            </Link>
+          </div>
         </div>
       </section>
 

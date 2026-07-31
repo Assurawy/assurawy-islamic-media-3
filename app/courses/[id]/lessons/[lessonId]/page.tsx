@@ -58,6 +58,8 @@ export default function LessonPlayerPage() {
   } | null>(null);
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[] | null>(null);
+  const [nextLesson, setNextLesson] = useState<{ id: string; title: string } | null>(null);
+  const [previousLesson, setPreviousLesson] = useState<{ id: string; title: string } | null>(null);
 
   useEffect(() => {
     fetch(`/api/lessons/${lessonId}`)
@@ -67,6 +69,8 @@ export default function LessonPlayerPage() {
         setLesson(data.lesson);
         setCourseTitle(data.course.title);
         setCompleted(data.completed);
+        setNextLesson(data.nextLesson ?? null);
+        setPreviousLesson(data.previousLesson ?? null);
       })
       .catch((e) => setError(e.message));
   }, [lessonId]);
@@ -191,6 +195,39 @@ export default function LessonPlayerPage() {
           </button>
         )}
       </div>
+
+      {(previousLesson || nextLesson) && (
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-deep/10 pt-6">
+          {previousLesson ? (
+            <Link
+              href={`/courses/${courseId}/lessons/${previousLesson.id}`}
+              className="focus-ring flex min-w-0 flex-1 items-center gap-2 rounded-xl2 border border-deep/10 bg-white px-4 py-3 text-sm hover:border-emerald"
+            >
+              <span aria-hidden>←</span>
+              <span className="min-w-0">
+                <span className="block text-xs text-ink/45">Previous</span>
+                <span className="block truncate font-semibold text-deep">{previousLesson.title}</span>
+              </span>
+            </Link>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {nextLesson ? (
+            <Link
+              href={`/courses/${courseId}/lessons/${nextLesson.id}`}
+              className="focus-ring flex min-w-0 flex-1 items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-white px-4 py-3 text-right text-sm hover:border-emerald"
+            >
+              <span className="min-w-0">
+                <span className="block text-xs text-ink/45">Next Lesson</span>
+                <span className="block truncate font-semibold text-deep">{nextLesson.title}</span>
+              </span>
+              <span aria-hidden>→</span>
+            </Link>
+          ) : (
+            <span className="flex-1" />
+          )}
+        </div>
+      )}
 
       {lesson.quiz && (
         <div className="mt-10 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">

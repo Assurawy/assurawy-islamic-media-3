@@ -49,7 +49,7 @@ export default function DashboardUserMenu({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl bg-white shadow-xl ring-1 ring-black/5 py-1 z-50 text-slate-800">
+        <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-56 origin-top-left sm:origin-top-right rounded-xl bg-white shadow-xl ring-1 ring-black/5 py-1 z-50 text-slate-800">
           <div className="px-4 py-2.5 border-b border-slate-100">
             <p className="text-xs text-slate-500">Sannu da zuwa,</p>
             <p className="text-sm font-semibold truncate text-slate-900">{userName}</p>

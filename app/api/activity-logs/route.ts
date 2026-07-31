@@ -24,7 +24,9 @@ export async function GET(req: NextRequest) {
       take: 15,
     });
 
-    return NextResponse.json(logs);
+    return NextResponse.json(
+      logs.map((log) => ({ ...log, details: log.description }))
+    );
   } catch (error) {
     console.error("Kuskure wajen samo activity logs:", error);
     return NextResponse.json(
@@ -44,7 +46,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { action, details } = await req.json();
+    const { action, details, description } = await req.json();
 
     if (!action) {
       return NextResponse.json({ error: "Action yana da buƙata" }, { status: 400 });
@@ -54,7 +56,7 @@ export async function POST(req: NextRequest) {
       data: {
         userId: session.sub,
         action,
-        details: details || undefined,
+        description: description ?? details ?? undefined,
       },
     });
 

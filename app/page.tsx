@@ -1,39 +1,34 @@
 import Link from "next/link";
 import CourseCard, { Course } from "@/components/CourseCard";
 import { TestimonialCard, ArticleCard } from "@/components/Cards";
+import { prisma } from "@/lib/prisma";
+export const dynamic = "force-dynamic";
 
-const featuredCourses: Course[] = [
-  {
-    slug: "fiqh-101",
-    title: "Introduction to Fiqh",
-    instructor: "Ustadh Ibrahim Sani",
-    level: "Foundational",
-    modules: 4,
-    lessons: 22,
-    description:
-      "A structured path through Taharah, Salah, Zakah and Fasting, drawn from the classical texts of the four madhahib.",
-  },
-  {
-    slug: "seerah-101",
-    title: "Seerah of Prophet Muhammad ﷺ",
-    instructor: "Ustadha Maryam Bello",
-    level: "Foundational",
-    modules: 5,
-    lessons: 30,
-    description:
-      "From Birth to the Madinah period — a chronological journey through the life of the final Messenger.",
-  },
-  {
-    slug: "tarbiyyah-101",
-    title: "Islamic Tarbiyyah",
-    instructor: "Ustadh Yusuf Danladi",
-    level: "All Levels",
-    modules: 4,
-    lessons: 18,
-    description:
-      "Good character, patience, truthfulness and respect for parents — practical tarbiyyah for daily life.",
-  },
-];
+async function getFeaturedCourses(): Promise<Course[]> {
+  const courses = await prisma.course.findMany({
+    where: { published: true },
+    include: { teacher: { select: { name: true } }, modules: { include: { lessons: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
+  return courses.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    instructor: c.teacher.name,
+    level: c.level,
+    modules: c.modules.length,
+    lessons: c.modules.reduce((s, m) => s + m.lessons.length, 0),
+    description: c.description,
+  }));
+}
+
+async function getLatestArticles() {
+  return prisma.article.findMany({
+    where: { published: true },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
+}
 
 const reasons = [
   {
@@ -54,7 +49,11 @@ const reasons = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [featuredCourses, articles] = await Promise.all([
+    getFeaturedCourses(),
+    getLatestArticles(),
+  ]);
   return (
     <>
       {/* HERO SECTION */}
@@ -107,9 +106,13 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {featuredCourses.map((c) => (
-            <CourseCard key={c.slug} course={c} />
-          ))}
+          {featuredCourses.length > 0 ? (
+            featuredCourses.map((c) => <CourseCard key={c.slug} course={c} />)
+          ) : (
+            <p className="col-span-3 text-sm text-slate-400">
+              No published courses yet — check back soon.
+            </p>
+          )}
         </div>
       </section>
 
@@ -182,24 +185,21 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <ArticleCard
-              category="Tarbiyyah"
-              title="Raising Children on the Sunnah in a Digital Age"
-              excerpt="Practical guidance for instilling Islamic values at home while navigating modern technology."
-              readTime="6 min"
-            />
-            <ArticleCard
-              category="Fiqh"
-              title="Understanding the Wisdom Behind Zakah"
-              excerpt="A look at how Zakah purifies wealth and strengthens the social fabric of the Ummah."
-              readTime="5 min"
-            />
-            <ArticleCard
-              category="Seerah"
-              title="Lessons from the Hijrah for Times of Hardship"
-              excerpt="What the migration to Madinah teaches us about patience, planning and trust in Allah."
-              readTime="7 min"
-            />
+            {articles.length > 0 ? (
+              articles.map((a) => (
+                <ArticleCard
+                  key={a.id}
+                  category={a.category}
+                  title={a.title}
+                  excerpt={a.excerpt}
+                  readTime={`${a.readTimeMinutes} min`}
+                />
+              ))
+            ) : (
+              <p className="col-span-3 text-sm text-slate-400">
+                No articles published yet — check back soon.
+              </p>
+            )}
           </div>
         </div>
       </section>

@@ -1,52 +1,78 @@
 "use client";
 
-import { useState } from "react";
-import { UserPlus, Search, Mail, BookOpen, Award, Calendar, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { UserPlus, Search, Mail, BookOpen, Award, Calendar, X, Trash2 } from "lucide-react";
 export const dynamic = 'force-dynamic';
+
+type Student = {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  _count: { enrollments: number; certificates: number };
+};
+
 export default function StudentsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  // Form state
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Example data (you can connect to Prisma API route later)
-  const [students, setStudents] = useState([
-    {
-      id: "1",
-      name: "ASSURAWY",
-      email: "ASSURAWY01@GMAIL.COM",
-      enrollments: 1,
-      certificates: 1,
-      joined: "7/25/2026",
-    },
-  ]);
+  const [formData, setFormData] = useState({ name: "", email: "", password: "" });
 
-  const handleAddStudent = (e: React.FormEvent) => {
+  async function loadStudents() {
+    setLoading(true);
+    const res = await fetch("/api/admin/students");
+    const data = await res.json().catch(() => ({}));
+    setStudents(data.students ?? []);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadStudents();
+  }, []);
+
+  const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const newStudent = {
-        id: Date.now().toString(),
-        name: formData.name,
-        email: formData.email,
-        enrollments: 0,
-        certificates: 0,
-        joined: new Date().toLocaleDateString(),
-      };
+    const res = await fetch("/api/admin/students", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData),
+    });
+    const data = await res.json().catch(() => ({}));
+    setIsSubmitting(false);
 
-      setStudents([newStudent, ...students]);
-      setIsSubmitting(false);
-      setIsModalOpen(false);
-      setFormData({ name: "", email: "", password: "" });
-      alert("Student added successfully!");
-    }, 800);
+    if (!res.ok) {
+      setFormError(data.error || "Could not add student.");
+      return;
+    }
+
+    setIsModalOpen(false);
+    setFormData({ name: "", email: "", password: "" });
+    loadStudents();
+  };
+
+  const handleDelete = async (student: Student) => {
+    if (!confirm(`Delete ${student.name}? This permanently removes their enrollments, certificates, and progress. This cannot be undone.`)) {
+      return;
+    }
+    setDeletingId(student.id);
+    const res = await fetch(`/api/admin/students/${student.id}`, { method: "DELETE" });
+    setDeletingId(null);
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Could not delete student.");
+      return;
+    }
+    setStudents((prev) => prev.filter((s) => s.id !== student.id));
   };
 
   const filteredStudents = students.filter(
@@ -97,38 +123,59 @@ export default function StudentsPage() {
               <th className="p-4">Enrollments</th>
               <th className="p-4">Certificates</th>
               <th className="p-4">Joined</th>
+              <th className="p-4"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-sm">
-            {filteredStudents.length > 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-gray-500">
+                  Loading students…
+                </td>
+              </tr>
+            ) : filteredStudents.length > 0 ? (
               filteredStudents.map((student) => (
                 <tr key={student.id} className="hover:bg-gray-50 transition">
                   <td className="p-4 font-semibold text-gray-900">{student.name}</td>
-                  <td className="p-4 text-gray-600 flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-gray-400" />
-                    {student.email}
+                  <td className="p-4 text-gray-600">
+                    <span className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-gray-400" />
+                      {student.email}
+                    </span>
                   </td>
                   <td className="p-4">
                     <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                       <BookOpen className="h-3 w-3" />
-                      {student.enrollments}
+                      {student._count.enrollments}
                     </span>
                   </td>
                   <td className="p-4">
                     <span className="inline-flex items-center gap-1 rounded-full bg-yellow-50 px-2.5 py-1 text-xs font-semibold text-yellow-700">
                       <Award className="h-3 w-3" />
-                      {student.certificates}
+                      {student._count.certificates}
                     </span>
                   </td>
-                  <td className="p-4 text-gray-500 text-xs flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                    {student.joined}
+                  <td className="p-4 text-gray-500 text-xs">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                      {new Date(student.createdAt).toLocaleDateString()}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <button
+                      onClick={() => handleDelete(student)}
+                      disabled={deletingId === student.id}
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      {deletingId === student.id ? "Deleting…" : "Delete"}
+                    </button>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-gray-500">
+                <td colSpan={6} className="p-8 text-center text-gray-500">
                   No students found.
                 </td>
               </tr>
@@ -152,6 +199,9 @@ export default function StudentsPage() {
             </div>
 
             <form onSubmit={handleAddStudent} className="space-y-4">
+              {formError && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>
+              )}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">
                   Full Name
@@ -187,7 +237,8 @@ export default function StudentsPage() {
                 <input
                   type="password"
                   required
-                  placeholder="••••••••"
+                  minLength={8}
+                  placeholder="At least 8 characters"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:border-emerald-500 focus:outline-none"

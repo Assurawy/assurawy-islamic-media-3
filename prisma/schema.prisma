@@ -29,6 +29,7 @@ model User {
   settings              Json?
   activityLogs          ActivityLog[]
   announcements         Announcement[]         @relation("AnnouncementAuthor")
+  articles              Article[]
   assignmentSubmissions AssignmentSubmission[]
   certificates          Certificate[]
   coursesTaught         Course[]               @relation("TeacherCourses")
@@ -406,6 +407,23 @@ model ActivityLog {
   user        User?    @relation(fields: [userId], references: [id])
 
   @@index([userId])
+}
+
+model Article {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  category        String
+  excerpt         String
+  content         String
+  readTimeMinutes Int      @default(5)
+  authorId        String?
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  author          User?    @relation(fields: [authorId], references: [id])
+
+  @@index([published])
 }
 
 model SiteSettings {

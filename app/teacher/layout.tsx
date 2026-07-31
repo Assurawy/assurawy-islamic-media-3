@@ -7,6 +7,7 @@ const teacherNav: NavItem[] = [
   { href: "/teacher/courses", label: "My Courses", icon: "📚" },
   { href: "/teacher/courses/new", label: "New Course", icon: "➕" },
   { href: "/teacher/announcements", label: "Announcements", icon: "📣" },
+  { href: "/teacher/recitations", label: "Recitation Review", icon: "🎙️" },
 ];
 
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {

@@ -65,6 +65,22 @@ export async function GET(_req: NextRequest, { params }: Params) {
       })
     : null;
 
+  // Flatten every lesson across every module in this course, in order, so
+  // "Next Lesson" can move forward even across a module boundary.
+  const courseWithLessons = await prisma.course.findUnique({
+    where: { id: course.id },
+    include: {
+      modules: {
+        orderBy: { order: "asc" },
+        include: { lessons: { orderBy: { order: "asc" }, select: { id: true, title: true } } },
+      },
+    },
+  });
+  const flatLessons = (courseWithLessons?.modules ?? []).flatMap((m) => m.lessons);
+  const currentIndex = flatLessons.findIndex((l) => l.id === lesson.id);
+  const nextLesson = currentIndex >= 0 ? flatLessons[currentIndex + 1] ?? null : null;
+  const previousLesson = currentIndex > 0 ? flatLessons[currentIndex - 1] ?? null : null;
+
   return NextResponse.json({
     lesson: {
       id: lesson.id,
@@ -77,6 +93,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
     },
     course: { id: course.id, title: course.title },
     completed: Boolean(completed),
+    nextLesson,
+    previousLesson,
   });
 }
 

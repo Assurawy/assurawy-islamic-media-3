@@ -1,17 +1,14 @@
 import { ArticleCard } from "@/components/Cards";
-export const dynamic = 'force-dynamic';
+import { prisma } from "@/lib/prisma";
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Islamic Articles — Assurawy Islamic Media" };
 
-const articles = [
-  { category: "Tarbiyyah", title: "Raising Children on the Sunnah in a Digital Age", excerpt: "Practical guidance for instilling Islamic values at home while navigating modern technology.", readTime: "6 min" },
-  { category: "Fiqh", title: "Understanding the Wisdom Behind Zakah", excerpt: "A look at how Zakah purifies wealth and strengthens the social fabric of the Ummah.", readTime: "5 min" },
-  { category: "Seerah", title: "Lessons from the Hijrah for Times of Hardship", excerpt: "What the migration to Madinah teaches us about patience, planning and trust in Allah.", readTime: "7 min" },
-  { category: "Tafseer", title: "The Opening of Surah Al-Baqarah: An Overview", excerpt: "Exploring the early verses that describe the believers, disbelievers and hypocrites.", readTime: "8 min" },
-  { category: "Hadith", title: "The Hadith of Intentions and Its Everyday Application", excerpt: "Why 'actions are judged by intentions' reshapes how we approach daily tasks.", readTime: "4 min" },
-  { category: "Tarbiyyah", title: "Teaching Patience Through the Stories of the Prophets", excerpt: "How Qur'anic narratives model sabr for both children and adults.", readTime: "6 min" },
-];
+export default async function ArticlesPage() {
+  const articles = await prisma.article.findMany({
+    where: { published: true },
+    orderBy: { createdAt: "desc" },
+  });
 
-export default function ArticlesPage() {
   return (
     <>
       <section className="bg-deep py-16 text-cream">
@@ -25,11 +22,21 @@ export default function ArticlesPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((a) => (
-            <ArticleCard key={a.title} {...a} />
-          ))}
-        </div>
+        {articles.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {articles.map((a) => (
+              <ArticleCard
+                key={a.id}
+                category={a.category}
+                title={a.title}
+                excerpt={a.excerpt}
+                readTime={`${a.readTimeMinutes} min`}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-center text-sm text-ink/50">No articles published yet — check back soon.</p>
+        )}
       </section>
     </>
   );

@@ -94,6 +94,25 @@ export default async function DashboardPage() {
         <LiveClassesWidget userId={session.sub} />
       </div>
 
+      {/* QUR'AN ACADEMY QUICK LINKS */}
+      <div className="mt-10 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Link
+            href="/quran-academy/memorization"
+            className="focus-ring rounded-full border border-deep/15 px-4 py-2 text-sm font-semibold text-deep hover:border-emerald hover:text-emerald"
+          >
+            📖 Memorization Tracker
+          </Link>
+          <Link
+            href="/quran-academy/recitation"
+            className="focus-ring rounded-full border border-deep/15 px-4 py-2 text-sm font-semibold text-deep hover:border-emerald hover:text-emerald"
+          >
+            🎙️ Submit Recitation
+          </Link>
+        </div>
+      </div>
+
       {/* ENROLLED COURSES */}
       <div className="mt-12">
         <h2 className="font-display text-xl font-semibold text-deep">Your Courses</h2>
