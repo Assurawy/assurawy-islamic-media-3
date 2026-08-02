@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import LiveClassActions from "./LiveClassActions";
 export const dynamic = 'force-dynamic';
 export default async function LiveClassesPage() {
   const liveClasses = await prisma.liveClass.findMany({
@@ -97,6 +98,18 @@ export default async function LiveClassesPage() {
                       LIVE NOW
                     </span>
 
+                  ) : live.status === "ENDED" ? (
+
+                    <span className="bg-slate-100 text-slate-500 px-3 py-1 rounded-full text-xs font-bold">
+                      ENDED
+                    </span>
+
+                  ) : live.status === "CANCELLED" ? (
+
+                    <span className="bg-slate-100 text-slate-400 px-3 py-1 rounded-full text-xs font-bold line-through">
+                      CANCELLED
+                    </span>
+
                   ) : (
 
                     <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
@@ -111,7 +124,7 @@ export default async function LiveClassesPage() {
               </div>
 
 
-              <div className="mt-5">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
 
                 <a
                   href={live.meetingUrl}
@@ -120,6 +133,15 @@ export default async function LiveClassesPage() {
                 >
                   Join Meeting
                 </a>
+
+                <Link
+                  href={`/admin/live-classes/${live.id}/edit`}
+                  className="inline-block border border-slate-300 text-slate-700 px-5 py-2 rounded-lg text-sm hover:bg-slate-50"
+                >
+                  Edit
+                </Link>
+
+                <LiveClassActions id={live.id} title={live.title} />
 
               </div>
 

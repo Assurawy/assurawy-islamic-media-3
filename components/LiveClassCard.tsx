@@ -18,6 +18,7 @@ export default function LiveClassCard({
   title,
   meetingUrl,
   scheduledAt,
+  duration,
   status,
   teacherName,
   studentId,
@@ -29,18 +30,39 @@ export default function LiveClassCard({
   } | null>(null);
 
   const [isLive, setIsLive] = useState(status === "LIVE");
+  const [hasEnded, setHasEnded] = useState(status === "ENDED" || status === "CANCELLED");
 
   useEffect(() => {
-    const targetDate = new Date(scheduledAt).getTime();
+    if (status === "ENDED" || status === "CANCELLED") {
+      setHasEnded(true);
+      setIsLive(false);
+      return;
+    }
+
+    const startMs = new Date(scheduledAt).getTime();
+    // Previously a class stayed marked "LIVE" forever once its start time
+    // passed — there was no check for when it actually ended, so a class
+    // from last week would still show "🔴 LIVE NOW" with a working Join
+    // button today. Now it also tracks the scheduled end time
+    // (start + duration) and flips to an "ended" state once that passes.
+    const endMs = startMs + (duration || 60) * 60 * 1000;
 
     const timer = setInterval(() => {
-      const now = new Date().getTime();
-      const difference = targetDate - now;
+      const now = Date.now();
+
+      if (now >= endMs) {
+        setHasEnded(true);
+        setIsLive(false);
+        setTimeLeft(null);
+        clearInterval(timer);
+        return;
+      }
+
+      const difference = startMs - now;
 
       if (difference <= 0 || status === "LIVE") {
         setIsLive(true);
         setTimeLeft(null);
-        clearInterval(timer);
       } else {
         const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
         const minutes = Math.floor((difference / 1000 / 60) % 60);
@@ -50,7 +72,7 @@ export default function LiveClassCard({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [scheduledAt, status]);
+  }, [scheduledAt, duration, status]);
 
   // Handler lokacin da ɗalibi ya danna Join
   const handleJoinClass = async () => {
@@ -75,12 +97,14 @@ export default function LiveClassCard({
         <div className="flex justify-between items-center mb-3">
           <span
             className={`px-3 py-1 rounded-full text-xs font-bold ${
-              isLive
+              hasEnded
+                ? "bg-gray-100 text-gray-500"
+                : isLive
                 ? "bg-red-500 text-white animate-pulse"
                 : "bg-amber-100 text-amber-800"
             }`}
           >
-            {isLive ? "🔴 LIVE NOW" : "🟡 UPCOMING"}
+            {hasEnded ? "⏹ ENDED" : isLive ? "🔴 LIVE NOW" : "🟡 UPCOMING"}
           </span>
           <span className="text-xs text-gray-500">Malami: {teacherName}</span>
         </div>
@@ -92,7 +116,7 @@ export default function LiveClassCard({
       </div>
 
       {/* Countdown View */}
-      {!isLive && timeLeft && (
+      {!hasEnded && !isLive && timeLeft && (
         <div className="bg-gray-50 rounded-xl p-3 mb-4 text-center">
           <p className="text-xs text-gray-500 mb-1">Za a fara gudanarwa a:</p>
           <div className="flex justify-center gap-2 text-sm font-mono font-bold text-emerald-700">
@@ -104,7 +128,14 @@ export default function LiveClassCard({
       )}
 
       {/* Action Button */}
-      {isLive ? (
+      {hasEnded ? (
+        <button
+          disabled
+          className="w-full py-2.5 bg-gray-100 text-gray-400 font-medium rounded-xl cursor-not-allowed"
+        >
+          ⏹ Aji Ya Kare (Class Ended)
+        </button>
+      ) : isLive ? (
         <button
           onClick={handleJoinClass}
           className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow transition"

@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateCertificatePdf } from "@/lib/certificate-pdf";
 export const dynamic = 'force-dynamic';
+
 // Public: the PDF only contains the same non-sensitive info as /api/certificates/:id
-// (student name, course, date, certificate number), so no auth is required —
-// consistent with certificates being shareable, verifiable documents.
+// (student name, course, date, certificate number, quiz results), so no
+// auth is required — consistent with certificates being shareable,
+// verifiable documents.
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const certificate = await prisma.certificate.findUnique({
     where: { certificateNo: params.id },
@@ -15,6 +17,63 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
   }
 
+  // Certificate rows only store a courseTitle snapshot, not a courseId, so
+  // score data is looked up by matching the title back to a real course.
+  // If the course was renamed/deleted since, or has no quizzes yet, the
+  // certificate still generates fine — just without the results table.
+  let totalScore: number | undefined;
+  let maxScore: number | undefined;
+  let overallPercentage: number | undefined;
+
+  try {
+    const course = await prisma.course.findFirst({
+      where: { title: certificate.courseTitle },
+      select: {
+        modules: {
+          select: {
+            lessons: {
+              select: { quiz: { select: { id: true } } },
+            },
+          },
+        },
+      },
+    });
+
+    const quizIds = (course?.modules ?? [])
+      .flatMap((m) => m.lessons)
+      .map((l) => l.quiz?.id)
+      .filter((id): id is string => Boolean(id));
+
+    if (quizIds.length > 0) {
+      const attempts = await prisma.quizAttempt.findMany({
+        where: { studentId: certificate.studentId, quizId: { in: quizIds } },
+        orderBy: { submittedAt: "desc" },
+        select: { quizId: true, score: true, maxScore: true },
+      });
+
+      // Best/most recent attempt per quiz, to avoid double-counting retakes.
+      const bestPerQuiz = new Map<string, { score: number; maxScore: number }>();
+      for (const a of attempts) {
+        if (!bestPerQuiz.has(a.quizId)) {
+          bestPerQuiz.set(a.quizId, { score: a.score, maxScore: a.maxScore });
+        }
+      }
+
+      if (bestPerQuiz.size > 0) {
+        totalScore = 0;
+        maxScore = 0;
+        for (const { score, maxScore: m } of bestPerQuiz.values()) {
+          totalScore += score;
+          maxScore += m;
+        }
+        overallPercentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : undefined;
+      }
+    }
+  } catch (err) {
+    console.error("Could not compute certificate score data:", err);
+    // Fall through — certificate still generates without the score table.
+  }
+
   let pdfBytes: Uint8Array;
   try {
     pdfBytes = await generateCertificatePdf({
@@ -22,15 +81,18 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       courseTitle: certificate.courseTitle,
       certificateNo: certificate.certificateNo,
       issuedAt: certificate.issuedAt,
+      totalScore,
+      maxScore,
+      overallPercentage,
     });
   } catch (err) {
     // Most likely cause: a name/title contains characters the standard PDF
     // fonts can't encode (see the limitation noted in lib/certificate-pdf.ts).
-  console.error("CERTIFICATE PDF ERROR:", JSON.stringify(err, null, 2));
+    console.error("CERTIFICATE PDF ERROR:", JSON.stringify(err, null, 2));
     return NextResponse.json(
-      { 
-  error: String(err)
-}
+      {
+        error: String(err)
+      }
     );
   }
 

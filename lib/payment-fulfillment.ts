@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { notifyPaymentSuccess, notifyEnrollment } from "@/lib/whatsapp";
+import { emailPaymentSuccess, emailEnrollmentConfirmation } from "@/lib/notify-email";
 
 /**
  * Marks a payment as successful and enrolls the student, idempotently.
@@ -33,6 +34,8 @@ export async function fulfillSuccessfulPayment(reference: string) {
       await notifyPaymentSuccess(payment.student.phone, payment.student.name, payment.course.title);
       await notifyEnrollment(payment.student.phone, payment.student.name, payment.course.title);
     }
+    await emailPaymentSuccess(payment.student.email, payment.student.name, payment.course.title);
+    await emailEnrollmentConfirmation(payment.student.email, payment.student.name, payment.course.title);
   }
 
   return { ok: true as const, courseId: payment.courseId };

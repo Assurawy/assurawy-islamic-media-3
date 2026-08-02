@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { notifyEnrollment } from "@/lib/whatsapp";
+import { emailEnrollmentConfirmation } from "@/lib/notify-email";
 export const dynamic = 'force-dynamic';
 export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await getSession();
@@ -32,8 +33,9 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
   });
 
   const student = await prisma.user.findUnique({ where: { id: session.sub } });
-  if (student?.phone) {
-    await notifyEnrollment(student.phone, student.name, course.title);
+  if (student) {
+    if (student.phone) await notifyEnrollment(student.phone, student.name, course.title);
+    await emailEnrollmentConfirmation(student.email, student.name, course.title);
   }
 
   return NextResponse.json({ enrollment }, { status: 201 });

@@ -30,6 +30,23 @@ async function getLatestArticles() {
   });
 }
 
+async function getTestimonials() {
+  const reviews = await prisma.courseReview.findMany({
+    where: { review: { not: null }, rating: { gte: 4 } },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+    include: {
+      student: { select: { name: true } },
+      course: { select: { title: true } },
+    },
+  });
+  return reviews.map((r) => ({
+    name: r.student.name,
+    courseTitle: r.course.title,
+    quote: r.review as string,
+  }));
+}
+
 const reasons = [
   {
     title: "Sanad-Based Curriculum",
@@ -50,9 +67,10 @@ const reasons = [
 ];
 
 export default async function HomePage() {
-  const [featuredCourses, articles] = await Promise.all([
+  const [featuredCourses, articles, testimonials] = await Promise.all([
     getFeaturedCourses(),
     getLatestArticles(),
+    getTestimonials(),
   ]);
   return (
     <>
@@ -150,21 +168,15 @@ export default async function HomePage() {
           What Our Students Say
         </h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <TestimonialCard
-            name="Aisha Bello"
-            location="Kano"
-            quote="The Fiqh course gave me a clarity I never had — every ruling was explained with its source, not just memorized."
-          />
-          <TestimonialCard
-            name="Muhammad Sani"
-            location="Kaduna"
-            quote="I finally understood the Seerah as one connected story instead of scattered stories I'd heard growing up."
-          />
-          <TestimonialCard
-            name="Zainab Aliyu"
-            location="Abuja"
-            quote="The Qur'an Academy's tajweed feedback helped me correct mistakes I'd been making for years."
-          />
+          {testimonials.length > 0 ? (
+            testimonials.map((t, i) => (
+              <TestimonialCard key={i} name={t.name} location={t.courseTitle} quote={t.quote} />
+            ))
+          ) : (
+            <p className="col-span-3 text-center text-sm text-slate-400">
+              Be the first to leave a course review — check back soon for student stories.
+            </p>
+          )}
         </div>
       </section>
 

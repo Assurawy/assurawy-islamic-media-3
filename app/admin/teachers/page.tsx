@@ -18,6 +18,7 @@ export default function AdminTeachersPage() {
   const [selected, setSelected] = useState("");
   const [promoting, setPromoting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function load() {
     const [tRes, sRes] = await Promise.all([
@@ -31,6 +32,26 @@ export default function AdminTeachersPage() {
   useEffect(() => {
     load();
   }, []);
+
+  async function handleDelete(teacher: Teacher) {
+    if (
+      !confirm(
+        `Delete ${teacher.name}? This permanently removes their account. This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    setDeletingId(teacher.id);
+    const res = await fetch(`/api/admin/teachers/${teacher.id}`, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    setDeletingId(null);
+
+    if (!res.ok) {
+      alert(data.error || "Could not delete teacher.");
+      return;
+    }
+    setTeachers((prev) => (prev ? prev.filter((t) => t.id !== teacher.id) : prev));
+  }
 
   async function promote() {
     if (!selected) return;
@@ -90,6 +111,7 @@ export default function AdminTeachersPage() {
               <th className="px-5 py-3">Email</th>
               <th className="px-5 py-3">Courses Taught</th>
               <th className="px-5 py-3">Bio</th>
+              <th className="px-5 py-3"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-deep/10">
@@ -99,11 +121,25 @@ export default function AdminTeachersPage() {
                 <td className="px-5 py-3 text-ink/70">{t.email}</td>
                 <td className="px-5 py-3 text-ink/70">{t._count.coursesTaught}</td>
                 <td className="px-5 py-3 text-ink/50">{t.bio ?? "-"}</td>
+                <td className="px-5 py-3">
+                  <button
+                    onClick={() => handleDelete(t)}
+                    disabled={deletingId === t.id}
+                    title={
+                      t._count.coursesTaught > 0
+                        ? "Reassign or delete their courses first"
+                        : undefined
+                    }
+                    className="focus-ring rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {deletingId === t.id ? "Deleting…" : "Delete"}
+                  </button>
+                </td>
               </tr>
             ))}
             {teachers?.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-sm text-ink/50">
+                <td colSpan={5} className="px-5 py-8 text-center text-sm text-ink/50">
                   No teachers yet.
                 </td>
               </tr>

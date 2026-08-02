@@ -2,6 +2,33 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 export const dynamic = 'force-dynamic';
+
+// Public — used by the home page to show real student testimonials
+// instead of fabricated ones. Only reviews with actual written text and a
+// high rating are worth surfacing as a testimonial; short/no-comment
+// ratings are still stored but aren't shown here.
+export async function GET() {
+  const reviews = await prisma.courseReview.findMany({
+    where: { review: { not: null }, rating: { gte: 4 } },
+    orderBy: { createdAt: "desc" },
+    take: 6,
+    include: {
+      student: { select: { name: true } },
+      course: { select: { title: true } },
+    },
+  });
+
+  return NextResponse.json({
+    reviews: reviews.map((r) => ({
+      id: r.id,
+      name: r.student.name,
+      courseTitle: r.course.title,
+      quote: r.review,
+      rating: r.rating,
+    })),
+  });
+}
+
 // POST - Kara Review / Rating sabo
 // Previously took `studentId` directly from the request body with no
 // session check — anyone could post or overwrite a review under any other

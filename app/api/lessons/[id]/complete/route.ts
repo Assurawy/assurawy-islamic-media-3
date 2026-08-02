@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
 import { notifyCertificateIssued } from "@/lib/whatsapp";
+import { emailCertificateIssued } from "@/lib/notify-email";
 export const dynamic = 'force-dynamic';
 export async function POST(_req: Request, { params }: { params: { id: string } }) {
   const session = await getSession();
@@ -99,9 +100,17 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
       await checkAndAwardBadges(session.sub);
 
       const student = await prisma.user.findUnique({ where: { id: session.sub } });
-      if (student?.phone) {
-        await notifyCertificateIssued(
-          student.phone,
+      if (student) {
+        if (student.phone) {
+          await notifyCertificateIssued(
+            student.phone,
+            student.name,
+            lesson.module.course.title,
+            certificateNo
+          );
+        }
+        await emailCertificateIssued(
+          student.email,
           student.name,
           lesson.module.course.title,
           certificateNo

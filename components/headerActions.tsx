@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Menu, LayoutDashboard, LogOut } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function HeaderActions() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+  const [dashboardHref, setDashboardHref] = useState<string>("/dashboard");
   const [logoUrl, setLogoUrl] = useState<string>("/logo.png");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // 1. Tabbatar ko mutum yana ciki (Check Auth)
@@ -18,6 +22,14 @@ export default function HeaderActions() {
         if (res.ok) {
           const data = await res.json();
           setIsLoggedIn(!!(data.user || data.id || data.email));
+          // This link previously always pointed to /dashboard (the
+          // student area) for every logged-in user — admins and teachers
+          // landed on the wrong dashboard entirely. Route by actual role,
+          // matching the same logic the login form already uses.
+          const role = data.user?.role || data.role;
+          if (role === "ADMIN") setDashboardHref("/admin");
+          else if (role === "TEACHER") setDashboardHref("/teacher");
+          else setDashboardHref("/dashboard");
         } else {
           setIsLoggedIn(false);
         }
@@ -43,12 +55,23 @@ export default function HeaderActions() {
     fetchSettings();
   }, []);
 
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   async function handleLogout() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } catch (e) {
       console.error(e);
     }
+    setMenuOpen(false);
     setIsLoggedIn(false);
     router.push("/login");
     router.refresh();
@@ -59,7 +82,7 @@ export default function HeaderActions() {
     return (
       <div className="flex items-center gap-2">
         <LanguageSwitcher />
-        <div className="h-8 w-24 animate-pulse rounded-xl bg-slate-100" />
+        <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-100" />
       </div>
     );
   }
@@ -69,30 +92,37 @@ export default function HeaderActions() {
       <LanguageSwitcher />
       {isLoggedIn ? (
         /* --- IDAN MUTUM YANA CIKI (LOGGED IN) --- */
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-slate-50 px-3 py-1.5 hover:bg-slate-100 transition-all shadow-sm"
-          >
-            {/* Dynamic Logo Container */}
-            <div className="relative flex h-7 w-7 items-center justify-center shrink-0 rounded-full border border-[#D4AF37] bg-white p-0.5 shadow-inner overflow-hidden">
-              <img
-                src={logoUrl}
-                alt="Logo"
-                className="h-full w-full object-contain rounded-full"
-              />
-            </div>
-            <span className="text-xs font-bold text-slate-800">
-              Dashboard
-            </span>
-          </Link>
-
+        <div ref={menuRef} className="relative">
           <button
-            onClick={handleLogout}
-            className="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white font-semibold text-xs transition-all duration-200 shadow-sm cursor-pointer"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Account menu"
+            className="flex items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-slate-50 px-2.5 py-1.5 hover:bg-slate-100 transition-all shadow-sm"
           >
-            Logout
+            <div className="relative flex h-7 w-7 items-center justify-center shrink-0 rounded-full border border-[#D4AF37] bg-white p-0.5 shadow-inner overflow-hidden">
+              <img src={logoUrl} alt="Logo" className="h-full w-full object-contain rounded-full" />
+            </div>
+            <Menu className="h-4 w-4 text-slate-700" />
           </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl z-50">
+              <Link
+                href={dashboardHref}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         /* --- IDAN MUTUM BA YA CIKI (NOT LOGGED IN) --- */

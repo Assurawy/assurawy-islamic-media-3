@@ -1,10 +1,40 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, User, Settings, X, CheckCircle } from 'lucide-react';
 export const dynamic = 'force-dynamic';
+
+type Notification = {
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
+  isRead: boolean;
+};
+
+function timeAgo(dateStr: string) {
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min${mins === 1 ? "" : "s"} ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} hour${hrs === 1 ? "" : "s"} ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 export default function HeroHeader() {
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  useEffect(() => {
+    fetch("/api/notifications")
+      .then((r) => r.json())
+      .then((data) => setNotifications(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   // Ranar yau
   const today = new Date().toLocaleDateString('en-GB', {
@@ -13,12 +43,6 @@ export default function HeroHeader() {
     month: 'long',
     year: 'numeric',
   });
-
-  // Jerin Sanarwar Jaraba (Notifications)
-  const notifications = [
-    { id: 1, title: "Sabuwar Rajista", time: "Minti 5 da suka wuce", text: "Sabon ɗalibi ya yi rajista a tsarin." },
-    { id: 2, title: "Shida/Certificate", time: "Awa 2 da suka wuce", text: "An fitar da sabuwar shida ta Hifz." },
-  ];
 
   return (
     <header className="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 p-6 rounded-2xl shadow-sm relative">
@@ -48,12 +72,14 @@ export default function HeroHeader() {
               className="p-2.5 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors relative"
             >
               <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+              {unreadCount > 0 && (
+                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+              )}
             </button>
 
             {/* Notifications Dropdown Menu */}
             {showNotifications && (
-              <div className="absolute right-0 mt-3 w-80 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl shadow-xl z-50 p-4">
+              <div className="fixed inset-x-4 top-24 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-3 sm:w-80 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl shadow-xl z-50 p-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-gray-800 mb-3">
                   <h3 className="font-semibold text-sm text-gray-900 dark:text-white flex items-center gap-2">
                     <Bell className="w-4 h-4 text-emerald-600" /> Notifications
@@ -66,16 +92,22 @@ export default function HeroHeader() {
                   </button>
                 </div>
 
-                <div className="space-y-3">
-                  {notifications.map((item) => (
-                    <div key={item.id} className="p-2.5 bg-slate-50 dark:bg-gray-800/50 rounded-xl">
-                      <div className="flex items-center justify-between text-xs font-semibold text-gray-800 dark:text-gray-200">
-                        <span>{item.title}</span>
-                        <span className="text-[10px] text-gray-400 font-normal">{item.time}</span>
+                <div className="space-y-3 max-h-80 overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <p className="text-xs text-gray-400 text-center py-4">No notifications yet.</p>
+                  ) : (
+                    notifications.map((item) => (
+                      <div key={item.id} className="p-2.5 bg-slate-50 dark:bg-gray-800/50 rounded-xl">
+                        <div className="flex items-center justify-between text-xs font-semibold text-gray-800 dark:text-gray-200">
+                          <span>{item.title}</span>
+                          <span className="text-[10px] text-gray-400 font-normal shrink-0 ml-2">
+                            {timeAgo(item.createdAt)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{item.message}</p>
                       </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{item.text}</p>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
             )}
