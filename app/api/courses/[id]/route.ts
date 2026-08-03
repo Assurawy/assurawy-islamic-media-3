@@ -98,11 +98,11 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const { title, description, level, thumbnailUrl, published, priceKobo } = body;
+  const { title, description, level, thumbnailUrl, published, priceKobo, certificatesEnabled } = body;
 
   const updated = await prisma.course.update({
     where: { id: params.id },
-    data: { title, description, level, thumbnailUrl, published, priceKobo },
+    data: { title, description, level, thumbnailUrl, published, priceKobo, certificatesEnabled },
   });
 
   return NextResponse.json({ course: updated });

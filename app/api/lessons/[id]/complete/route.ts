@@ -13,7 +13,15 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
 
   const lesson = await prisma.lesson.findUnique({
     where: { id: params.id },
-    include: { module: { include: { course: { include: { modules: { include: { lessons: true } } } } } } },
+    include: {
+      module: {
+        include: {
+          course: {
+            include: { modules: { include: { lessons: true } } },
+          },
+        },
+      },
+    },
   });
   if (!lesson) {
     return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
@@ -59,7 +67,11 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
   });
 
   let certificateIssued = false;
-  if (completedCount === allLessons.length && allLessons.length > 0) {
+  if (
+    completedCount === allLessons.length &&
+    allLessons.length > 0 &&
+    lesson.module.course.certificatesEnabled
+  ) {
     // NOTE: Certificate has no courseId column (schema-level, not fixed here
     // since it'd need a migration) — this dedup check matches on courseTitle
     // string. If a teacher renames the course after a student is certified,

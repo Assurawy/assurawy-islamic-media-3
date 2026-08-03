@@ -60,6 +60,13 @@ model Course {
   level        String          @default("Foundational")
   thumbnailUrl String?
   published    Boolean         @default(false)
+  // Certificates are auto-issued when a student finishes every lesson that
+  // currently exists in the course — which is a problem if a teacher adds
+  // more modules later, after some students have already "completed" the
+  // course as it stood at the time. Defaults to true so no existing course
+  // changes behavior; a teacher can turn this off while actively still
+  // building out a course's modules, then turn it back on once finished.
+  certificatesEnabled Boolean  @default(true)
   priceKobo    Int             @default(0)
   teacherId    String
   categoryId   String?

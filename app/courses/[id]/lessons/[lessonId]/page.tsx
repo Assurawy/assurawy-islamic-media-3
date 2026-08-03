@@ -155,7 +155,10 @@ export default function LessonPlayerPage() {
       )}
 
       {lesson.content && (
-        <div className="mt-6 whitespace-pre-wrap rounded-xl2 border border-deep/10 bg-white p-6 text-sm leading-relaxed text-ink/80 shadow-card">
+        <div
+          dir="auto"
+          className="mt-6 whitespace-pre-wrap rounded-xl2 border border-deep/10 bg-white p-6 text-sm leading-relaxed text-ink/80 shadow-card"
+        >
           {lesson.content}
         </div>
       )}

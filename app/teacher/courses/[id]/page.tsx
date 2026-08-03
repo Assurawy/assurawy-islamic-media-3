@@ -23,6 +23,7 @@ type Course = {
   description: string;
   level: string;
   published: boolean;
+  certificatesEnabled: boolean;
   teacher: { name: string };
   modules: Module[];
 };
@@ -98,6 +99,16 @@ export default function CourseManagePage() {
     await load();
   }
 
+  async function toggleCertificates() {
+    if (!course) return;
+    await fetch(`/api/courses/${course.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ certificatesEnabled: !course.certificatesEnabled }),
+    });
+    await load();
+  }
+
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!course) return <p className="text-sm text-ink/50">Loading...</p>;
 
@@ -130,6 +141,37 @@ export default function CourseManagePage() {
             View Analytics
           </Link>
         </div>
+      </div>
+
+      <div
+        className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border p-4 ${
+          course.certificatesEnabled
+            ? "border-deep/10 bg-white"
+            : "border-gold/40 bg-gold/5"
+        }`}
+      >
+        <div>
+          <p className="text-sm font-semibold text-deep">
+            {course.certificatesEnabled
+              ? "✅ Certificates: Enabled"
+              : "⏸️ Certificates: Paused (course still being built)"}
+          </p>
+          <p className="mt-0.5 text-xs text-ink/60">
+            {course.certificatesEnabled
+              ? "Students who finish every current lesson get a certificate automatically. If you plan to add more modules later, pause this first so nobody gets certified before the course is fully built."
+              : "Students can keep learning and completing lessons, but no certificate will be issued yet — even if they finish everything currently in this course. Turn this back on once you've added all the modules you're planning."}
+          </p>
+        </div>
+        <button
+          onClick={toggleCertificates}
+          className={`focus-ring shrink-0 rounded-full border px-4 py-2 text-xs font-semibold ${
+            course.certificatesEnabled
+              ? "border-deep/15 text-deep hover:bg-deep/5"
+              : "border-gold bg-gold text-deep hover:bg-goldLight"
+          }`}
+        >
+          {course.certificatesEnabled ? "Pause Certificates" : "Resume Certificates"}
+        </button>
       </div>
 
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/70">{course.description}</p>
@@ -590,6 +632,7 @@ function AddLessonForm({
         className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
       />
       <textarea
+        dir="auto"
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder="Lesson notes / content (optional)"
