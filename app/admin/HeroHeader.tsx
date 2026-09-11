@@ -27,14 +27,25 @@ export default function HeroHeader() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
+  const [unreadCount, setUnreadCount] = useState(0);
+
   useEffect(() => {
     fetch("/api/notifications")
       .then((r) => r.json())
-      .then((data) => setNotifications(Array.isArray(data) ? data : []))
+      .then((data) => {
+        // API now returns { notifications, unreadCount } instead of a bare
+        // array. Handled defensively so this keeps working even if an older
+        // cached response shape ever comes back through a proxy/CDN.
+        if (Array.isArray(data)) {
+          setNotifications(data);
+          setUnreadCount(data.filter((n: Notification) => !n.isRead).length);
+        } else {
+          setNotifications(data?.notifications ?? []);
+          setUnreadCount(data?.unreadCount ?? 0);
+        }
+      })
       .catch(() => {});
   }, []);
-
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   // Ranar yau
   const today = new Date().toLocaleDateString('en-GB', {

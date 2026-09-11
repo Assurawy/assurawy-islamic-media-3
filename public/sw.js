@@ -114,3 +114,71 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 });
+
+// --- Web Push -------------------------------------------------------------
+// Payload is the JSON string built by lib/push.ts: { title, body, link, icon, tag }.
+// Any push that arrives with no readable payload (or while the page can't
+// parse it) still shows a generic notification — a push event MUST result in
+// a notification being shown, or the browser can penalize/unsubscribe the
+// service worker for "silent" pushes.
+self.addEventListener("push", (event) => {
+  let data = { title: "Assurawy Islamic Media", body: "You have a new update." };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch {
+    // Non-JSON payload — fall back to the default text above.
+  }
+
+  const options = {
+    body: data.body,
+    icon: data.icon || "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: data.tag,
+    data: { link: data.link || "/dashboard" },
+  };
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
+});
+
+// Clicking a notification focuses an existing tab on that URL if one is
+// open, otherwise opens a new one — avoids piling up duplicate tabs for a
+// student who already has the app open when a reminder lands.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.link || "/dashboard";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url.includes(targetUrl) && "focus" in client) return client.focus();
+      }
+      if (clients.length > 0 && "focus" in clients[0]) {
+        clients[0].focus();
+        return clients[0].navigate ? clients[0].navigate(targetUrl) : undefined;
+      }
+      return self.clients.openWindow(targetUrl);
+    })
+  );
+});
+
+// The push service can invalidate a subscription and ask the browser to
+// resubscribe (key rotation, expiry). Without this handler that silently
+// drops the student off push until they revisit a page that resubscribes
+// them manually.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    self.registration.pushManager
+      .subscribe({ userVisibleOnly: true, applicationServerKey: event.oldSubscription?.options?.applicationServerKey })
+      .then((newSub) =>
+        fetch("/api/push/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newSub.toJSON()),
+        })
+      )
+      .catch(() => {
+        // Best-effort — if this fails, the student will get re-subscribed
+        // next time PushNotificationManager runs on a page load.
+      })
+  );
+});

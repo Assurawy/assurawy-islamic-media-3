@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
 import { getOwnedCourseByModule } from "@/lib/course-access";
+import { notifyMany } from "@/lib/notifications";
 import { notifyNewLesson } from "@/lib/whatsapp";
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
@@ -42,6 +43,20 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
         }
       }
     })
+    .catch(() => {});
+
+  // In-app + push, same audience.
+  prisma.enrollment
+    .findMany({ where: { courseId: owned.course.id }, select: { studentId: true } })
+    .then((enrollments) =>
+      notifyMany(
+        enrollments.map((e) => e.studentId),
+        "LESSON",
+        "📚 New lesson available",
+        `A new lesson "${title}" was just added to ${owned.course.title}.`,
+        { link: `/courses/${owned.course.id}/lessons/${lesson.id}` }
+      )
+    )
     .catch(() => {});
 
   return NextResponse.json({ lesson }, { status: 201 });

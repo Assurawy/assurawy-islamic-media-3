@@ -1,0 +1,314 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { Send, Clock, Users, X, Loader2 } from "lucide-react";
+
+type Broadcast = {
+  id: string;
+  title: string;
+  message: string;
+  link: string | null;
+  targetType: string;
+  targetId: string | null;
+  scheduledAt: string | null;
+  sentAt: string | null;
+  recipientCount: number;
+  createdByName: string;
+  createdAt: string;
+  delivered: number;
+  opened: number;
+  engagementRate: number;
+};
+
+type Course = { id: string; title: string };
+type Student = { id: string; name: string; email: string };
+
+const TARGET_LABELS: Record<string, string> = {
+  ALL: "All students",
+  COURSE: "Specific course",
+  LIVE_CLASS: "Specific live class",
+  USER: "Individual student",
+};
+
+export default function AdminNotificationsPage() {
+  const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [link, setLink] = useState("");
+  const [targetType, setTargetType] = useState("ALL");
+  const [targetId, setTargetId] = useState("");
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const loadBroadcasts = useCallback(() => {
+    setLoading(true);
+    fetch("/api/admin/broadcasts")
+      .then((r) => r.json())
+      .then((data) => setBroadcasts(data.broadcasts ?? []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    loadBroadcasts();
+    fetch("/api/admin/courses")
+      .then((r) => r.json())
+      .then((data) => setCourses(data.courses ?? data ?? []))
+      .catch(() => {});
+    fetch("/api/admin/students")
+      .then((r) => r.json())
+      .then((data) => setStudents(data.students ?? data ?? []))
+      .catch(() => {});
+  }, [loadBroadcasts]);
+
+  async function handleSend(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!title.trim() || !message.trim()) {
+      setError("Title and message are required.");
+      return;
+    }
+    if (targetType !== "ALL" && !targetId) {
+      setError("Choose a target for this audience type.");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const res = await fetch("/api/admin/broadcasts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          message,
+          link: link || undefined,
+          targetType,
+          targetId: targetType === "ALL" ? undefined : targetId,
+          scheduledAt: scheduleEnabled && scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Failed to send.");
+        return;
+      }
+      setTitle("");
+      setMessage("");
+      setLink("");
+      setTargetType("ALL");
+      setTargetId("");
+      setScheduleEnabled(false);
+      setScheduledAt("");
+      loadBroadcasts();
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function cancelBroadcast(id: string) {
+    if (!confirm("Cancel this scheduled broadcast?")) return;
+    await fetch(`/api/admin/broadcasts/${id}`, { method: "DELETE" }).catch(() => {});
+    loadBroadcasts();
+  }
+
+  return (
+    <div className="max-w-3xl">
+      <h1 className="mb-1 font-display text-2xl font-bold text-deep">Notifications</h1>
+      <p className="mb-6 text-sm text-ink/50">Send or schedule a notification to students — in-app and push.</p>
+
+      <form onSubmit={handleSend} className="mb-8 space-y-4 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card">
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Title</label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+            placeholder="e.g. New Ramadan course now open"
+            maxLength={120}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Message</label>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={3}
+            className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+            placeholder="What should students see?"
+            maxLength={500}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">
+            Link (optional)
+          </label>
+          <input
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+            placeholder="/courses/..."
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">
+              <Users className="mr-1 inline h-3.5 w-3.5" /> Audience
+            </label>
+            <select
+              value={targetType}
+              onChange={(e) => {
+                setTargetType(e.target.value);
+                setTargetId("");
+              }}
+              className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+            >
+              {Object.entries(TARGET_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {targetType === "COURSE" && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Course</label>
+              <select
+                value={targetId}
+                onChange={(e) => setTargetId(e.target.value)}
+                className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+              >
+                <option value="">Select a course...</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {targetType === "USER" && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Student</label>
+              <select
+                value={targetId}
+                onChange={(e) => setTargetId(e.target.value)}
+                className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+              >
+                <option value="">Select a student...</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.email})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {targetType === "LIVE_CLASS" && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">
+                Live class ID
+              </label>
+              <input
+                value={targetId}
+                onChange={(e) => setTargetId(e.target.value)}
+                className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
+                placeholder="Paste the live class ID"
+              />
+            </div>
+          )}
+        </div>
+
+        <label className="flex items-center gap-2 text-sm text-ink/70">
+          <input
+            type="checkbox"
+            checked={scheduleEnabled}
+            onChange={(e) => setScheduleEnabled(e.target.checked)}
+            className="h-4 w-4 accent-emerald rounded"
+          />
+          <Clock className="h-4 w-4" /> Schedule for later
+        </label>
+        {scheduleEnabled && (
+          <input
+            type="datetime-local"
+            value={scheduledAt}
+            onChange={(e) => setScheduledAt(e.target.value)}
+            className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none sm:w-64"
+          />
+        )}
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={sending}
+          className="inline-flex items-center gap-2 rounded-lg bg-emerald px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald/90 disabled:opacity-60"
+        >
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          {scheduleEnabled ? "Schedule" : "Send now"}
+        </button>
+      </form>
+
+      <h2 className="mb-3 font-display text-lg font-bold text-deep">History</h2>
+      {loading ? (
+        <div className="flex justify-center py-8">
+          <Loader2 className="h-5 w-5 animate-spin text-emerald" />
+        </div>
+      ) : broadcasts.length === 0 ? (
+        <p className="text-sm text-ink/50">No broadcasts sent yet.</p>
+      ) : (
+        <div className="space-y-2">
+          {broadcasts.map((b) => (
+            <div key={b.id} className="rounded-xl2 border border-deep/10 bg-white p-4 shadow-card">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-deep">{b.title}</p>
+                  <p className="mt-0.5 truncate text-sm text-ink/60">{b.message}</p>
+                  <p className="mt-1 text-[11px] text-ink/40">
+                    {TARGET_LABELS[b.targetType] ?? b.targetType} · by {b.createdByName} ·{" "}
+                    {b.sentAt
+                      ? `sent ${new Date(b.sentAt).toLocaleString()}`
+                      : `scheduled for ${b.scheduledAt ? new Date(b.scheduledAt).toLocaleString() : "?"}`}
+                  </p>
+                </div>
+                {!b.sentAt && (
+                  <button
+                    onClick={() => cancelBroadcast(b.id)}
+                    title="Cancel"
+                    className="shrink-0 rounded-lg p-1.5 text-red-500 hover:bg-red-50"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              {b.sentAt && (
+                <div className="mt-2 flex gap-4 text-xs text-ink/50">
+                  <span>
+                    Delivered <strong className="text-deep">{b.delivered}</strong>
+                  </span>
+                  <span>
+                    Opened <strong className="text-deep">{b.opened}</strong>
+                  </span>
+                  <span>
+                    Engagement <strong className="text-deep">{b.engagementRate}%</strong>
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

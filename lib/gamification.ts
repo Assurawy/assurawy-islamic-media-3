@@ -70,6 +70,13 @@ export async function recordLearningActivity(userId: string): Promise<{ currentS
     },
   });
 
+  // Reset the inactivity-nudge cycle now that the student is active again —
+  // otherwise a student who was inactive for 8 days and just did one
+  // lesson would never get tier-1/3/7 reminders again after their next gap.
+  await prisma.reminderLog
+    .deleteMany({ where: { userId, kind: { startsWith: "INACTIVITY_" } } })
+    .catch(() => {});
+
   return { currentStreak: nextStreak };
 }
 

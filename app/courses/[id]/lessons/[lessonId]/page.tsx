@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import QuizTimer from "@/components/QuizTimer";
 import { useLanguage } from "@/contexts/LanguageContext";
+import BlockRenderer, { type ContentBlock } from "@/components/lessons/BlockRenderer";
+import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
 export const dynamic = 'force-dynamic';
 type Question = {
   id: string;
@@ -60,6 +62,33 @@ export default function LessonPlayerPage() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[] | null>(null);
   const [nextLesson, setNextLesson] = useState<{ id: string; title: string } | null>(null);
   const [previousLesson, setPreviousLesson] = useState<{ id: string; title: string } | null>(null);
+  // Rich content blocks (the "digital textbook" system) — a separate fetch
+  // from /lesson because it's a separate, independently-editable resource.
+  // Only published blocks come back for a student; a lesson with none
+  // falls back to the legacy plain-text `lesson.content` below unchanged.
+  const [blocks, setBlocks] = useState<ContentBlock[]>([]);
+
+  // Progress heartbeat: reports how far into the video/audio the student
+  // has gotten, throttled to once per ~15s of playback so it doesn't fire
+  // on every timeupdate tick (which browsers fire several times a second).
+  // Powers the "you're 70% through this lesson" reminder — see
+  // lib/reminders.ts / app/api/lessons/[id]/progress.
+  const lastHeartbeatRef = useRef(0);
+  function reportProgress(currentTime: number, duration: number) {
+    if (!duration || !Number.isFinite(duration)) return;
+    const now = Date.now();
+    if (now - lastHeartbeatRef.current < 15000) return;
+    lastHeartbeatRef.current = now;
+    const percent = Math.round((currentTime / duration) * 100);
+    fetch(`/api/lessons/${lessonId}/progress`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ progressPercent: percent }),
+    }).catch(() => {
+      // Fail soft — losing one heartbeat just delays the eventual reminder
+      // by however long until the next successful one.
+    });
+  }
 
   useEffect(() => {
     fetch(`/api/lessons/${lessonId}`)
@@ -73,6 +102,14 @@ export default function LessonPlayerPage() {
         setPreviousLesson(data.previousLesson ?? null);
       })
       .catch((e) => setError(e.message));
+
+    fetch(`/api/lessons/${lessonId}/blocks`)
+      .then((r) => r.json())
+      .then((data) => setBlocks(data.blocks ?? []))
+      .catch(() => {
+        // Non-fatal — the lesson's video/audio/legacy content still render
+        // fine with an empty block list.
+      });
   }, [lessonId]);
 
   async function markComplete() {
@@ -143,14 +180,33 @@ export default function LessonPlayerPage() {
 
       {lesson.videoUrl && (
         <div className="mt-6 aspect-video overflow-hidden rounded-xl2 border border-deep/10 bg-black shadow-card">
-          <video src={lesson.videoUrl} controls className="h-full w-full" />
+          <video
+            src={lesson.videoUrl}
+            controls
+            className="h-full w-full"
+            onTimeUpdate={(e) => reportProgress(e.currentTarget.currentTime, e.currentTarget.duration)}
+            onEnded={(e) => reportProgress(e.currentTarget.duration, e.currentTarget.duration)}
+          />
         </div>
       )}
 
       {lesson.audioUrl && (
         <div className="mt-6 rounded-xl2 border border-deep/10 bg-white p-4 shadow-card">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gold">🎙️ Lesson Recording</p>
-          <audio src={lesson.audioUrl} controls className="w-full" preload="metadata" />
+          <audio
+            src={lesson.audioUrl}
+            controls
+            className="w-full"
+            preload="metadata"
+            onTimeUpdate={(e) => reportProgress(e.currentTarget.currentTime, e.currentTarget.duration)}
+            onEnded={(e) => reportProgress(e.currentTarget.duration, e.currentTarget.duration)}
+          />
+        </div>
+      )}
+
+      {blocks.length > 0 && (
+        <div className="mt-6">
+          <BlockRenderer blocks={blocks} />
         </div>
       )}
 
@@ -166,20 +222,11 @@ export default function LessonPlayerPage() {
       {lesson.attachments.length > 0 && (
         <div className="mt-6">
           <h2 className="font-display text-lg font-semibold text-deep">Attachments</h2>
-          <ul className="mt-2 space-y-2">
+          <div className="mt-2 space-y-3">
             {lesson.attachments.map((a) => (
-              <li key={a.id}>
-                <a
-                  href={a.fileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="focus-ring text-sm font-medium text-emerald hover:text-deep"
-                >
-                  📎 {a.fileName}
-                </a>
-              </li>
+              <AttachmentViewer key={a.id} fileName={a.fileName} fileUrl={a.fileUrl} />
             ))}
-          </ul>
+          </div>
         </div>
       )}
 

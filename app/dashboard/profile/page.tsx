@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import NotificationPreferencesPanel from "@/components/dashboard/NotificationPreferencesPanel";
 import { 
   Award, 
   BarChart2, 
@@ -14,7 +15,6 @@ import {
   Moon,
   Sun,
   Globe,
-  Bell,
   User,
   ShieldCheck,
   Save,
@@ -519,44 +519,10 @@ export default function StudentProfile() {
                 </div>
               </div>
 
-              {/* 4. Notifications */}
-              <div className={`rounded-2xl shadow-sm border p-6 space-y-4 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-slate-100"}`}>
-                <div className="flex items-center gap-2 border-b pb-3 dark:border-slate-700">
-                  <Bell className="w-5 h-5 text-red-500" />
-                  <h3 className="font-bold text-lg">Sanarwa (Notifications)</h3>
-                </div>
-
-                <div className="space-y-3">
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm">Email Alerts</span>
-                    <input
-                      type="checkbox"
-                      checked={settings.notifications.emailAlerts}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          notifications: { ...settings.notifications, emailAlerts: e.target.checked },
-                        })
-                      }
-                      className="w-4 h-4 accent-red-600 rounded"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm">Tunanarwa kan Quizzes</span>
-                    <input
-                      type="checkbox"
-                      checked={settings.notifications.quizReminders}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          notifications: { ...settings.notifications, quizReminders: e.target.checked },
-                        })
-                      }
-                      className="w-4 h-4 accent-red-600 rounded"
-                    />
-                  </label>
-                </div>
-              </div>
+              {/* 4. Notifications — was two local-only checkboxes that saved
+                  into a blob nothing on the backend read; now wired to the
+                  real notification preferences (push + email + per-category). */}
+              <NotificationPreferencesPanel darkMode={settings.darkMode} />
 
               {/* SAVE ALL SETTINGS BUTTON - An mayar da shi Red mai kyau da kyalli */}
               <div className={`md:col-span-2 p-5 rounded-2xl border shadow-sm flex justify-between items-center ${settings.darkMode ? "bg-slate-800 border-slate-700 text-slate-100" : "bg-white border-slate-100 text-slate-800"}`}>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
+import { notify } from "@/lib/notifications";
 import { notifyCertificateIssued } from "@/lib/whatsapp";
 import { emailCertificateIssued } from "@/lib/notify-email";
 export const dynamic = 'force-dynamic';
@@ -58,6 +59,11 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
     const result = await recordLearningActivity(session.sub);
     currentStreak = result.currentStreak;
     await checkAndAwardBadges(session.sub);
+    // Lesson is done — no more point sending the "still in progress" nudge
+    // for it. Safe no-op if no reminder was ever sent for this lesson.
+    await prisma.reminderLog
+      .deleteMany({ where: { userId: session.sub, kind: "LESSON_INPROGRESS", refId: lesson.id } })
+      .catch(() => {});
   }
 
   // Check whether every lesson in the course is now complete.
@@ -127,6 +133,13 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
           lesson.module.course.title,
           certificateNo
         );
+        await notify(
+          student.id,
+          "ACHIEVEMENT",
+          "🏆 Congratulations!",
+          `You've completed ${lesson.module.course.title} and earned your certificate.`,
+          { link: "/dashboard/profile" }
+        ).catch(() => {});
       }
     }
   }

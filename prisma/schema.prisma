@@ -48,6 +48,11 @@ model User {
   quizAttempts          QuizAttempt[]
   recitations           Recitation[]
   badges                UserBadge[]
+  pushSubscriptions     PushSubscription[]
+  notificationPreference NotificationPreference?
+  lessonViews           LessonView[]
+  reminderLogs          ReminderLog[]
+  createdBroadcasts     Broadcast[]
 
   @@index([role])
 }
@@ -115,6 +120,8 @@ model Lesson {
   attachments Attachment[]
   module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress    LessonProgress[]
+  views       LessonView[]
+  contentBlocks LessonContentBlock[]
   quiz        Quiz?
 
   @@index([moduleId])
@@ -153,6 +160,52 @@ model LessonProgress {
   @@unique([studentId, lessonId])
 }
 
+// A rich, ordered content block within a lesson — the building block behind
+// the "digital Islamic textbook" reading experience. Deliberately separate
+// from Lesson.content (the old plain-text field), which is left untouched
+// so nothing existing breaks; a lesson can have both, though new lessons
+// are expected to use blocks going forward.
+//
+// `type` is one of: RICH_TEXT | BILINGUAL | IMAGE | QUOTE | NOTE | QUESTION
+// `content` shape depends on type — see lib/lesson-blocks.ts for the
+// authoritative per-type shape and validation.
+model LessonContentBlock {
+  id        String   @id @default(cuid())
+  lessonId  String
+  type      String
+  content   Json
+  order     Int      @default(0)
+  // Blocks are created as drafts so an admin can build a lesson over
+  // several sittings without students seeing a half-written page; the
+  // "Publish" action in the editor flips every block for a lesson to
+  // published at once. Admin/teacher preview bypasses this filter.
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@index([lessonId, published])
+}
+
+// One row per (user, reminder kind, subject) so a scheduled reminder job
+// never re-sends the same nudge twice. `refId` is the subject's id (a
+// lessonId, quizId, etc.) or "" for reminders with no specific subject
+// (e.g. inactivity). Rows are deleted by application code the moment the
+// underlying condition is resolved (lesson completed, quiz attempted,
+// student becomes active again) so the same kind can fire again later.
+model ReminderLog {
+  id     String   @id @default(cuid())
+  userId String
+  kind   String
+  refId  String   @default("")
+  sentAt DateTime @default(now())
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, refId])
+  @@index([userId])
+}
+
 model LiveClass {
   id          String           @id @default(cuid())
   title       String
@@ -165,6 +218,10 @@ model LiveClass {
   status      String           @default("UPCOMING")
   duration    Int              @default(60)
   platform    String           @default("ZOOM")
+  // Set by the teacher after class ends — triggers a "recording available"
+  // notification to the same audience the class was announced to (see
+  // app/api/live-classes/[id]/route.ts PUT).
+  recordingUrl String?
   updatedAt   DateTime         @updatedAt
   attendances LiveAttendance[]
   course      Course?          @relation(fields: [courseId], references: [id])
@@ -383,11 +440,88 @@ model Notification {
   title     String
   message   String
   type      String   @default("INFO")
+  // Optional deep-link the notification bell / push click should open,
+  // e.g. "/courses/tafsir/lessons/3". Nullable so existing rows are unaffected.
+  link      String?
+  // Which channel this record represents delivery on. A single learning
+  // event (e.g. "new lesson published") can fan out into one PUSH row per
+  // subscribed device/channel plus one IN_APP row for the bell — they all
+  // share the same userId/title/message but differ here.
+  channel   String   @default("IN_APP") // IN_APP | PUSH | EMAIL | WHATSAPP
   isRead    Boolean  @default(false)
+  readAt    DateTime?
   createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Set when this row was created by an admin broadcast (as opposed to a
+  // system trigger like a lesson reminder) — lets the admin dashboard
+  // compute delivered/opened counts per broadcast.
+  broadcastId String?
+  broadcast   Broadcast? @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([userId, isRead])
+  @@index([broadcastId])
+}
+
+// An admin-composed notification, either sent immediately or scheduled.
+// The admin notification dashboard's "manual send" / "schedule" / "target
+// audience" / "analytics" features are all built on this one model.
+model Broadcast {
+  id            String    @id @default(cuid())
+  title         String
+  message       String
+  link          String?
+  // ALL | COURSE | LIVE_CLASS | USER
+  targetType    String
+  // courseId / liveClassId / userId depending on targetType; null for ALL.
+  targetId      String?
+  // Null = send immediately on creation. Set = held for the broadcast cron
+  // (app/api/cron/broadcasts) to dispatch once scheduledAt has passed.
+  scheduledAt   DateTime?
+  sentAt        DateTime?
+  recipientCount Int      @default(0)
+  createdById   String
+  createdAt     DateTime  @default(now())
+  createdBy     User      @relation(fields: [createdById], references: [id])
+  notifications Notification[]
+}
+
+// One row per browser/device the user has enabled push notifications on.
+// A user can have several (phone browser, desktop browser, etc.) — that's
+// why this is keyed by endpoint (unique per browser subscription), not by userId.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  platform  String   @default("web") // web | android | ios — all Web Push today
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// One row per user. Created lazily with defaults on first read, so existing
+// users don't need a backfill migration.
+model NotificationPreference {
+  userId              String   @id
+  pushEnabled         Boolean  @default(true)
+  emailEnabled        Boolean  @default(true)
+  lessonReminders     Boolean  @default(true)
+  quizReminders       Boolean  @default(true)
+  courseAnnouncements Boolean  @default(true)
+  liveClassReminders  Boolean  @default(true)
+  assignmentReminders Boolean  @default(true)
+  achievementAlerts   Boolean  @default(true)
+  // Simple daily quiet-hours window in the user's local hour-of-day (0-23).
+  // When quietHoursStart <= quietHoursEnd, quiet time is that same-day range;
+  // when start > end it wraps past midnight (e.g. 22 -> 7).
+  quietHoursStart     Int?
+  quietHoursEnd       Int?
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Message {
@@ -465,4 +599,18 @@ enum PaymentStatus {
   PENDING
   SUCCESS
   FAILED
+}
+
+model LessonView {
+  id       String   @id @default(cuid())
+  userId   String
+  lessonId String
+  viewedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
 }

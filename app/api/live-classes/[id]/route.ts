@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
+import { notifyLiveClassRecordingAvailable } from "@/lib/reminders";
 export const dynamic = 'force-dynamic';
 
 // GET - Samo aji guda daya tak (Single Live Class) — public, matches the
@@ -67,6 +68,8 @@ export async function PUT(
   try {
     const body = await req.json();
 
+    const existing = await prisma.liveClass.findUnique({ where: { id: params.id }, select: { recordingUrl: true } });
+
     const updatedClass = await prisma.liveClass.update({
       where: { id: params.id },
       data: {
@@ -80,8 +83,15 @@ export async function PUT(
         scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : undefined,
         duration: body.duration ? Number(body.duration) : undefined,
         status: body.status, // "UPCOMING", "LIVE", "ENDED", "CANCELLED"
+        recordingUrl: body.recordingUrl,
       },
     });
+
+    // Fire only on the null -> set transition, so re-saving the class for
+    // an unrelated edit never re-sends the recording notification.
+    if (body.recordingUrl && !existing?.recordingUrl) {
+      notifyLiveClassRecordingAvailable(params.id).catch(() => {});
+    }
 
     return NextResponse.json(updatedClass);
   } catch (error) {

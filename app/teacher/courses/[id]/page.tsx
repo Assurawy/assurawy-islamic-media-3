@@ -28,47 +28,9 @@ type Course = {
   modules: Module[];
 };
 
-/**
- * Shared upload helper — prefers a direct-to-storage presigned upload
- * (required for larger files, since serverless request bodies cap out
- * around ~4.5MB) and falls back to the small-file local route when cloud
- * storage isn't configured. Used for both attachments and lesson audio.
- */
-async function uploadFileToStorage(file: File): Promise<{ fileName: string; fileUrl: string }> {
-  const presignRes = await fetch("/api/uploads/presign", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fileName: file.name, contentType: file.type }),
-  });
-
-  if (presignRes.ok) {
-    const { uploadUrl, publicUrl } = await presignRes.json();
-    const putRes = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-    if (!putRes.ok) throw new Error("Upload to cloud storage failed.");
-    return { fileName: file.name, fileUrl: publicUrl };
-  }
-
-  if (presignRes.status === 501) {
-    if (file.size > 50 * 1024 * 1024) {
-      throw new Error(
-        "This file is over 50MB and cloud storage isn't configured yet. Set the S3_* environment variables (see .env.example) to enable large uploads."
-      );
-    }
-    const form = new FormData();
-    form.append("file", file);
-    const uploadRes = await fetch("/api/uploads", { method: "POST", body: form });
-    const uploadData = await uploadRes.json().catch(() => ({}));
-    if (!uploadRes.ok) throw new Error(uploadData.error || "Upload failed.");
-    return { fileName: uploadData.fileName, fileUrl: uploadData.fileUrl };
-  }
-
-  const data = await presignRes.json().catch(() => ({}));
-  throw new Error(data.error || "Could not start upload.");
-}
+import { uploadFileToStorage } from "@/lib/upload-client";
+import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
+import LessonBlockEditor from "@/components/lesson-editor/LessonBlockEditor";
 
 export default function CourseManagePage() {
   const { id } = useParams<{ id: string }>();
@@ -471,33 +433,20 @@ function LessonRow({
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-deep">
               PDF & Image Attachments
             </p>
-            <ul className="space-y-1.5">
-              {l.attachments.map((a) => {
-                const isImage = /\.(png|jpe?g|webp|svg)$/i.test(a.fileUrl);
-                return (
-                  <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
-                    <a
-                      href={a.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 truncate text-emerald hover:text-deep"
-                    >
-                      {isImage ? (
-                        <img src={a.fileUrl} alt={a.fileName} className="h-8 w-8 rounded object-cover" />
-                      ) : (
-                        "📄"
-                      )}
-                      {a.fileName}
-                    </a>
-                    <button
-                      onClick={() => removeAttachment(a.id)}
-                      className="focus-ring shrink-0 text-xs text-red-500 hover:text-red-700"
-                    >
-                      Remove
-                    </button>
-                  </li>
-                );
-              })}
+            <ul className="space-y-2">
+              {l.attachments.map((a) => (
+                <li key={a.id} className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <AttachmentViewer fileName={a.fileName} fileUrl={a.fileUrl} />
+                  </div>
+                  <button
+                    onClick={() => removeAttachment(a.id)}
+                    className="focus-ring shrink-0 text-xs text-red-500 hover:text-red-700"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
               {l.attachments.length === 0 && (
                 <li className="text-xs text-ink/45">No PDFs or images attached yet.</li>
               )}
@@ -515,6 +464,8 @@ function LessonRow({
             </label>
             {uploadError && <p className="mt-2 text-xs text-red-600">{uploadError}</p>}
           </div>
+
+          <LessonBlockEditor lessonId={l.id} />
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, getSession } from "@/lib/session";
+import { notifyMany } from "@/lib/notifications";
 export const dynamic = 'force-dynamic';
 type Params = { params: { id: string } };
 
@@ -104,6 +105,24 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     where: { id: params.id },
     data: { title, description, level, thumbnailUrl, published, priceKobo, certificatesEnabled },
   });
+
+  // Announce only on the false -> true transition, so re-saving an already
+  // published course (editing its description, price, etc.) never spams
+  // students with a duplicate "new course" notification.
+  if (published === true && !course.published) {
+    prisma.user
+      .findMany({ where: { role: "STUDENT" }, select: { id: true } })
+      .then((students) =>
+        notifyMany(
+          students.map((s) => s.id),
+          "COURSE",
+          "🌟 New course available",
+          `Assurawy Islamic Media Academy just added "${updated.title}". Join now and start learning.`,
+          { link: `/courses/${updated.id}` }
+        )
+      )
+      .catch(() => {});
+  }
 
   return NextResponse.json({ course: updated });
 }

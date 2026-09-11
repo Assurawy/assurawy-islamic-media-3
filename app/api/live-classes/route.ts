@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
+import { notifyMany } from "@/lib/notifications";
 export const dynamic = 'force-dynamic';
 // GET - Public schedule listing (the /live-classes page is intentionally
 // public — visitors can see upcoming classes before registering). Teacher
@@ -68,24 +69,23 @@ export async function POST(req: NextRequest) {
     });
 
     // 2. Samo duk dalibai (STUDENT) domin tura musu notification
-    const students = await prisma.user.findMany({
-      where: { role: "STUDENT" },
-      select: { id: true },
-    });
+    // Course-scoped classes reach that course's enrolled students only;
+    // classes with no course (courseId null) broadcast to every student,
+    // matching this route's pre-existing behavior.
+    const audience = live.courseId
+      ? (await prisma.enrollment.findMany({ where: { courseId: live.courseId }, select: { studentId: true } })).map(
+          (e) => e.studentId
+        )
+      : (await prisma.user.findMany({ where: { role: "STUDENT" }, select: { id: true } })).map((s) => s.id);
 
     // 3. Tura Sanarwa ta Automatik (Automatic Notification) ga kowane dalibi
-    if (students.length > 0) {
-      const notificationData = students.map((student) => ({
-        userId: student.id,
-        title: "🔴 Sabon Live Class!",
-        message: `An sanya sabon ajin kai tsaye: "${live.title}" ranar ${new Date(live.scheduledAt).toLocaleString()}.`,
-        type: "LIVE_CLASS",
-      }));
-
-      await prisma.notification.createMany({
-        data: notificationData,
-      });
-    }
+    await notifyMany(
+      audience,
+      "LIVE_CLASS",
+      "🎥 New live class scheduled",
+      `"${live.title}" is scheduled for ${new Date(live.scheduledAt).toLocaleString()}.`,
+      { link: "/live-classes" }
+    ).catch(() => {});
 
     return NextResponse.json(live);
   } catch (error) {

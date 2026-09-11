@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
+import { notify } from "@/lib/notifications";
 import { notifyQuizResult } from "@/lib/whatsapp";
 export const dynamic = 'force-dynamic';
 type Answers = Record<string, string>;
@@ -68,6 +69,22 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     await checkAndAwardBadges(session.sub);
     const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { points: true } });
     gamification = { points: user?.points ?? 0, currentStreak };
+  }
+
+  // The reminder (if one was ever sent) has done its job either way — a
+  // failed attempt still means the student engaged with the quiz.
+  await prisma.reminderLog
+    .deleteMany({ where: { userId: session.sub, kind: "QUIZ_PENDING", refId: quiz.id } })
+    .catch(() => {});
+
+  if (passed) {
+    await notify(
+      session.sub,
+      "QUIZ",
+      "Congratulations! 🎉",
+      `You completed "${quiz.title}" with ${percentage}%.`,
+      { link: `/courses/${quiz.lesson.module.courseId}/lessons/${quiz.lessonId}` }
+    ).catch(() => {});
   }
 
   // Fire-and-forget — never blocks or fails the response.

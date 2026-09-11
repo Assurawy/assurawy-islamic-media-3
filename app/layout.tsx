@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import HeaderActions from "@/components/headerActions";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import PushNotificationManager from "@/components/PushNotificationManager";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { isSupportedLang, type Lang } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
@@ -121,6 +122,7 @@ export default async function RootLayout({
         className="font-sans text-slate-800 bg-slate-50 antialiased min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900"
       >
         <ServiceWorkerRegister />
+        <PushNotificationManager />
         <LanguageProvider initialLang={defaultLang}>
 
         {/* 1. TOP ANNOUNCEMENT BAR */}
