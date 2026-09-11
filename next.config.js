@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    '/api/lessons/**': ['./node_modules/jsdom/**/*'],
+  },
   reactStrictMode: true,
   output: "standalone", // enables the lightweight Docker build in Dockerfile
   images: {
