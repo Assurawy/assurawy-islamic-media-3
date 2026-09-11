@@ -12,5 +12,7 @@ export function isAuthorizedCronRequest(req: NextRequest): boolean {
   if (!secret) return false; // fail closed — an unset secret means the route stays locked
   const header = req.headers.get("x-cron-secret");
   const query = req.nextUrl.searchParams.get("secret");
+  const authHeader = req.headers.get("authorization");
+  if (authHeader === `Bearer ${secret}`) return true;
   return header === secret || query === secret;
 }
