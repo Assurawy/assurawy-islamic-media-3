@@ -4,7 +4,7 @@
  * enforces it, called from every block API route so the shape can never
  * drift between create/update.
  */
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 
 export const BLOCK_TYPES = ["RICH_TEXT", "BILINGUAL", "IMAGE", "QUOTE", "NOTE", "QUESTION"] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
@@ -18,12 +18,7 @@ const RICH_TEXT_ALLOWED_TAGS = [
 ];
 const RICH_TEXT_ALLOWED_ATTR = ["style", "dir"]; // style: text-align only, enforced by the editor's toolbar
 
-function sanitizeRichText(html: string): string {
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: RICH_TEXT_ALLOWED_TAGS,
-    ALLOWED_ATTR: RICH_TEXT_ALLOWED_ATTR,
-  });
-}
+function sanitizeRichText(html: string): string {  return sanitizeHtml(html, {    allowedTags: RICH_TEXT_ALLOWED_TAGS,    allowedAttributes: {      "*": RICH_TEXT_ALLOWED_ATTR,    },  });}
 
 export type ValidationResult = { ok: true; content: Record<string, unknown> } | { ok: false; error: string };
 
