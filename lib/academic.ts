@@ -319,7 +319,7 @@ export async function recalcProgramEnrollment(studentId: string, programId: stri
     : 0;
 
   const progressPercentage = totalLevels > 0 ? Math.round((completedLevels / totalLevels) * 100) : 0;
-  const justCompleted = totalLevels > 0 && completedLevels === totalLevels && enrollment.status !== "COMPLETED";
+  const justCompleted = totalLevels > 0 && completedLevels === totalLevels;
 
   const updated = await prisma.programEnrollment.update({
     where: { id: enrollment.id },
