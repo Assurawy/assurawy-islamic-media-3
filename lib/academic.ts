@@ -214,7 +214,7 @@ export async function recalculateLevelProgress(studentId: string, programLevelId
 
   // A level with zero required courses assigned yet can't be "completed" —
   // there's nothing to grade. Avoids auto-completing an empty, still-being-built level.
-  const justCompleted = meetsRule && totalRequired > 0 && progress.status !== "COMPLETED";
+  const justCompleted = meetsRule && totalRequired > 0;
 
   const updated = await prisma.studentLevelProgress.update({
     where: { id: progress.id },
