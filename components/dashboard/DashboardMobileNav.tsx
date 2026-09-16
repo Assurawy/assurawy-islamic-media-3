@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, BookOpen, Trophy, Bell, User } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, Trophy, Bell, User } from "lucide-react";
 
 const TABS = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/courses", label: "Courses", icon: BookOpen },
+  { href: "/dashboard/roadmap", label: "Programs", icon: GraduationCap },
   { href: "/dashboard/leaderboard", label: "Ranking", icon: Trophy },
   { href: "/dashboard/notifications", label: "Alerts", icon: Bell },
   { href: "/dashboard/profile", label: "Profile", icon: User },

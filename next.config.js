@@ -6,8 +6,6 @@ const nextConfig = {
       '/api/lessons/**': ['./node_modules/jsdom/**/*'],
     },
   },
-  typescript: { ignoreBuildErrors: true },
-  eslint: { ignoreDuringBuilds: true },
   webpack: (config) => {
     config.parallelism = 1;
     return config;
