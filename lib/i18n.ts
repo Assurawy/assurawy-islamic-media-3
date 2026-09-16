@@ -29,6 +29,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     home: "Home",
     academy: "Academy",
     courses: "Courses",
+    programs: "Programs",
     mission: "Our Mission",
     contact: "Contact",
     footerDesc:
@@ -81,6 +82,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     home: "Babban Shafi",
     academy: "Cibiyar Ilimi",
     courses: "Bangarorin Karatu",
+    programs: "Shirye-shirye",
     mission: "Manufar Mu",
     contact: "Tuntubemu",
     footerDesc: "Gini da bunkasa zukata da ilimukan Musulunci, Haddar Al-Qur'ani mai girma da Tajwidi.",
@@ -128,6 +130,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     home: "الرئيسية",
     academy: "الأكاديمية",
     courses: "الدورات",
+    programs: "البرامج",
     mission: "مهمتنا",
     contact: "اتصل بنا",
     footerDesc: "تغذية القلوب وإنارة العقول من خلال العلوم الإسلامية الكلاسيكية والتجويد وحفظ القرآن الكريم.",

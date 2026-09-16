@@ -51,6 +51,13 @@ export default async function DashboardPage() {
     };
   });
 
+  const programEnrollments = await prisma.programEnrollment.findMany({
+    where: { studentId: session.sub },
+    include: { program: { select: { id: true, name: true } }, currentLevel: { select: { name: true } } },
+    orderBy: { startDate: "desc" },
+    take: 1,
+  });
+
   const firstName = (user?.name ?? "").split(" ")[0] || "Student";
   const fullName = user?.name || "User";
   const avatarUrl = user?.avatarUrl || null;
@@ -88,6 +95,25 @@ export default async function DashboardPage() {
           <p className="mt-2 font-display text-3xl font-semibold text-deep">{certificates.length}</p>
         </div>
       </div>
+
+      {/* 🎓 ACADEMIC PROGRAM — My Journey */}
+      {programEnrollments.length > 0 && (
+        <Link
+          href="/dashboard/roadmap"
+          className="focus-ring mt-10 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-emerald/20 bg-emerald/5 p-6 shadow-card transition hover:border-emerald/40"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald">
+              {programEnrollments[0].program.name}
+            </p>
+            <p className="mt-1 font-display text-lg font-semibold text-deep">
+              {programEnrollments[0].currentLevel?.name ?? "Getting started"} ·{" "}
+              {programEnrollments[0].progressPercentage}% complete
+            </p>
+          </div>
+          <span className="text-sm font-semibold text-emerald">View My Journey →</span>
+        </Link>
+      )}
 
       {/* 🔴 LIVE CLASSES WIDGET */}
       <div className="mt-10">

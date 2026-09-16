@@ -179,6 +179,9 @@ export default async function RootLayout({
               <Link href="/courses" className="hover:text-primary transition-colors duration-200 relative py-1">
                 {t.courses}
               </Link>
+              <Link href="/programs" className="hover:text-primary transition-colors duration-200 relative py-1">
+                {t.programs}
+              </Link>
               <Link href="/about" className="hover:text-primary transition-colors duration-200 relative py-1">
                 {t.mission}
               </Link>

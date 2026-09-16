@@ -1,0 +1,121 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+
+// GET /api/admin/programs/:id — full builder detail: levels, courses in
+// order, prerequisites, enrollment count per level.
+export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await requireRole(["ADMIN"]);
+  if (!session) {
+    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+  }
+
+  try {
+    const program = await prisma.program.findUnique({
+      where: { id: params.id },
+      include: {
+        levels: {
+          orderBy: { order: "asc" },
+          include: {
+            programCourses: {
+              orderBy: { order: "asc" },
+              include: {
+                course: { select: { id: true, title: true, slug: true, published: true, priceKobo: true } },
+                prerequisites: {
+                  include: { prerequisite: { select: { id: true, course: { select: { title: true } } } } },
+                },
+              },
+            },
+            _count: { select: { levelProgress: true } },
+          },
+        },
+        _count: { select: { enrollments: true } },
+      },
+    });
+
+    if (!program) {
+      return NextResponse.json({ error: "Program not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ program });
+  } catch (error) {
+    console.error("ADMIN PROGRAM DETAIL ERROR:", error);
+    return NextResponse.json({ error: "Failed to fetch program." }, { status: 500 });
+  }
+}
+
+// PATCH /api/admin/programs/:id — edit fields, publish/archive
+export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await requireRole(["ADMIN"]);
+  if (!session) {
+    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const allowed = [
+      "name",
+      "slug",
+      "code",
+      "description",
+      "shortDescription",
+      "durationValue",
+      "durationUnit",
+      "status",
+      "thumbnailUrl",
+      "coverImageUrl",
+      "completionRequirements",
+    ] as const;
+
+    const data: Record<string, unknown> = {};
+    for (const key of allowed) {
+      if (key in body) data[key] = body[key];
+    }
+    if ("durationValue" in data && data.durationValue !== null) {
+      data.durationValue = Number(data.durationValue);
+    }
+
+    const program = await prisma.program.update({ where: { id: params.id }, data });
+    return NextResponse.json({ program });
+  } catch (error: any) {
+    if (error?.code === "P2002") {
+      return NextResponse.json({ error: "A program with that slug or code already exists." }, { status: 409 });
+    }
+    if (error?.code === "P2025") {
+      return NextResponse.json({ error: "Program not found." }, { status: 404 });
+    }
+    console.error("ADMIN PROGRAM UPDATE ERROR:", error);
+    return NextResponse.json({ error: "Failed to update program." }, { status: 500 });
+  }
+}
+
+// DELETE /api/admin/programs/:id — blocked if any student is enrolled
+// (archive it instead; see ProgramEnrollment.programId's FK comment in
+// the schema for why the DB itself also refuses this).
+export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await requireRole(["ADMIN"]);
+  if (!session) {
+    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+  }
+
+  try {
+    const enrollmentCount = await prisma.programEnrollment.count({ where: { programId: params.id } });
+    if (enrollmentCount > 0) {
+      return NextResponse.json(
+        { error: "This program has enrolled students. Archive it instead of deleting." },
+        { status: 409 }
+      );
+    }
+
+    await prisma.program.delete({ where: { id: params.id } });
+    return NextResponse.json({ ok: true });
+  } catch (error: any) {
+    if (error?.code === "P2025") {
+      return NextResponse.json({ error: "Program not found." }, { status: 404 });
+    }
+    console.error("ADMIN PROGRAM DELETE ERROR:", error);
+    return NextResponse.json({ error: "Failed to delete program." }, { status: 500 });
+  }
+}

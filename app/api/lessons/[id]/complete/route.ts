@@ -78,14 +78,15 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
     allLessons.length > 0 &&
     lesson.module.course.certificatesEnabled
   ) {
-    // NOTE: Certificate has no courseId column (schema-level, not fixed here
-    // since it'd need a migration) — this dedup check matches on courseTitle
-    // string. If a teacher renames the course after a student is certified,
-    // this lookup won't find the earlier certificate and could issue a
-    // second one for the same course. Low-impact (an extra certificate, not
-    // a security issue) but worth a `courseId` column + migration later.
+    // Dedup by courseId when available (added by the Academic Programs
+    // migration) so a course rename after certification can't cause a
+    // second certificate to be issued; falls back to the legacy
+    // courseTitle match for certificates issued before that column existed.
     const existingCert = await prisma.certificate.findFirst({
-      where: { studentId: session.sub, courseTitle: lesson.module.course.title },
+      where: {
+        studentId: session.sub,
+        OR: [{ courseId: lesson.module.course.id }, { courseTitle: lesson.module.course.title }],
+      },
     });
     if (!existingCert) {
       // Retry on a rare certificateNo collision (the suffix has ~9000 possible
@@ -104,6 +105,8 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
               certificateNo,
               studentId: session.sub,
               courseTitle: lesson.module.course.title,
+              type: "COURSE",
+              courseId: lesson.module.course.id,
             },
           });
           created = true;
@@ -142,6 +145,17 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
         ).catch(() => {});
       }
     }
+  }
+
+  // Independent of the certificatesEnabled toggle above (that only gates
+  // the standalone course certificate) — if this course belongs to any
+  // Academic Program level, its progress needs recalculating whenever the
+  // course itself becomes fully complete. See lib/academic.ts.
+  if (completedCount === allLessons.length && allLessons.length > 0) {
+    const { recalculateLevelProgressForCourse } = await import("@/lib/academic");
+    await recalculateLevelProgressForCourse(session.sub, lesson.module.course.id).catch((err) => {
+      console.error("recalculateLevelProgressForCourse failed:", err);
+    });
   }
 
   const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { points: true } });
