@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
+import { unlockNextLevel } from "@/lib/academic";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,27 @@ export async function PATCH(
       where: { id: params.levelId },
       data,
     });
+
+    // Backfill: a student can enroll in a program before any of its
+    // levels are published (enrollProgram only creates the Level 1
+    // progress row if a published level exists at that moment). If so,
+    // they're stuck showing everything locked forever unless something
+    // retries that step later. Publishing a level is exactly that later
+    // moment — for every existing enrollment in this program,
+    // unlockNextLevel(studentId, programId, 0) finds whichever published
+    // level has the lowest order and creates its progress row, but only
+    // if one doesn't already exist — so this is a safe no-op for
+    // students who are already past Level 1.
+    if (data.status === "PUBLISHED") {
+      const enrollments = await prisma.programEnrollment.findMany({
+        where: { programId: level.programId },
+        select: { studentId: true },
+      });
+      for (const e of enrollments) {
+        await unlockNextLevel(e.studentId, level.programId, 0);
+      }
+    }
+
     return NextResponse.json({ level });
   } catch (error: any) {
     if (error?.code === "P2002") {
