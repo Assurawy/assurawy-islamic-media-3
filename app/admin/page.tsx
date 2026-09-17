@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { StatCard } from "@/components/dashboard/UI";
+import { Users, GraduationCap, BookOpen, Award, BarChart3 } from "lucide-react";
+import { StatCard, SectionHeader } from "@/components/dashboard/UI";
 import HeroHeader from "./HeroHeader";
 export const dynamic = 'force-dynamic';
 type Stats = {
@@ -12,6 +13,39 @@ type Stats = {
   published: number;
   certificates: number;
 };
+
+const managementLinks = [
+  {
+    href: "/admin/courses",
+    label: "Manage Courses",
+    description: "Publish new Islamic courses, edit materials, or update curriculum.",
+    icon: BookOpen,
+  },
+  {
+    href: "/admin/programs",
+    label: "Academic Programs",
+    description: "Build Program → Level → Course structures and track student progression.",
+    icon: GraduationCap,
+  },
+  {
+    href: "/admin/teachers",
+    label: "Manage Teachers",
+    description: "Assign instructors, manage roles, and elevate student permissions.",
+    icon: Users,
+  },
+  {
+    href: "/admin/certificates",
+    label: "Certificates",
+    description: "Search, verify, issue, or revoke official Qur'an completion certificates.",
+    icon: Award,
+  },
+  {
+    href: "/admin/analytics",
+    label: "Analytics",
+    description: "View detailed stats, student enrollment growth, and platform performance.",
+    icon: BarChart3,
+  },
+];
 
 export default function AdminOverviewPage() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -40,113 +74,62 @@ export default function AdminOverviewPage() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8">
       {/* 1. HERO HEADER */}
       <HeroHeader />
 
-      {/* 2. ADMIN HEADER BANNER */}
-      <div className="bg-gradient-to-r from-[#1B2A4A] to-[#0B132B] p-6 sm:p-8 rounded-2xl border border-[#D4AF37]/30 shadow-lg text-white">
-        <span className="text-xs font-bold text-[#F5D77F] uppercase tracking-widest bg-[#D4AF37]/20 px-3 py-1 rounded-full border border-[#D4AF37]/30">
+      {/* 2. ADMIN BANNER — deep/gold, matching the real Assurawy palette */}
+      <div className="relative overflow-hidden rounded-xl2 border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-card sm:p-8">
+        <span className="inline-block rounded-full border border-gold/30 bg-gold/15 px-3 py-1 text-xs font-bold uppercase tracking-widest text-gold">
           Admin Portal
         </span>
-        <h1 className="font-serif text-3xl font-bold mt-3">Platform Overview</h1>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1">
+        <h1 className="mt-3 font-display text-3xl font-bold text-cream">Platform Overview</h1>
+        <p className="mt-1 text-xs text-cream/70 sm:text-sm">
           Monitor academy stats, manage courses, teachers, and student certifications.
         </p>
       </div>
 
       {/* 3. STATS SECTION */}
       {!stats ? (
-        <div className="flex items-center gap-3 py-8 text-slate-500 font-medium text-sm">
-          <div className="w-4 h-4 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-3 py-8 text-sm font-medium text-ink/50">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
           Loading dashboard statistics...
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total Students" value={stats.students} />
-          <StatCard label="Teachers" value={stats.teachers} />
-          <StatCard label="Courses" value={stats.courses} hint={`${stats.published} published`} />
-          <StatCard label="Certificates Issued" value={stats.certificates} />
+          <StatCard label="Total Students" value={stats.students} icon={<Users className="h-4 w-4" />} />
+          <StatCard label="Teachers" value={stats.teachers} icon={<GraduationCap className="h-4 w-4" />} />
+          <StatCard
+            label="Courses"
+            value={stats.courses}
+            hint={`${stats.published} published`}
+            icon={<BookOpen className="h-4 w-4" />}
+          />
+          <StatCard label="Certificates Issued" value={stats.certificates} icon={<Award className="h-4 w-4" />} />
         </div>
       )}
 
       {/* 4. MANAGEMENT & ANALYTICS NAVIGATION CARDS */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 pt-2">
-        <Link 
-          href="/admin/courses" 
-          className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
-        >
-          <div className="flex items-center justify-between">
-            <p className="font-serif text-lg font-bold text-slate-900 group-hover:text-[#C5A059] transition-colors">
-              Manage Courses
-            </p>
-            <span className="text-[#C5A059] group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-            Publish new Islamic courses, edit materials, or update curriculum.
-          </p>
-        </Link>
-
-        <Link 
-          href="/admin/programs" 
-          className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
-        >
-          <div className="flex items-center justify-between">
-            <p className="font-serif text-lg font-bold text-slate-900 group-hover:text-[#C5A059] transition-colors">
-              Academic Programs
-            </p>
-            <span className="text-[#C5A059] group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-            Build Program → Level → Course structures and track student progression.
-          </p>
-        </Link>
-
-        <Link 
-          href="/admin/teachers" 
-          className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
-        >
-          <div className="flex items-center justify-between">
-            <p className="font-serif text-lg font-bold text-slate-900 group-hover:text-[#C5A059] transition-colors">
-              Manage Teachers
-            </p>
-            <span className="text-[#C5A059] group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-            Assign instructors, manage roles, and elevate student permissions.
-          </p>
-        </Link>
-
-        <Link 
-          href="/admin/certificates" 
-          className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
-        >
-          <div className="flex items-center justify-between">
-            <p className="font-serif text-lg font-bold text-slate-900 group-hover:text-[#C5A059] transition-colors">
-              Certificates
-            </p>
-            <span className="text-[#C5A059] group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-            Search, verify, issue, or revoke official Qur'an completion certificates.
-          </p>
-        </Link>
-
-        {/* KATIN ANALYTICS DA AKA ƘARA */}
-        <Link 
-          href="/admin/analytics" 
-          className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
-        >
-          <div className="flex items-center justify-between">
-            <p className="font-serif text-lg font-bold text-slate-900 group-hover:text-[#C5A059] transition-colors">
-              Analytics
-            </p>
-            <span className="text-[#C5A059] group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-            View detailed stats, student enrollment growth, and platform performance.
-          </p>
-        </Link>
+      <div>
+        <SectionHeader title="Manage Your Academy" />
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {managementLinks.map(({ href, label, description, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="focus-ring group rounded-xl2 border border-deep/10 bg-white p-6 shadow-card transition hover:border-gold/50 hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald/10 text-emerald">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="text-gold transition-transform group-hover:translate-x-1">→</span>
+              </div>
+              <p className="mt-4 font-display text-lg font-semibold text-deep">{label}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink/60">{description}</p>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );

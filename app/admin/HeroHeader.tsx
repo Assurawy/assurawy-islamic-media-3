@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { Bell, User, Settings, X, CheckCircle } from 'lucide-react';
+import { Bell, User, Settings, X } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 type Notification = {
@@ -26,8 +26,20 @@ function timeAgo(dateStr: string) {
 export default function HeroHeader() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-
   const [unreadCount, setUnreadCount] = useState(0);
+  // Real logged-in admin's first name — was previously hard-coded to
+  // "Abu Abdullah" regardless of who was actually signed in.
+  const [firstName, setFirstName] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const name: string | undefined = data?.user?.name;
+        if (name) setFirstName(name.split(" ")[0]);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch("/api/notifications")
@@ -56,66 +68,66 @@ export default function HeroHeader() {
   });
 
   return (
-    <header className="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 p-6 rounded-2xl shadow-sm relative">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        
+    <header className="relative rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+
         {/* Bangaren Hagu */}
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <span>👋</span> Assalamu Alaikum, Abu Abdullah
+          <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-deep">
+            <span>👋</span> Assalamu Alaikum{firstName ? `, ${firstName}` : ""}
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 font-medium text-sm">
-            Welcome back to Assurawy LMS
+          <p className="text-sm font-medium text-ink/60">
+            Welcome back to Assurawy Islamic Media
           </p>
-          <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+          <p className="text-xs font-semibold text-emerald">
             Today is {today}
           </p>
         </div>
 
         {/* Bangaren Dama (Buttons) */}
-        <div className="flex items-center gap-3 relative">
-          
+        <div className="relative flex items-center gap-3">
+
           {/* Notifications Button */}
           <div className="relative">
-            <button 
+            <button
               onClick={() => setShowNotifications(!showNotifications)}
               title="Notifications"
-              className="p-2.5 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors relative"
+              className="focus-ring relative rounded-xl border border-deep/10 p-2.5 text-deep transition hover:bg-cream"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="h-5 w-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                <span className="absolute right-2 top-2 h-2 w-2 animate-pulse rounded-full bg-gold"></span>
               )}
             </button>
 
             {/* Notifications Dropdown Menu */}
             {showNotifications && (
-              <div className="fixed inset-x-4 top-24 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-3 sm:w-80 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl shadow-xl z-50 p-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-gray-800 mb-3">
-                  <h3 className="font-semibold text-sm text-gray-900 dark:text-white flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-emerald-600" /> Notifications
+              <div className="fixed inset-x-4 top-24 z-50 rounded-xl2 border border-deep/10 bg-white p-4 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-80">
+                <div className="mb-3 flex items-center justify-between border-b border-deep/10 pb-3">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-deep">
+                    <Bell className="h-4 w-4 text-emerald" /> Notifications
                   </h3>
-                  <button 
+                  <button
                     onClick={() => setShowNotifications(false)}
-                    className="text-gray-400 hover:text-gray-600"
+                    className="text-ink/40 hover:text-ink/70"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="space-y-3 max-h-80 overflow-y-auto">
+                <div className="max-h-80 space-y-3 overflow-y-auto">
                   {notifications.length === 0 ? (
-                    <p className="text-xs text-gray-400 text-center py-4">No notifications yet.</p>
+                    <p className="py-4 text-center text-xs text-ink/40">No notifications yet.</p>
                   ) : (
                     notifications.map((item) => (
-                      <div key={item.id} className="p-2.5 bg-slate-50 dark:bg-gray-800/50 rounded-xl">
-                        <div className="flex items-center justify-between text-xs font-semibold text-gray-800 dark:text-gray-200">
+                      <div key={item.id} className="rounded-xl bg-cream/60 p-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold text-deep">
                           <span>{item.title}</span>
-                          <span className="text-[10px] text-gray-400 font-normal shrink-0 ml-2">
+                          <span className="ml-2 shrink-0 text-[10px] font-normal text-ink/40">
                             {timeAgo(item.createdAt)}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{item.message}</p>
+                        <p className="mt-1 text-xs text-ink/60">{item.message}</p>
                       </div>
                     ))
                   )}
@@ -125,23 +137,23 @@ export default function HeroHeader() {
           </div>
 
           {/* Admin Profile Button */}
-          <a 
+          <a
             href="/admin/settings"
-            className="flex items-center gap-2 p-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors"
+            className="focus-ring flex items-center gap-2 rounded-xl bg-cream px-3 py-2 text-ink/70 transition hover:bg-cream/70"
           >
-            <div className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
-              <User className="w-4 h-4" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald text-xs font-bold text-white">
+              <User className="h-4 w-4" />
             </div>
-            <span className="text-xs font-semibold hidden sm:inline">Admin Profile</span>
+            <span className="hidden text-xs font-semibold sm:inline">Admin Profile</span>
           </a>
 
           {/* Settings Button */}
-          <a 
+          <a
             href="/admin/settings"
             title="Settings"
-            className="p-2.5 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 transition-colors"
+            className="focus-ring rounded-xl border border-deep/10 p-2.5 text-deep transition hover:bg-cream"
           >
-            <Settings className="w-5 h-5" />
+            <Settings className="h-5 w-5" />
           </a>
 
         </div>

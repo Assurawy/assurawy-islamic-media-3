@@ -37,33 +37,36 @@ export default function DashboardMobileNav() {
   }, [pathname]);
 
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-deep/10 bg-white/95 backdrop-blur-lg shadow-[0_-4px_20px_-8px_rgba(14,59,46,0.15)] sm:hidden"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    <div
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 sm:hidden"
+      style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
     >
-      {TABS.map(({ href, label, icon: Icon }) => {
-        const active = href === "/dashboard" ? pathname === "/dashboard" : pathname?.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={`focus-ring relative flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold transition-colors ${
-              active ? "text-emerald" : "text-ink/40"
-            }`}
-          >
-            <span className="relative">
-              <Icon className={`h-5 w-5 ${active ? "scale-105" : ""} transition-transform`} strokeWidth={active ? 2.4 : 2} />
-              {href === "/dashboard/notifications" && unreadCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gold text-[8px] font-bold text-white">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </span>
-            {label}
-            {active && <span className="mt-0.5 h-1 w-1 rounded-full bg-gold" />}
-          </Link>
-        );
-      })}
-    </nav>
+      <nav className="flex w-full max-w-md items-stretch rounded-full border border-deep/10 bg-white/95 shadow-[0_10px_30px_-8px_rgba(14,59,46,0.25)] backdrop-blur-lg">
+        {TABS.map(({ href, label, icon: Icon }) => {
+          const active = href === "/dashboard" ? pathname === "/dashboard" : pathname?.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className="focus-ring relative flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-ink/40 transition-colors"
+            >
+              <span
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                  active ? "bg-emerald/12 text-emerald" : "text-ink/40"
+                }`}
+              >
+                <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 2} />
+                {href === "/dashboard/notifications" && unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gold text-[8px] font-bold text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </span>
+              <span className={active ? "text-emerald" : "text-ink/40"}>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

@@ -2,16 +2,154 @@ export function StatCard({
   label,
   value,
   hint,
+  icon,
 }: {
   label: string;
   value: string | number;
   hint?: string;
+  icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
+    <div className="min-w-[9.5rem] shrink-0 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card sm:min-w-0 sm:p-6">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
+        {icon && (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald/10 text-emerald">
+            {icon}
+          </span>
+        )}
+      </div>
       <p className="mt-2 font-display text-3xl font-semibold text-deep">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
+    </div>
+  );
+}
+
+/**
+ * Pill — small rounded label/tab used for section chips and status badges
+ * throughout the redesigned dashboard (e.g. "Qur'an Academy", filters).
+ */
+export function Pill({
+  children,
+  tone = "neutral",
+  className = "",
+}: {
+  children: React.ReactNode;
+  tone?: "emerald" | "gold" | "neutral" | "white";
+  className?: string;
+}) {
+  const tones: Record<string, string> = {
+    emerald: "bg-emerald/10 text-emerald border border-emerald/20",
+    gold: "bg-gold/15 text-deep border border-gold/30",
+    neutral: "bg-sand text-ink/60 border border-deep/10",
+    white: "bg-white/15 text-white border border-white/25",
+  };
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${tones[tone]} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * SectionHeader — consistent title + optional "view all" link used to open
+ * each dashboard section (Courses, Qur'an Academy, Progress, etc).
+ */
+export function SectionHeader({
+  title,
+  action,
+  actionHref,
+  eyebrow,
+}: {
+  title: string;
+  action?: string;
+  actionHref?: string;
+  eyebrow?: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        {eyebrow && (
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold">{eyebrow}</p>
+        )}
+        <h2 className="font-display text-xl font-semibold text-deep">{title}</h2>
+      </div>
+      {action && actionHref && (
+        <a href={actionHref} className="focus-ring text-sm font-semibold text-emerald hover:text-deep">
+          {action} →
+        </a>
+      )}
+    </div>
+  );
+}
+
+/**
+ * HeroCard — the premium gradient greeting card at the top of role
+ * dashboards. Deep green → emerald gradient with a subtle Islamic
+ * geometric motif, matching Assurawy's real color system (never
+ * purple/blue). Content is passed in as children so each dashboard keeps
+ * its own real, existing data — this component only supplies the shell.
+ */
+export function HeroCard({
+  eyebrow,
+  greeting,
+  children,
+  badge,
+}: {
+  eyebrow?: string;
+  greeting: React.ReactNode;
+  children?: React.ReactNode;
+  badge?: React.ReactNode;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-xl2 border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-card sm:p-8">
+      {/* Subtle geometric motif, decorative only */}
+      <svg
+        className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 text-gold/10"
+        viewBox="0 0 200 200"
+        fill="none"
+        aria-hidden
+      >
+        <circle cx="100" cy="100" r="95" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="100" cy="100" r="70" stroke="currentColor" strokeWidth="1.5" />
+        <path
+          d="M100 5 L118 82 L195 100 L118 118 L100 195 L82 118 L5 100 L82 82 Z"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+      </svg>
+
+      <div className="relative flex items-start justify-between gap-3">
+        <div>
+          {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70">{eyebrow}</p>}
+          <h1 className="mt-1 font-display text-2xl font-semibold text-cream sm:text-3xl">{greeting}</h1>
+        </div>
+        {badge && <div className="shrink-0">{badge}</div>}
+      </div>
+
+      {children && <div className="relative mt-5">{children}</div>}
+    </div>
+  );
+}
+
+/**
+ * HeroProgressBar — a light-on-dark progress track for use inside HeroCard
+ * (e.g. term/journey progress). Distinct from the light-background
+ * ProgressBar below.
+ */
+export function HeroProgressBar({ percent, label }: { percent: number; label?: string }) {
+  const clamped = Math.min(100, Math.max(0, percent));
+  return (
+    <div>
+      {label && (
+        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-cream/80">
+          <span>{label}</span>
+          <span>{clamped}%</span>
+        </div>
+      )}
+      <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+        <div className="h-full rounded-full bg-gold" style={{ width: `${clamped}%` }} />
+      </div>
     </div>
   );
 }

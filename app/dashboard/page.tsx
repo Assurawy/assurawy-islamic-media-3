@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { BookOpen, CheckCircle2, Award, GraduationCap, BookMarked, Mic, Bell } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import GamificationPanel from "@/components/dashboard/GamificationPanel";
 import IslamicPattern from "@/components/IslamicPattern";
 import DashboardUserMenu from "@/components/dashboard/DashboardUserMenu";
 import LiveClassesWidget from "@/components/LiveClassesWidget"; // 👈 Sabon Widget din Live Class
+import { StatCard, SectionHeader, HeroCard, HeroProgressBar } from "@/components/dashboard/UI";
 
 export const metadata = { title: "Student Dashboard — Assurawy Islamic Media" };
 
@@ -119,86 +121,118 @@ export default async function DashboardPage() {
   const fullName = user?.name || "User";
   const avatarUrl = user?.avatarUrl || null;
 
+  const totalLessonsCompleted = courses.reduce((s, c) => s + c.completedLessons, 0);
+  const primaryProgram = programEnrollments[0];
+
   return (
-    <section className="mx-auto max-w-6xl px-5 py-14 md:px-8">
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+    <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 md:px-8">
+      {/* HEADER */}
+      <div className="mb-6 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Student Dashboard</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold text-deep">
-            Assalamu Alaikum, {firstName}
-          </h1>
+          <p className="text-sm text-ink/50">Assurawy Islamic Media</p>
         </div>
-
-        {/* PROFILES/AVATAR DROPDOWN MENU */}
-        <DashboardUserMenu userName={fullName} avatarUrl={avatarUrl} />
-      </div>
-
-      <IslamicPattern className="mb-10 -mt-4" />
-
-      {/* SUMMARY */}
-      <div className="grid gap-5 sm:grid-cols-3">
-        <div className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Enrolled Courses</p>
-          <p className="mt-2 font-display text-3xl font-semibold text-deep">{courses.length}</p>
-        </div>
-        <div className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Lessons Completed</p>
-          <p className="mt-2 font-display text-3xl font-semibold text-deep">
-            {courses.reduce((s, c) => s + c.completedLessons, 0)}
-          </p>
-        </div>
-        <div className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Certificates Earned</p>
-          <p className="mt-2 font-display text-3xl font-semibold text-deep">{certificates.length}</p>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard/notifications"
+            className="focus-ring flex h-11 w-11 items-center justify-center rounded-full border border-deep/10 bg-white text-deep shadow-sm transition hover:border-emerald/40 hover:text-emerald"
+            aria-label="Notifications"
+          >
+            <Bell className="h-5 w-5" />
+          </Link>
+          {/* PROFILES/AVATAR DROPDOWN MENU */}
+          <DashboardUserMenu userName={fullName} avatarUrl={avatarUrl} />
         </div>
       </div>
 
-      {/* 🎓 ACADEMIC PROGRAM — My Journey */}
-      {programEnrollments.length > 0 && (
+      <IslamicPattern className="mb-6" />
+
+      {/* WELCOME / PROGRESS HERO — real data only, no invented AI advisor */}
+      <HeroCard
+        eyebrow="Assalamu Alaikum"
+        greeting={<>{firstName} 👋</>}
+      >
+        <p className="text-sm text-cream/80">
+          {primaryProgram
+            ? "Continue your Islamic learning journey."
+            : "Welcome to your learning space — explore courses to get started."}
+        </p>
+
+        {primaryProgram && (
+          <Link href="/dashboard/roadmap" className="focus-ring mt-4 block">
+            <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-cream/80">
+              <span>
+                {primaryProgram.program.name} · {primaryProgram.currentLevel?.name ?? "Getting started"}
+              </span>
+            </div>
+            <HeroProgressBar percent={primaryProgram.progressPercentage} />
+            <span className="mt-3 inline-block text-xs font-semibold text-gold">View My Journey →</span>
+          </Link>
+        )}
+      </HeroCard>
+
+      {/* QUICK STATS — real, existing dashboard values only */}
+      <div className="-mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+        <StatCard label="Enrolled Courses" value={courses.length} icon={<BookOpen className="h-4 w-4" />} />
+        <StatCard label="Lessons Completed" value={totalLessonsCompleted} icon={<CheckCircle2 className="h-4 w-4" />} />
+        <StatCard label="Certificates Earned" value={certificates.length} icon={<Award className="h-4 w-4" />} />
+      </div>
+
+      {/* 🎓 ACADEMIC PROGRAM — My Program / Level */}
+      {primaryProgram && (
         <Link
           href="/dashboard/roadmap"
-          className="focus-ring mt-10 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-emerald/20 bg-emerald/5 p-6 shadow-card transition hover:border-emerald/40"
+          className="focus-ring mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-emerald/20 bg-emerald/5 p-6 shadow-card transition hover:border-emerald/40"
         >
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald">
-              {programEnrollments[0].program.name}
-            </p>
-            <p className="mt-1 font-display text-lg font-semibold text-deep">
-              {programEnrollments[0].currentLevel?.name ?? "Getting started"} ·{" "}
-              {programEnrollments[0].progressPercentage}% complete
-            </p>
+          <div className="flex items-center gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald/15 text-emerald">
+              <GraduationCap className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-emerald">
+                {primaryProgram.program.name}
+              </p>
+              <p className="mt-1 font-display text-lg font-semibold text-deep">
+                {primaryProgram.currentLevel?.name ?? "Getting started"} ·{" "}
+                {primaryProgram.progressPercentage}% complete
+              </p>
+            </div>
           </div>
           <span className="text-sm font-semibold text-emerald">View My Journey →</span>
         </Link>
       )}
 
-      {/* 🔴 LIVE CLASSES WIDGET */}
-      <div className="mt-10">
+      {/* 🔴 LIVE CLASSES WIDGET — existing widget, unmodified logic */}
+      <div className="mt-8">
         <LiveClassesWidget userId={session.sub} />
       </div>
 
       {/* QUR'AN ACADEMY QUICK LINKS */}
-      <div className="mt-10 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy</p>
-        <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-8 overflow-hidden rounded-xl2 border border-deep/10 bg-white shadow-card">
+        <div className="bg-arabesque bg-[length:200px] bg-repeat-x p-6 pb-4">
+          <SectionHeader eyebrow="Qur'an Academy" title="Continue your recitation journey" />
+        </div>
+        <div className="flex flex-wrap gap-3 p-6 pt-2">
           <Link
             href="/quran-academy/memorization"
-            className="focus-ring rounded-full border border-deep/15 px-4 py-2 text-sm font-semibold text-deep hover:border-emerald hover:text-emerald"
+            className="focus-ring flex flex-1 items-center gap-3 rounded-xl2 border border-deep/10 bg-cream/60 px-4 py-3.5 text-sm font-semibold text-deep transition hover:border-emerald/40 hover:bg-emerald/5"
           >
-            📖 Memorization Tracker
+            <BookMarked className="h-4 w-4 text-emerald" />
+            Memorization Tracker
           </Link>
           <Link
             href="/quran-academy/recitation"
-            className="focus-ring rounded-full border border-deep/15 px-4 py-2 text-sm font-semibold text-deep hover:border-emerald hover:text-emerald"
+            className="focus-ring flex flex-1 items-center gap-3 rounded-xl2 border border-deep/10 bg-cream/60 px-4 py-3.5 text-sm font-semibold text-deep transition hover:border-emerald/40 hover:bg-emerald/5"
           >
-            🎙️ Submit Recitation
+            <Mic className="h-4 w-4 text-emerald" />
+            Submit Recitation
           </Link>
         </div>
       </div>
 
       {/* ENROLLED COURSES — grouped by program/level, standalone courses last */}
-      <div className="mt-12">
-        <h2 className="font-display text-xl font-semibold text-deep">Your Courses</h2>
+      <div className="mt-10">
+        <SectionHeader title="Your Courses" />
 
         {orderedProgramIds.map((programId) => {
           const group = programGroups.get(programId)!;
@@ -290,13 +324,12 @@ export default async function DashboardPage() {
         )}
       </div>
 
-
       <GamificationPanel />
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-2">
+      <div className="mt-10 grid gap-8 lg:grid-cols-2">
         {/* QUIZ SCORES */}
         <div>
-          <h2 className="font-display text-xl font-semibold text-deep">Recent Quiz Scores</h2>
+          <SectionHeader title="Recent Quiz Scores" />
           <div className="mt-5 divide-y divide-deep/10 rounded-xl2 border border-deep/10 bg-white shadow-card">
             {quizAttempts.map((a) => (
               <div key={a.id} className="flex items-center justify-between px-6 py-4">
@@ -314,7 +347,7 @@ export default async function DashboardPage() {
 
         {/* CERTIFICATES */}
         <div>
-          <h2 className="font-display text-xl font-semibold text-deep">Certificates</h2>
+          <SectionHeader title="Certificates" />
           <div className="mt-5 space-y-4">
             {certificates.map((c) => (
               <div key={c.id} className="rounded-xl2 border border-gold/40 bg-cream p-6 shadow-card">

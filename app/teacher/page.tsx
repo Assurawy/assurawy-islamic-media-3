@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { StatCard } from "@/components/dashboard/UI";
+import { BookOpen, Users, Layers } from "lucide-react";
+import { StatCard, SectionHeader, HeroCard } from "@/components/dashboard/UI";
 export const dynamic = 'force-dynamic';
 type Course = {
   id: string;
@@ -25,24 +26,33 @@ export default function TeacherOverviewPage() {
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gold">Teacher</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Your Teaching Overview</h1>
+      <HeroCard eyebrow="Teacher" greeting="Your Teaching Overview">
+        <p className="text-sm text-cream/80">
+          Manage your courses, track enrollment, and review student progress.
+        </p>
+      </HeroCard>
 
       {!courses ? (
         <p className="mt-8 text-sm text-ink/50">Loading...</p>
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-3">
-          <StatCard label="Your Courses" value={courses.length} hint={`${published} published`} />
-          <StatCard label="Total Students" value={totalStudents} />
+          <StatCard
+            label="Your Courses"
+            value={courses.length}
+            hint={`${published} published`}
+            icon={<BookOpen className="h-4 w-4" />}
+          />
+          <StatCard label="Total Students" value={totalStudents} icon={<Users className="h-4 w-4" />} />
           <StatCard
             label="Modules Authored"
             value={courses.reduce((s, c) => s + c._count.modules, 0)}
+            icon={<Layers className="h-4 w-4" />}
           />
         </div>
       )}
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-semibold text-deep">Your Courses</h2>
+        <SectionHeader title="Your Courses" />
         <Link
           href="/teacher/courses/new"
           className="focus-ring rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-deep hover:bg-goldLight"

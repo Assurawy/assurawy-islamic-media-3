@@ -19,10 +19,10 @@ export default async function StudentDashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      {/* Content gets bottom padding on mobile so the fixed tab bar never
+    <div className="flex min-h-screen flex-col bg-cream/40">
+      {/* Content gets bottom padding on mobile so the floating tab bar never
           overlaps the last bit of scrollable content. */}
-      <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-6">{children}</main>
+      <main className="flex-1 p-4 pb-28 sm:p-6 sm:pb-6">{children}</main>
       <DashboardMobileNav />
     </div>
   );

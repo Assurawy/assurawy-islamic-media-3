@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import Logo from "@/components/Logo";
 
 export interface NavItem {
   label: string;
@@ -35,22 +37,23 @@ export default function Sidebar({
     setOpen(false);
   }, [pathname]);
 
+  const initial = (userName || "A").charAt(0).toUpperCase();
+
   const navContent = (
     <>
-      <div className="mb-6">
-        <h2 className="font-bold text-lg text-emerald-700">Assurawy</h2>
-        {roleLabel && (
-          <span className="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-0.5 rounded-full">
-            {roleLabel}
-          </span>
-        )}
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-gold/40 bg-emerald/10 font-display text-lg font-semibold text-emerald">
+          {initial}
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-deep">{userName || "Assurawy"}</p>
+          {roleLabel && (
+            <span className="mt-0.5 inline-block rounded-full bg-emerald/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
+              {roleLabel}
+            </span>
+          )}
+        </div>
       </div>
-
-      {userName && (
-        <p className="text-xs text-gray-500 mb-4 font-medium">
-          Sannu, <span className="text-gray-800 font-bold">{userName}</span>
-        </p>
-      )}
 
       <nav className="space-y-1">
         {items.map((item) => {
@@ -59,14 +62,22 @@ export default function Sidebar({
             <Link
               key={item.href}
               href={item.href}
-              className={`focus-ring block px-4 py-2.5 rounded-xl text-sm font-medium transition ${
+              className={`focus-ring flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 isActive
-                  ? "bg-emerald-50 text-emerald-700 font-semibold"
-                  : "text-gray-600 hover:bg-gray-50"
+                  ? "bg-emerald/10 font-semibold text-emerald"
+                  : "text-ink/60 hover:bg-cream hover:text-deep"
               }`}
             >
-              {item.icon && <span className="mr-2">{item.icon}</span>}
-              {item.label}
+              {item.icon && (
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base ${
+                    isActive ? "bg-white shadow-sm" : "bg-cream/70"
+                  }`}
+                >
+                  {item.icon}
+                </span>
+              )}
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
@@ -77,19 +88,20 @@ export default function Sidebar({
   return (
     <>
       {/* Mobile top bar with hamburger — only shown below lg */}
-      <div className="flex items-center justify-between border-b border-gray-100 bg-white p-4 lg:hidden">
-        <span className="font-bold text-emerald-700">
-          Assurawy{roleLabel ? ` · ${roleLabel}` : ""}
-        </span>
+      <div className="flex items-center justify-between border-b border-deep/10 bg-white p-4 lg:hidden">
+        <Logo />
+        {roleLabel && (
+          <span className="rounded-full bg-emerald/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
+            {roleLabel}
+          </span>
+        )}
         <button
           onClick={() => setOpen(true)}
           aria-label="Open menu"
           aria-expanded={open}
-          className="focus-ring rounded-lg border border-gray-200 p-2 text-gray-600 hover:bg-gray-50"
+          className="focus-ring rounded-xl border border-deep/10 p-2 text-deep hover:bg-cream"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-          </svg>
+          <Menu className="h-5 w-5" />
         </button>
       </div>
 
@@ -105,8 +117,9 @@ export default function Sidebar({
             <div>{navContent}</div>
             <button
               onClick={() => setOpen(false)}
-              className="focus-ring mt-4 rounded-xl border border-gray-200 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+              className="focus-ring mt-4 flex items-center justify-center gap-2 rounded-xl border border-deep/10 py-2.5 text-sm font-medium text-ink/60 hover:bg-cream"
             >
+              <X className="h-4 w-4" />
               Close
             </button>
           </aside>
@@ -114,7 +127,7 @@ export default function Sidebar({
       )}
 
       {/* Static sidebar — desktop only */}
-      <aside className="hidden w-64 min-h-screen border-r border-gray-100 bg-white p-5 lg:flex lg:flex-col lg:justify-between">
+      <aside className="hidden w-64 min-h-screen shrink-0 border-r border-deep/10 bg-white p-5 lg:flex lg:flex-col lg:justify-between">
         <div>{navContent}</div>
       </aside>
     </>
