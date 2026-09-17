@@ -156,7 +156,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <Link href={`/courses/${c.slug}`} className="text-sm font-medium text-deep hover:underline">
+                            <Link href={`/courses/${c.id}`} className="text-sm font-medium text-deep hover:underline">
                               {c.title}
                             </Link>
                             {!c.required && <span className="text-[10px] text-ink/40">elective</span>}
@@ -173,7 +173,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
                           <Badge tone="emerald">Done</Badge>
                         ) : c.completion?.enrolled ? (
                           <Link
-                            href={`/courses/${c.slug}`}
+                            href={`/courses/${c.id}`}
                             className="focus-ring rounded-full border border-emerald/30 px-3 py-1 text-[11px] font-semibold text-emerald hover:bg-emerald/5"
                           >
                             Continue
@@ -184,7 +184,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
                           <CourseEnrollInline
                             programId={program!.id}
                             programCourseId={c.programCourseId}
-                            courseSlugOrId={c.slug}
+                            courseSlugOrId={c.id}
                           />
                         )}
                       </div>
