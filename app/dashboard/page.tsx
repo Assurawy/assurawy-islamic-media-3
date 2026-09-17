@@ -55,8 +55,65 @@ export default async function DashboardPage() {
     where: { studentId: session.sub },
     include: { program: { select: { id: true, name: true } }, currentLevel: { select: { name: true } } },
     orderBy: { startDate: "desc" },
-    take: 1,
   });
+
+  // Cross-reference the student's enrolled courses against the program/level
+  // structure, so "Your Courses" can group courses under the program they
+  // belong to instead of showing one flat, context-free list. A course with
+  // no ProgramCourse row (e.g. a standalone course never attached to any
+  // program) simply falls through to the "Other Courses" group below.
+  const programIds = programEnrollments.map((pe) => pe.programId);
+  const programCourseLinks = programIds.length
+    ? await prisma.programCourse.findMany({
+        where: { level: { programId: { in: programIds } } },
+        include: {
+          level: {
+            select: { id: true, name: true, order: true, program: { select: { id: true, name: true } } },
+          },
+        },
+        orderBy: [{ level: { order: "asc" } }, { order: "asc" }],
+      })
+    : [];
+
+  const courseToLevel = new Map(
+    programCourseLinks.map((pc) => [
+      pc.courseId,
+      {
+        programId: pc.level.program.id,
+        programName: pc.level.program.name,
+        levelId: pc.level.id,
+        levelName: pc.level.name,
+        levelOrder: pc.level.order,
+      },
+    ])
+  );
+
+  type CourseCard = (typeof courses)[number];
+  type LevelGroup = { levelName: string; levelOrder: number; courses: CourseCard[] };
+  type ProgramGroup = { programName: string; levels: Map<string, LevelGroup> };
+
+  const programGroups = new Map<string, ProgramGroup>();
+  const standaloneCourses: CourseCard[] = [];
+
+  for (const course of courses) {
+    const link = courseToLevel.get(course.id);
+    if (!link) {
+      standaloneCourses.push(course);
+      continue;
+    }
+    if (!programGroups.has(link.programId)) {
+      programGroups.set(link.programId, { programName: link.programName, levels: new Map() });
+    }
+    const group = programGroups.get(link.programId)!;
+    if (!group.levels.has(link.levelId)) {
+      group.levels.set(link.levelId, { levelName: link.levelName, levelOrder: link.levelOrder, courses: [] });
+    }
+    group.levels.get(link.levelId)!.courses.push(course);
+  }
+
+  const orderedProgramIds = programEnrollments
+    .map((pe) => pe.programId)
+    .filter((id) => programGroups.has(id));
 
   const firstName = (user?.name ?? "").split(" ")[0] || "Student";
   const fullName = user?.name || "User";
@@ -139,41 +196,100 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* ENROLLED COURSES */}
+      {/* ENROLLED COURSES — grouped by program/level, standalone courses last */}
       <div className="mt-12">
         <h2 className="font-display text-xl font-semibold text-deep">Your Courses</h2>
-        <div className="mt-5 space-y-4">
-          {courses.map((c) => (
-            <Link
-              key={c.id}
-              href={`/courses/${c.id}`}
-              className="focus-ring block rounded-xl2 border border-deep/10 bg-white p-6 shadow-card transition hover:border-emerald/40"
-            >
+
+        {orderedProgramIds.map((programId) => {
+          const group = programGroups.get(programId)!;
+          const sortedLevels = Array.from(group.levels.values()).sort((a, b) => a.levelOrder - b.levelOrder);
+          return (
+            <div key={programId} className="mt-6 rounded-xl2 border border-emerald/20 bg-emerald/5 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-medium text-deep">{c.title}</h3>
-                <span className="text-sm text-ink/60">
-                  {c.completedLessons}/{c.totalLessons} lessons
-                </span>
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald">{group.programName}</p>
+                <Link
+                  href={`/dashboard/roadmap?program=${programId}`}
+                  className="focus-ring text-xs font-semibold text-emerald hover:text-deep"
+                >
+                  View roadmap →
+                </Link>
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-sand">
-                <div
-                  className={`h-full rounded-full ${c.progress === 100 ? "bg-gold" : "bg-emerald"}`}
-                  style={{ width: `${c.progress}%` }}
-                />
+
+              <div className="mt-4 space-y-5">
+                {sortedLevels.map((level) => (
+                  <div key={level.levelName}>
+                    <p className="text-xs font-semibold text-ink/50">{level.levelName}</p>
+                    <div className="mt-2 space-y-3">
+                      {level.courses.map((c) => (
+                        <Link
+                          key={c.id}
+                          href={`/courses/${c.id}`}
+                          className="focus-ring block rounded-xl2 border border-deep/10 bg-white p-5 shadow-card transition hover:border-emerald/40"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-medium text-deep">{c.title}</h3>
+                            <span className="text-sm text-ink/60">
+                              {c.completedLessons}/{c.totalLessons} lessons
+                            </span>
+                          </div>
+                          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-sand">
+                            <div
+                              className={`h-full rounded-full ${c.progress === 100 ? "bg-gold" : "bg-emerald"}`}
+                              style={{ width: `${c.progress}%` }}
+                            />
+                          </div>
+                          <p className="mt-1.5 text-xs text-ink/50">{c.progress}% complete</p>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <p className="mt-1.5 text-xs text-ink/50">{c.progress}% complete</p>
+            </div>
+          );
+        })}
+
+        {standaloneCourses.length > 0 && (
+          <div className="mt-6">
+            {orderedProgramIds.length > 0 && (
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">Other Courses</p>
+            )}
+            <div className="mt-3 space-y-4">
+              {standaloneCourses.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/courses/${c.id}`}
+                  className="focus-ring block rounded-xl2 border border-deep/10 bg-white p-6 shadow-card transition hover:border-emerald/40"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-medium text-deep">{c.title}</h3>
+                    <span className="text-sm text-ink/60">
+                      {c.completedLessons}/{c.totalLessons} lessons
+                    </span>
+                  </div>
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-sand">
+                    <div
+                      className={`h-full rounded-full ${c.progress === 100 ? "bg-gold" : "bg-emerald"}`}
+                      style={{ width: `${c.progress}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-ink/50">{c.progress}% complete</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {courses.length === 0 && (
+          <p className="mt-5 text-sm text-ink/50">
+            You're not enrolled in any courses yet.{" "}
+            <Link href="/courses" className="font-semibold text-emerald hover:text-deep">
+              Browse courses →
             </Link>
-          ))}
-          {courses.length === 0 && (
-            <p className="text-sm text-ink/50">
-              You're not enrolled in any courses yet.{" "}
-              <Link href="/courses" className="font-semibold text-emerald hover:text-deep">
-                Browse courses →
-              </Link>
-            </p>
-          )}
-        </div>
+          </p>
+        )}
       </div>
+
 
       <GamificationPanel />
 
