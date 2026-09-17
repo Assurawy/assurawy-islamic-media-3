@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 const teacherNav: NavItem[] = [
   { href: "/teacher", label: "Overview", icon: "📊" },
   { href: "/teacher/courses", label: "My Courses", icon: "📚" },
+  { href: "/teacher/programs", label: "My Programs", icon: "🎓" },
   { href: "/teacher/courses/new", label: "New Course", icon: "➕" },
   { href: "/teacher/announcements", label: "Announcements", icon: "📣" },
   { href: "/teacher/recitations", label: "Recitation Review", icon: "🎙️" },

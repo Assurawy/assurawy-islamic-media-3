@@ -53,6 +53,9 @@ model User {
   lessonViews           LessonView[]
   reminderLogs          ReminderLog[]
   createdBroadcasts     Broadcast[]
+  programEnrollments    ProgramEnrollment[]
+  levelProgress         StudentLevelProgress[]
+  createdSchedules      Schedule[]
 
   @@index([role])
 }
@@ -85,6 +88,9 @@ model Course {
   liveClasses  LiveClass[]
   modules      Module[]
   payments     Payment[]
+  programCourses ProgramCourse[]
+  schedules      Schedule[]
+  certificates   Certificate[]
 
   @@index([teacherId])
   @@index([categoryId])
@@ -123,6 +129,7 @@ model Lesson {
   views       LessonView[]
   contentBlocks LessonContentBlock[]
   quiz        Quiz?
+  schedules   Schedule[]
 
   @@index([moduleId])
 }
@@ -226,6 +233,7 @@ model LiveClass {
   attendances LiveAttendance[]
   course      Course?          @relation(fields: [courseId], references: [id])
   teacher     User             @relation("TeacherLiveClasses", fields: [teacherId], references: [id])
+  schedules   Schedule[]
 
   @@index([teacherId])
   @@index([courseId])
@@ -323,9 +331,26 @@ model Certificate {
   studentId     String
   courseTitle   String
   issuedAt      DateTime @default(now())
+  // COURSE | LEVEL | PROGRAM — which kind of completion this certifies.
+  // Defaults to COURSE so every certificate issued before this column
+  // existed still reads correctly with no backfill needed.
+  type           String   @default("COURSE")
+  // Structured links, added alongside the original courseTitle string
+  // (kept for backward compatibility — see the dedup-check TODO this
+  // resolves in app/api/lessons/[id]/complete/route.ts). Exactly one of
+  // courseId/programId/programLevelId is expected to be set per `type`.
+  courseId       String?
+  programId      String?
+  programLevelId String?
   student       User     @relation(fields: [studentId], references: [id])
+  course       Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  program      Program?      @relation(fields: [programId], references: [id], onDelete: SetNull)
+  programLevel ProgramLevel? @relation(fields: [programLevelId], references: [id], onDelete: SetNull)
 
   @@index([studentId])
+  @@index([courseId])
+  @@index([programId])
+  @@index([programLevelId])
 }
 
 model MemorizationEntry {
@@ -613,4 +638,294 @@ model LessonView {
   @@unique([userId, lessonId])
   @@index([userId])
   @@index([lessonId])
+}
+
+// ============================================================================
+// ACADEMIC PROGRAMS
+//
+// A structured Islamic Academy hierarchy layered ON TOP of the existing
+// Course → Module → Lesson content model:
+//
+//   Program → ProgramLevel → ProgramCourse (→ existing Course) → Module → Lesson
+//
+// A Course keeps working completely standalone, exactly as it does today,
+// whether or not it is ever assigned into a Program/Level — ProgramCourse is
+// a pure additive join table, never a replacement for Course. Existing
+// courses are NOT migrated or altered by this change; an admin opts them
+// into a Program/Level later, gradually, via the Program Builder.
+//
+// Deliberately NOT modeled here: a duplicate "StudentCourseProgress" table.
+// Course-level progress is already fully tracked via Enrollment +
+// LessonProgress + QuizAttempt — lib/academic.ts computes course/level/
+// program completion percentages from those existing tables on read,
+// rather than maintaining a second, easily-inconsistent copy of the same
+// data. This mirrors the existing rule against duplicate Course/Student
+// models (see the note above Program) applied to progress-tracking too.
+// ============================================================================
+
+enum ProgramStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum DurationUnit {
+  DAYS
+  WEEKS
+  MONTHS
+  YEARS
+}
+
+enum ProgramEnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  WITHDRAWN
+  SUSPENDED
+}
+
+enum LevelProgressStatus {
+  LOCKED
+  ACTIVE
+  COMPLETED
+}
+
+// Generic calendar entry — deliberately NOT a school timetable (no
+// day-of-week/period grid). Every type here is a single dated occurrence:
+// a course window, a level window, a live class, a deadline, etc. See
+// lib/academic.ts for the "Upcoming Schedule" query student dashboards use.
+enum ScheduleType {
+  COURSE_START
+  COURSE_END
+  LEVEL_START
+  LEVEL_END
+  LIVE_CLASS
+  EXAM
+  QUIZ
+  LESSON_RELEASE
+  DEADLINE
+  ORIENTATION
+  REVISION
+  EVENT
+}
+
+// A complete course of study, e.g. "Diploma in Islamic Studies". Published
+// programs are what students browse and enroll into; DRAFT ones are only
+// visible to Admin while being built in the Program Builder.
+model Program {
+  id                     String        @id @default(cuid())
+  name                   String
+  slug                   String        @unique
+  code                   String?       @unique
+  description            String?
+  shortDescription       String?
+  // Relative duration ("4 months") shown on the program overview.
+  // Concrete scheduled dates per level live in Schedule
+  // (LEVEL_START/LEVEL_END), not here — a program's total duration is
+  // usually just the sum of its levels' scheduled windows once set.
+  durationValue          Int?
+  durationUnit           DurationUnit?
+  status                 ProgramStatus @default(DRAFT)
+  thumbnailUrl           String?
+  coverImageUrl          String?
+  // Admin-authored completion policy, e.g.
+  // { "requireAllLevels": true, "minOverallPercentage": 80 }.
+  // Kept as Json rather than rigid columns since completion rules
+  // genuinely vary per program (spec: level rules are configurable, not
+  // hard-coded to one option).
+  completionRequirements Json?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  levels       ProgramLevel[]
+  enrollments  ProgramEnrollment[]
+  schedules    Schedule[]
+  certificates Certificate[]
+
+  @@index([status])
+}
+
+// A level within a program (Level 1, Level 2 — or Foundation/Intermediate/
+// Advanced, admin's choice). `order` determines both display order and
+// progression order (Level 2 unlocks only once Level 1's requirements,
+// below, are met).
+model ProgramLevel {
+  id            String        @id @default(cuid())
+  programId     String
+  name          String
+  code          String?
+  order         Int
+  description   String?
+  durationValue Int?
+  durationUnit  DurationUnit?
+  // Concrete scheduled window for this level, e.g. 10 Jan – 30 Apr 2027.
+  // Optional — a program can run on relative duration alone until the
+  // admin schedules real dates.
+  startDate     DateTime?
+  endDate       DateTime?
+  // Level completion rule (admin-configurable, not hard-coded):
+  // requireAllRequiredCourses=true + minimumCompletionPercentage=100 is
+  // "pass every required course" (the default/strictest option); setting
+  // requireAllRequiredCourses=false and lowering the percentage allows a
+  // "complete at least N% of required courses" rule instead.
+  requireAllRequiredCourses   Boolean       @default(true)
+  minimumCompletionPercentage Int           @default(100)
+  status                      ProgramStatus @default(DRAFT)
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime      @updatedAt
+
+  program                  Program                @relation(fields: [programId], references: [id], onDelete: Cascade)
+  programCourses           ProgramCourse[]
+  levelProgress            StudentLevelProgress[]
+  schedules                Schedule[]
+  certificates             Certificate[]
+  enrollmentsCurrentlyHere ProgramEnrollment[]     @relation("CurrentLevel")
+
+  @@unique([programId, order])
+  @@index([programId])
+}
+
+// Join: which existing Course belongs to which level, in what order, and
+// whether it's required or elective. A given Course row can appear in more
+// than one ProgramCourse (e.g. reused across two programs) since this is a
+// pure join, not ownership.
+model ProgramCourse {
+  id             String   @id @default(cuid())
+  programLevelId String
+  courseId       String
+  required       Boolean  @default(true)
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  level  ProgramLevel @relation(fields: [programLevelId], references: [id], onDelete: Cascade)
+  course Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  // This ProgramCourse requires these other ProgramCourses to be completed first.
+  // (paired with the `programCourse` FK below — i.e. "rows where I am the
+  // one with the requirement")
+  prerequisites   ProgramCoursePrerequisite[] @relation("PrerequisiteFor")
+  // This ProgramCourse is listed as a prerequisite for these other ProgramCourses.
+  // (paired with the `prerequisite` FK below — i.e. "rows where I am the
+  // one being required")
+  prerequisiteFor ProgramCoursePrerequisite[] @relation("RequiresPrerequisite")
+
+  @@unique([programLevelId, courseId])
+  @@index([programLevelId])
+  @@index([courseId])
+}
+
+// Self-join on ProgramCourse: programCourseId requires prerequisiteId to be
+// completed first (e.g. "Arabic 201" requires "Arabic 101"). Scoped to
+// ProgramCourse rather than raw Course so a prerequisite is always
+// meaningful within one program's structure.
+model ProgramCoursePrerequisite {
+  id              String @id @default(cuid())
+  programCourseId String
+  prerequisiteId  String
+
+  programCourse ProgramCourse @relation("PrerequisiteFor", fields: [programCourseId], references: [id], onDelete: Cascade)
+  prerequisite  ProgramCourse @relation("RequiresPrerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@unique([programCourseId, prerequisiteId])
+  @@index([programCourseId])
+  @@index([prerequisiteId])
+}
+
+// A student's enrollment into a whole Program (separate from Enrollment,
+// which is per-Course and unaffected by any of this). One row per
+// (student, program) — currentLevelId tracks where they are right now;
+// lib/academic.ts keeps progressPercentage/currentLevelId in sync as the
+// student completes courses.
+model ProgramEnrollment {
+  id                     String                   @id @default(cuid())
+  studentId              String
+  programId              String
+  startDate              DateTime                 @default(now())
+  expectedCompletionDate DateTime?
+  actualCompletionDate   DateTime?
+  currentLevelId         String?
+  status                 ProgramEnrollmentStatus  @default(ACTIVE)
+  progressPercentage     Int                      @default(0)
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+
+  student      User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  // No onDelete here (defaults to a blocking FK, same convention as
+  // Enrollment.courseId elsewhere in this schema) — deliberately makes it
+  // impossible to delete a Program out from under students still enrolled
+  // in it; archive it instead (ProgramStatus.ARCHIVED).
+  program      Program       @relation(fields: [programId], references: [id])
+  currentLevel ProgramLevel? @relation("CurrentLevel", fields: [currentLevelId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, programId])
+  @@index([programId])
+  @@index([studentId])
+}
+
+// A student's progress through one specific level. One row per (student,
+// level), created the moment a student's ProgramEnrollment reaches that
+// level. Answers "how long has this student been in Level 2 / when should
+// it finish / are they behind".
+model StudentLevelProgress {
+  id                   String              @id @default(cuid())
+  studentId            String
+  programLevelId       String
+  startDate            DateTime            @default(now())
+  expectedEndDate      DateTime?
+  actualEndDate        DateTime?
+  status               LevelProgressStatus @default(ACTIVE)
+  completionPercentage Int                 @default(0)
+  coursesCompleted     Int                 @default(0)
+  coursesRequired      Int                 @default(0)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  student User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  // No onDelete — same reasoning as ProgramEnrollment.programId above;
+  // deleting a level a student has progress in should be blocked at the
+  // DB level as a last line of defense (the admin API also checks this
+  // before allowing the delete).
+  level   ProgramLevel @relation(fields: [programLevelId], references: [id])
+
+  @@unique([studentId, programLevelId])
+  @@index([programLevelId])
+  @@index([studentId])
+}
+
+// Generic scheduled event — the replacement for a school "timetable".
+// Every row is a single dated occurrence (a course window, a level
+// window, a live class, an exam/quiz deadline, an event), never a
+// recurring weekly grid. All the FKs are optional and independent — a
+// Schedule row can stand alone (e.g. a general orientation EVENT with no
+// course/level attached) or attach to exactly the entities relevant to it.
+model Schedule {
+  id             String       @id @default(cuid())
+  title          String
+  description    String?
+  type           ScheduleType
+  startDateTime  DateTime
+  endDateTime    DateTime?
+  programId      String?
+  programLevelId String?
+  courseId       String?
+  lessonId       String?
+  liveClassId    String?
+  location       String?
+  meetingUrl     String?
+  status         String       @default("SCHEDULED")
+  createdById    String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  program      Program?      @relation(fields: [programId], references: [id], onDelete: SetNull)
+  programLevel ProgramLevel? @relation(fields: [programLevelId], references: [id], onDelete: SetNull)
+  course       Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lesson       Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  liveClass    LiveClass?    @relation(fields: [liveClassId], references: [id], onDelete: SetNull)
+  createdBy    User          @relation(fields: [createdById], references: [id])
+
+  @@index([startDateTime])
+  @@index([programId])
+  @@index([programLevelId])
+  @@index([courseId])
 }

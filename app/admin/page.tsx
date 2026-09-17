@@ -88,6 +88,21 @@ export default function AdminOverviewPage() {
         </Link>
 
         <Link 
+          href="/admin/programs" 
+          className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
+        >
+          <div className="flex items-center justify-between">
+            <p className="font-serif text-lg font-bold text-slate-900 group-hover:text-[#C5A059] transition-colors">
+              Academic Programs
+            </p>
+            <span className="text-[#C5A059] group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+          <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+            Build Program → Level → Course structures and track student progression.
+          </p>
+        </Link>
+
+        <Link 
           href="/admin/teachers" 
           className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition-all duration-200"
         >
