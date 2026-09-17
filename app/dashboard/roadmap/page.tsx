@@ -2,9 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { getProgramRoadmap } from "@/lib/academic";
+import { getProgramRoadmap, getUpcomingSchedule } from "@/lib/academic";
 import { ProgressBar, Badge } from "@/components/dashboard/UI";
 import CourseEnrollInline from "@/components/programs/CourseEnrollInline";
+import UpcomingScheduleCard from "@/components/programs/UpcomingScheduleCard";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My Academic Journey — Assurawy Islamic Media" };
 
@@ -48,6 +49,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
 
   const selectedProgramId = searchParams.program || enrollments[0].program.id;
   const roadmap = await getProgramRoadmap(session.sub, selectedProgramId);
+  const upcoming = await getUpcomingSchedule({ programIds: [selectedProgramId], limit: 5 });
 
   if (!roadmap || !roadmap.enrollment) {
     redirect(`/dashboard/roadmap?program=${enrollments[0].program.id}`);
@@ -101,6 +103,8 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
           </p>
         )}
       </div>
+
+      <UpcomingScheduleCard entries={upcoming} />
 
       {/* Vertical roadmap timeline */}
       <div className="sanad-line mt-10 space-y-8 pl-8">
