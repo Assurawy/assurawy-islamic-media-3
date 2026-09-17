@@ -1,0 +1,931 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String                 @id @default(cuid())
+  name                  String
+  email                 String                 @unique
+  phone                 String?
+  passwordHash          String
+  role                  Role                   @default(STUDENT)
+  bio                   String?
+  avatarUrl             String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  points                Int                    @default(0)
+  currentStreak         Int                    @default(0)
+  longestStreak         Int                    @default(0)
+  lastActivityAt        DateTime?
+  image                 String?
+  language              String                 @default("ha")
+  whatsappOptIn         Boolean                @default(true)
+  settings              Json?
+  activityLogs          ActivityLog[]
+  announcements         Announcement[]         @relation("AnnouncementAuthor")
+  articles              Article[]
+  assignmentSubmissions AssignmentSubmission[]
+  certificates          Certificate[]
+  coursesTaught         Course[]               @relation("TeacherCourses")
+  courseReviews         CourseReview[]
+  enrollments           Enrollment[]
+  forumComments         ForumComment[]
+  forumPosts            ForumPost[]
+  lessonProgress        LessonProgress[]
+  liveAttendances       LiveAttendance[]
+  liveClasses           LiveClass[]            @relation("TeacherLiveClasses")
+  memorization          MemorizationEntry[]
+  messagesReceived      Message[]              @relation("ReceiverMessages")
+  messagesSent          Message[]              @relation("SenderMessages")
+  notifications         Notification[]
+  payments              Payment[]
+  quizAttempts          QuizAttempt[]
+  recitations           Recitation[]
+  badges                UserBadge[]
+  pushSubscriptions     PushSubscription[]
+  notificationPreference NotificationPreference?
+  lessonViews           LessonView[]
+  reminderLogs          ReminderLog[]
+  createdBroadcasts     Broadcast[]
+  programEnrollments    ProgramEnrollment[]
+  levelProgress         StudentLevelProgress[]
+  createdSchedules      Schedule[]
+
+  @@index([role])
+}
+
+model Course {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  title        String
+  description  String
+  level        String          @default("Foundational")
+  thumbnailUrl String?
+  published    Boolean         @default(false)
+  // Certificates are auto-issued when a student finishes every lesson that
+  // currently exists in the course — which is a problem if a teacher adds
+  // more modules later, after some students have already "completed" the
+  // course as it stood at the time. Defaults to true so no existing course
+  // changes behavior; a teacher can turn this off while actively still
+  // building out a course's modules, then turn it back on once finished.
+  certificatesEnabled Boolean  @default(true)
+  priceKobo    Int             @default(0)
+  teacherId    String
+  categoryId   String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  assignments  Assignment[]
+  category     CourseCategory? @relation(fields: [categoryId], references: [id])
+  teacher      User            @relation("TeacherCourses", fields: [teacherId], references: [id])
+  reviews      CourseReview[]
+  enrollments  Enrollment[]
+  liveClasses  LiveClass[]
+  modules      Module[]
+  payments     Payment[]
+  programCourses ProgramCourse[]
+  schedules      Schedule[]
+  certificates   Certificate[]
+
+  @@index([teacherId])
+  @@index([categoryId])
+}
+
+model CourseCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  courses     Course[]
+}
+
+model Module {
+  id       String   @id @default(cuid())
+  title    String
+  order    Int
+  courseId String
+  lessons  Lesson[]
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+}
+
+model Lesson {
+  id          String           @id @default(cuid())
+  title       String
+  order       Int
+  videoUrl    String?
+  audioUrl    String?
+  content     String?
+  moduleId    String
+  attachments Attachment[]
+  module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  views       LessonView[]
+  contentBlocks LessonContentBlock[]
+  quiz        Quiz?
+  schedules   Schedule[]
+
+  @@index([moduleId])
+}
+
+model Attachment {
+  id       String @id @default(cuid())
+  fileName String
+  fileUrl  String
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  studentId  String
+  courseId   String
+  enrolledAt DateTime @default(now())
+  course     Course   @relation(fields: [courseId], references: [id])
+  student    User     @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  studentId   String
+  lessonId    String
+  completedAt DateTime @default(now())
+  lesson      Lesson   @relation(fields: [lessonId], references: [id])
+  student     User     @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, lessonId])
+}
+
+// A rich, ordered content block within a lesson — the building block behind
+// the "digital Islamic textbook" reading experience. Deliberately separate
+// from Lesson.content (the old plain-text field), which is left untouched
+// so nothing existing breaks; a lesson can have both, though new lessons
+// are expected to use blocks going forward.
+//
+// `type` is one of: RICH_TEXT | BILINGUAL | IMAGE | QUOTE | NOTE | QUESTION
+// `content` shape depends on type — see lib/lesson-blocks.ts for the
+// authoritative per-type shape and validation.
+model LessonContentBlock {
+  id        String   @id @default(cuid())
+  lessonId  String
+  type      String
+  content   Json
+  order     Int      @default(0)
+  // Blocks are created as drafts so an admin can build a lesson over
+  // several sittings without students seeing a half-written page; the
+  // "Publish" action in the editor flips every block for a lesson to
+  // published at once. Admin/teacher preview bypasses this filter.
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@index([lessonId, published])
+}
+
+// One row per (user, reminder kind, subject) so a scheduled reminder job
+// never re-sends the same nudge twice. `refId` is the subject's id (a
+// lessonId, quizId, etc.) or "" for reminders with no specific subject
+// (e.g. inactivity). Rows are deleted by application code the moment the
+// underlying condition is resolved (lesson completed, quiz attempted,
+// student becomes active again) so the same kind can fire again later.
+model ReminderLog {
+  id     String   @id @default(cuid())
+  userId String
+  kind   String
+  refId  String   @default("")
+  sentAt DateTime @default(now())
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, refId])
+  @@index([userId])
+}
+
+model LiveClass {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  meetingUrl  String
+  scheduledAt DateTime
+  courseId    String?
+  teacherId   String
+  createdAt   DateTime         @default(now())
+  status      String           @default("UPCOMING")
+  duration    Int              @default(60)
+  platform    String           @default("ZOOM")
+  // Set by the teacher after class ends — triggers a "recording available"
+  // notification to the same audience the class was announced to (see
+  // app/api/live-classes/[id]/route.ts PUT).
+  recordingUrl String?
+  updatedAt   DateTime         @updatedAt
+  attendances LiveAttendance[]
+  course      Course?          @relation(fields: [courseId], references: [id])
+  teacher     User             @relation("TeacherLiveClasses", fields: [teacherId], references: [id])
+  schedules   Schedule[]
+
+  @@index([teacherId])
+  @@index([courseId])
+}
+
+model LiveAttendance {
+  id          String    @id @default(cuid())
+  liveClassId String
+  studentId   String
+  joinedAt    DateTime  @default(now())
+  leftAt      DateTime?
+  duration    Int       @default(0)
+  liveClass   LiveClass @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+  student     User      @relation(fields: [studentId], references: [id])
+
+  @@unique([liveClassId, studentId])
+  @@index([studentId])
+}
+
+model Quiz {
+  id              String        @id @default(cuid())
+  title           String
+  passingScore    Int           @default(60)
+  timeLimitMinutes Int?
+  lessonId        String        @unique
+  questions    Question[]
+  lesson       Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  attempts     QuizAttempt[]
+}
+
+model Question {
+  id            String       @id @default(cuid())
+  quizId        String
+  type          QuestionType
+  prompt        String
+  options       Json?
+  correctAnswer String
+  points        Int          @default(1)
+  order         Int
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id              String   @id @default(cuid())
+  studentId       String
+  quizId          String
+  answers         Json
+  score           Int
+  maxScore        Int
+  percentage      Int
+  passed          Boolean
+  timeTakenSeconds Int?
+  autoSubmitted   Boolean  @default(false)
+  submittedAt     DateTime @default(now())
+  quiz        Quiz     @relation(fields: [quizId], references: [id])
+  student     User     @relation(fields: [studentId], references: [id])
+
+  @@index([studentId, quizId])
+}
+
+model Assignment {
+  id          String                 @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  courseId    String
+  createdAt   DateTime               @default(now())
+  course      Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submissions AssignmentSubmission[]
+
+  @@index([courseId])
+}
+
+model AssignmentSubmission {
+  id           String     @id @default(cuid())
+  assignmentId String
+  studentId    String
+  fileUrl      String?
+  answer       String?
+  score        Int?
+  feedback     String?
+  submittedAt  DateTime   @default(now())
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student      User       @relation(fields: [studentId], references: [id])
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId])
+}
+
+model Certificate {
+  id            String   @id @default(cuid())
+  certificateNo String   @unique
+  studentId     String
+  courseTitle   String
+  issuedAt      DateTime @default(now())
+  // COURSE | LEVEL | PROGRAM — which kind of completion this certifies.
+  // Defaults to COURSE so every certificate issued before this column
+  // existed still reads correctly with no backfill needed.
+  type           String   @default("COURSE")
+  // Structured links, added alongside the original courseTitle string
+  // (kept for backward compatibility — see the dedup-check TODO this
+  // resolves in app/api/lessons/[id]/complete/route.ts). Exactly one of
+  // courseId/programId/programLevelId is expected to be set per `type`.
+  courseId       String?
+  programId      String?
+  programLevelId String?
+  student       User     @relation(fields: [studentId], references: [id])
+  course       Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  program      Program?      @relation(fields: [programId], references: [id], onDelete: SetNull)
+  programLevel ProgramLevel? @relation(fields: [programLevelId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([courseId])
+  @@index([programId])
+  @@index([programLevelId])
+}
+
+model MemorizationEntry {
+  id         String   @id @default(cuid())
+  studentId  String
+  juzNumber  Int
+  percentage Int      @default(0)
+  updatedAt  DateTime @updatedAt
+  student    User     @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, juzNumber])
+}
+
+model Recitation {
+  id          String   @id @default(cuid())
+  studentId   String
+  audioUrl    String
+  surah       String
+  ayahRange   String
+  feedback    String?
+  reviewedBy  String?
+  submittedAt DateTime @default(now())
+  student     User     @relation(fields: [studentId], references: [id])
+
+  @@index([studentId])
+}
+
+model CourseReview {
+  id        String   @id @default(cuid())
+  courseId  String
+  studentId String
+  rating    Int
+  review    String?
+  createdAt DateTime @default(now())
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student   User     @relation(fields: [studentId], references: [id])
+
+  @@unique([courseId, studentId])
+}
+
+model ForumPost {
+  id        String         @id @default(cuid())
+  title     String
+  body      String
+  authorId  String
+  createdAt DateTime       @default(now())
+  comments  ForumComment[]
+  author    User           @relation(fields: [authorId], references: [id])
+}
+
+model ForumComment {
+  id        String    @id @default(cuid())
+  body      String
+  postId    String
+  authorId  String
+  createdAt DateTime  @default(now())
+  author    User      @relation(fields: [authorId], references: [id])
+  post      ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  authorId  String
+  createdAt DateTime @default(now())
+  author    User     @relation("AnnouncementAuthor", fields: [authorId], references: [id])
+}
+
+model Payment {
+  id         String        @id @default(cuid())
+  reference  String        @unique
+  studentId  String
+  courseId   String
+  amountKobo Int
+  status     PaymentStatus @default(PENDING)
+  paidAt     DateTime?
+  createdAt  DateTime      @default(now())
+  course     Course        @relation(fields: [courseId], references: [id])
+  student    User          @relation(fields: [studentId], references: [id])
+
+  @@index([studentId])
+  @@index([courseId])
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  name        String
+  description String
+  icon        String      @default("★")
+  users       UserBadge[]
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, badgeId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  // Optional deep-link the notification bell / push click should open,
+  // e.g. "/courses/tafsir/lessons/3". Nullable so existing rows are unaffected.
+  link      String?
+  // Which channel this record represents delivery on. A single learning
+  // event (e.g. "new lesson published") can fan out into one PUSH row per
+  // subscribed device/channel plus one IN_APP row for the bell — they all
+  // share the same userId/title/message but differ here.
+  channel   String   @default("IN_APP") // IN_APP | PUSH | EMAIL | WHATSAPP
+  isRead    Boolean  @default(false)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Set when this row was created by an admin broadcast (as opposed to a
+  // system trigger like a lesson reminder) — lets the admin dashboard
+  // compute delivered/opened counts per broadcast.
+  broadcastId String?
+  broadcast   Broadcast? @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([broadcastId])
+}
+
+// An admin-composed notification, either sent immediately or scheduled.
+// The admin notification dashboard's "manual send" / "schedule" / "target
+// audience" / "analytics" features are all built on this one model.
+model Broadcast {
+  id            String    @id @default(cuid())
+  title         String
+  message       String
+  link          String?
+  // ALL | COURSE | LIVE_CLASS | USER
+  targetType    String
+  // courseId / liveClassId / userId depending on targetType; null for ALL.
+  targetId      String?
+  // Null = send immediately on creation. Set = held for the broadcast cron
+  // (app/api/cron/broadcasts) to dispatch once scheduledAt has passed.
+  scheduledAt   DateTime?
+  sentAt        DateTime?
+  recipientCount Int      @default(0)
+  createdById   String
+  createdAt     DateTime  @default(now())
+  createdBy     User      @relation(fields: [createdById], references: [id])
+  notifications Notification[]
+}
+
+// One row per browser/device the user has enabled push notifications on.
+// A user can have several (phone browser, desktop browser, etc.) — that's
+// why this is keyed by endpoint (unique per browser subscription), not by userId.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  platform  String   @default("web") // web | android | ios — all Web Push today
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// One row per user. Created lazily with defaults on first read, so existing
+// users don't need a backfill migration.
+model NotificationPreference {
+  userId              String   @id
+  pushEnabled         Boolean  @default(true)
+  emailEnabled        Boolean  @default(true)
+  lessonReminders     Boolean  @default(true)
+  quizReminders       Boolean  @default(true)
+  courseAnnouncements Boolean  @default(true)
+  liveClassReminders  Boolean  @default(true)
+  assignmentReminders Boolean  @default(true)
+  achievementAlerts   Boolean  @default(true)
+  // Simple daily quiet-hours window in the user's local hour-of-day (0-23).
+  // When quietHoursStart <= quietHoursEnd, quiet time is that same-day range;
+  // when start > end it wraps past midnight (e.g. 22 -> 7).
+  quietHoursStart     Int?
+  quietHoursEnd       Int?
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  message    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  receiver   User     @relation("ReceiverMessages", fields: [receiverId], references: [id])
+  sender     User     @relation("SenderMessages", fields: [senderId], references: [id])
+
+  @@index([senderId])
+  @@index([receiverId])
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String
+  description String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Article {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  category        String
+  excerpt         String
+  content         String
+  readTimeMinutes Int      @default(5)
+  authorId        String?
+  published       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  author          User?    @relation(fields: [authorId], references: [id])
+
+  @@index([published])
+}
+
+model SiteSettings {
+  id                String   @id @default("default")
+  siteName          String   @default("Assurawy Islamic Media")
+  siteTagline       String   @default("Designing Da'wah with Excellence")
+  logoUrl           String   @default("/logo.png")
+  faviconUrl        String?
+  primaryColor      String   @default("#D4AF37")
+  secondaryColor    String   @default("#1B2A4A")
+  fontFamily        String   @default("Inter")
+  defaultLanguage   String   @default("ha")
+  supportEmail      String?
+  emailNotifications Boolean @default(true)
+  maintenanceMode   Boolean  @default(false)
+  allowRegistration Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  SHORT_ANSWER
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model LessonView {
+  id       String   @id @default(cuid())
+  userId   String
+  lessonId String
+  viewedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+// ============================================================================
+// ACADEMIC PROGRAMS
+//
+// A structured Islamic Academy hierarchy layered ON TOP of the existing
+// Course → Module → Lesson content model:
+//
+//   Program → ProgramLevel → ProgramCourse (→ existing Course) → Module → Lesson
+//
+// A Course keeps working completely standalone, exactly as it does today,
+// whether or not it is ever assigned into a Program/Level — ProgramCourse is
+// a pure additive join table, never a replacement for Course. Existing
+// courses are NOT migrated or altered by this change; an admin opts them
+// into a Program/Level later, gradually, via the Program Builder.
+//
+// Deliberately NOT modeled here: a duplicate "StudentCourseProgress" table.
+// Course-level progress is already fully tracked via Enrollment +
+// LessonProgress + QuizAttempt — lib/academic.ts computes course/level/
+// program completion percentages from those existing tables on read,
+// rather than maintaining a second, easily-inconsistent copy of the same
+// data. This mirrors the existing rule against duplicate Course/Student
+// models (see the note above Program) applied to progress-tracking too.
+// ============================================================================
+
+enum ProgramStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum DurationUnit {
+  DAYS
+  WEEKS
+  MONTHS
+  YEARS
+}
+
+enum ProgramEnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  WITHDRAWN
+  SUSPENDED
+}
+
+enum LevelProgressStatus {
+  LOCKED
+  ACTIVE
+  COMPLETED
+}
+
+// Generic calendar entry — deliberately NOT a school timetable (no
+// day-of-week/period grid). Every type here is a single dated occurrence:
+// a course window, a level window, a live class, a deadline, etc. See
+// lib/academic.ts for the "Upcoming Schedule" query student dashboards use.
+enum ScheduleType {
+  COURSE_START
+  COURSE_END
+  LEVEL_START
+  LEVEL_END
+  LIVE_CLASS
+  EXAM
+  QUIZ
+  LESSON_RELEASE
+  DEADLINE
+  ORIENTATION
+  REVISION
+  EVENT
+}
+
+// A complete course of study, e.g. "Diploma in Islamic Studies". Published
+// programs are what students browse and enroll into; DRAFT ones are only
+// visible to Admin while being built in the Program Builder.
+model Program {
+  id                     String        @id @default(cuid())
+  name                   String
+  slug                   String        @unique
+  code                   String?       @unique
+  description            String?
+  shortDescription       String?
+  // Relative duration ("4 months") shown on the program overview.
+  // Concrete scheduled dates per level live in Schedule
+  // (LEVEL_START/LEVEL_END), not here — a program's total duration is
+  // usually just the sum of its levels' scheduled windows once set.
+  durationValue          Int?
+  durationUnit           DurationUnit?
+  status                 ProgramStatus @default(DRAFT)
+  thumbnailUrl           String?
+  coverImageUrl          String?
+  // Admin-authored completion policy, e.g.
+  // { "requireAllLevels": true, "minOverallPercentage": 80 }.
+  // Kept as Json rather than rigid columns since completion rules
+  // genuinely vary per program (spec: level rules are configurable, not
+  // hard-coded to one option).
+  completionRequirements Json?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  levels       ProgramLevel[]
+  enrollments  ProgramEnrollment[]
+  schedules    Schedule[]
+  certificates Certificate[]
+
+  @@index([status])
+}
+
+// A level within a program (Level 1, Level 2 — or Foundation/Intermediate/
+// Advanced, admin's choice). `order` determines both display order and
+// progression order (Level 2 unlocks only once Level 1's requirements,
+// below, are met).
+model ProgramLevel {
+  id            String        @id @default(cuid())
+  programId     String
+  name          String
+  code          String?
+  order         Int
+  description   String?
+  durationValue Int?
+  durationUnit  DurationUnit?
+  // Concrete scheduled window for this level, e.g. 10 Jan – 30 Apr 2027.
+  // Optional — a program can run on relative duration alone until the
+  // admin schedules real dates.
+  startDate     DateTime?
+  endDate       DateTime?
+  // Level completion rule (admin-configurable, not hard-coded):
+  // requireAllRequiredCourses=true + minimumCompletionPercentage=100 is
+  // "pass every required course" (the default/strictest option); setting
+  // requireAllRequiredCourses=false and lowering the percentage allows a
+  // "complete at least N% of required courses" rule instead.
+  requireAllRequiredCourses   Boolean       @default(true)
+  minimumCompletionPercentage Int           @default(100)
+  status                      ProgramStatus @default(DRAFT)
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime      @updatedAt
+
+  program                  Program                @relation(fields: [programId], references: [id], onDelete: Cascade)
+  programCourses           ProgramCourse[]
+  levelProgress            StudentLevelProgress[]
+  schedules                Schedule[]
+  certificates             Certificate[]
+  enrollmentsCurrentlyHere ProgramEnrollment[]     @relation("CurrentLevel")
+
+  @@unique([programId, order])
+  @@index([programId])
+}
+
+// Join: which existing Course belongs to which level, in what order, and
+// whether it's required or elective. A given Course row can appear in more
+// than one ProgramCourse (e.g. reused across two programs) since this is a
+// pure join, not ownership.
+model ProgramCourse {
+  id             String   @id @default(cuid())
+  programLevelId String
+  courseId       String
+  required       Boolean  @default(true)
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  level  ProgramLevel @relation(fields: [programLevelId], references: [id], onDelete: Cascade)
+  course Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  // This ProgramCourse requires these other ProgramCourses to be completed first.
+  // (paired with the `programCourse` FK below — i.e. "rows where I am the
+  // one with the requirement")
+  prerequisites   ProgramCoursePrerequisite[] @relation("PrerequisiteFor")
+  // This ProgramCourse is listed as a prerequisite for these other ProgramCourses.
+  // (paired with the `prerequisite` FK below — i.e. "rows where I am the
+  // one being required")
+  prerequisiteFor ProgramCoursePrerequisite[] @relation("RequiresPrerequisite")
+
+  @@unique([programLevelId, courseId])
+  @@index([programLevelId])
+  @@index([courseId])
+}
+
+// Self-join on ProgramCourse: programCourseId requires prerequisiteId to be
+// completed first (e.g. "Arabic 201" requires "Arabic 101"). Scoped to
+// ProgramCourse rather than raw Course so a prerequisite is always
+// meaningful within one program's structure.
+model ProgramCoursePrerequisite {
+  id              String @id @default(cuid())
+  programCourseId String
+  prerequisiteId  String
+
+  programCourse ProgramCourse @relation("PrerequisiteFor", fields: [programCourseId], references: [id], onDelete: Cascade)
+  prerequisite  ProgramCourse @relation("RequiresPrerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@unique([programCourseId, prerequisiteId])
+  @@index([programCourseId])
+  @@index([prerequisiteId])
+}
+
+// A student's enrollment into a whole Program (separate from Enrollment,
+// which is per-Course and unaffected by any of this). One row per
+// (student, program) — currentLevelId tracks where they are right now;
+// lib/academic.ts keeps progressPercentage/currentLevelId in sync as the
+// student completes courses.
+model ProgramEnrollment {
+  id                     String                   @id @default(cuid())
+  studentId              String
+  programId              String
+  startDate              DateTime                 @default(now())
+  expectedCompletionDate DateTime?
+  actualCompletionDate   DateTime?
+  currentLevelId         String?
+  status                 ProgramEnrollmentStatus  @default(ACTIVE)
+  progressPercentage     Int                      @default(0)
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+
+  student      User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  // No onDelete here (defaults to a blocking FK, same convention as
+  // Enrollment.courseId elsewhere in this schema) — deliberately makes it
+  // impossible to delete a Program out from under students still enrolled
+  // in it; archive it instead (ProgramStatus.ARCHIVED).
+  program      Program       @relation(fields: [programId], references: [id])
+  currentLevel ProgramLevel? @relation("CurrentLevel", fields: [currentLevelId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, programId])
+  @@index([programId])
+  @@index([studentId])
+}
+
+// A student's progress through one specific level. One row per (student,
+// level), created the moment a student's ProgramEnrollment reaches that
+// level. Answers "how long has this student been in Level 2 / when should
+// it finish / are they behind".
+model StudentLevelProgress {
+  id                   String              @id @default(cuid())
+  studentId            String
+  programLevelId       String
+  startDate            DateTime            @default(now())
+  expectedEndDate      DateTime?
+  actualEndDate        DateTime?
+  status               LevelProgressStatus @default(ACTIVE)
+  completionPercentage Int                 @default(0)
+  coursesCompleted     Int                 @default(0)
+  coursesRequired      Int                 @default(0)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  student User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  // No onDelete — same reasoning as ProgramEnrollment.programId above;
+  // deleting a level a student has progress in should be blocked at the
+  // DB level as a last line of defense (the admin API also checks this
+  // before allowing the delete).
+  level   ProgramLevel @relation(fields: [programLevelId], references: [id])
+
+  @@unique([studentId, programLevelId])
+  @@index([programLevelId])
+  @@index([studentId])
+}
+
+// Generic scheduled event — the replacement for a school "timetable".
+// Every row is a single dated occurrence (a course window, a level
+// window, a live class, an exam/quiz deadline, an event), never a
+// recurring weekly grid. All the FKs are optional and independent — a
+// Schedule row can stand alone (e.g. a general orientation EVENT with no
+// course/level attached) or attach to exactly the entities relevant to it.
+model Schedule {
+  id             String       @id @default(cuid())
+  title          String
+  description    String?
+  type           ScheduleType
+  startDateTime  DateTime
+  endDateTime    DateTime?
+  programId      String?
+  programLevelId String?
+  courseId       String?
+  lessonId       String?
+  liveClassId    String?
+  location       String?
+  meetingUrl     String?
+  status         String       @default("SCHEDULED")
+  createdById    String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  program      Program?      @relation(fields: [programId], references: [id], onDelete: SetNull)
+  programLevel ProgramLevel? @relation(fields: [programLevelId], references: [id], onDelete: SetNull)
+  course       Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lesson       Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  liveClass    LiveClass?    @relation(fields: [liveClassId], references: [id], onDelete: SetNull)
+  createdBy    User          @relation(fields: [createdById], references: [id])
+
+  @@index([startDateTime])
+  @@index([programId])
+  @@index([programLevelId])
+  @@index([courseId])
+}

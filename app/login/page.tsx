@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
+import IslamicPattern from "@/components/IslamicPattern";
 function safeNextPath(next: string | null): string | null {
   if (!next) return null;
   if (!next.startsWith("/") || next.startsWith("//")) return null;
@@ -76,31 +77,35 @@ router.refresh();
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-deep/10 bg-white p-8 shadow-xl" suppressHydrationWarning>
-      {/* Header Section */}
-      <div className="text-center space-y-2">
-        <p className="font-serif text-sm text-[#C5A059] font-bold tracking-widest">
+    <div
+      className="w-full max-w-md overflow-hidden rounded-2xl border border-deep/10 bg-white shadow-xl"
+      suppressHydrationWarning
+    >
+      {/* Header Section — deep green/gold hero, matching the Assurawy identity */}
+      <div className="relative bg-gradient-to-br from-deep via-deep to-emerald px-8 pb-8 pt-10 text-center">
+        <IslamicPattern className="absolute inset-x-0 top-0 opacity-40" color="text-gold/60" />
+        <p className="font-arabic text-sm font-bold tracking-widest text-gold">
           بسم الله الرحمن الرحيم
         </p>
-        <div className="flex justify-center items-center gap-2 my-1">
-          <div className="flex justify-center">
-  <Image
-    src="/logo.png"
-    alt="Assurawy Islamic Media"
-    width={64}
-    height={64}
-    className="rounded-full border border-[#D4AF37] shadow-md"
-    priority
-  />
-</div>
+        <div className="my-4 flex justify-center">
+          <Image
+            src="/logo.png"
+            alt="Assurawy Islamic Media"
+            width={64}
+            height={64}
+            className="rounded-full border-2 border-gold bg-white shadow-md"
+            priority
+          />
         </div>
-        <h1 className="font-serif text-2xl font-bold tracking-tight text-deep">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-cream">
           Welcome Back
         </h1>
-        <p className="text-xs text-ink/60">
+        <p className="mt-1 text-xs text-cream/70">
           Sign in to access your Islamic Media & Academy portal
         </p>
       </div>
+
+      <div className="px-8 pb-8 pt-6">
 
       {/* Error Alert Banner */}
       {error && (
@@ -202,13 +207,14 @@ router.refresh();
           </Link>
         </p>
       </div>
+      </div>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-cream bg-arabesque bg-[length:280px] p-4">
       <Suspense fallback={<div className="text-sm font-medium text-deep">Loading page...</div>}>
         <LoginForm />
       </Suspense>
