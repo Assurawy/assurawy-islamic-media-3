@@ -138,12 +138,58 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   return NextResponse.json({ lesson: updated });
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+/**
+ * Deleting a lesson that students have already completed used to fail
+ * silently: `LessonProgress` rows reference the lesson without an
+ * `onDelete` rule (unlike Attachment/Quiz/LessonContentBlock/LessonView,
+ * which all cascade), so Postgres rejected the delete with a foreign-key
+ * violation, the route threw an unhandled 500, and the teacher UI — which
+ * never checked the response — just sat there doing nothing.
+ *
+ * Fix: check for existing progress first.
+ *  - None found -> delete normally, exactly as before.
+ *  - Some found, no ?force=1 -> 409 with the count, so the UI can show a
+ *    real error instead of silently no-op'ing.
+ *  - Some found, ?force=1 -> only ADMIN may use this (checked server-side,
+ *    never trusted from the client). Wipes the LessonProgress rows for
+ *    this lesson and deletes the lesson in one transaction. A teacher who
+ *    owns the course still can't force it — only an admin can choose to
+ *    discard student completion history this way.
+ */
+export async function DELETE(req: NextRequest, { params }: Params) {
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
   const owned = await getOwnedCourseByLesson(params.id, session);
   if (!owned) return NextResponse.json({ error: "Lesson not found or not yours." }, { status: 404 });
+
+  const force = req.nextUrl.searchParams.get("force") === "1";
+  const progressCount = await prisma.lessonProgress.count({ where: { lessonId: params.id } });
+
+  if (progressCount > 0 && !force) {
+    return NextResponse.json(
+      {
+        error: `${progressCount} student${progressCount === 1 ? " has" : "s have"} already completed this lesson. Deleting it will erase their completion record for it.`,
+        progressCount,
+        requiresForce: true,
+      },
+      { status: 409 }
+    );
+  }
+
+  if (progressCount > 0 && force) {
+    if (session.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Only an admin can force-delete a lesson with recorded student progress." },
+        { status: 403 }
+      );
+    }
+    await prisma.$transaction([
+      prisma.lessonProgress.deleteMany({ where: { lessonId: params.id } }),
+      prisma.lesson.delete({ where: { id: params.id } }),
+    ]);
+    return NextResponse.json({ ok: true, forced: true, progressCleared: progressCount });
+  }
 
   await prisma.lesson.delete({ where: { id: params.id } });
   return NextResponse.json({ ok: true });
