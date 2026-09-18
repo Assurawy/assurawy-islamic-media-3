@@ -34,10 +34,54 @@ import { uploadFileToStorage } from "@/lib/upload-client";
 import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
 import LessonBlockEditor from "@/components/lesson-editor/LessonBlockEditor";
 
+/**
+ * Deletes a lesson or module, handling the "students already have progress
+ * on this" case instead of silently doing nothing:
+ *  - Success -> onChange() runs and we're done.
+ *  - 409 (progress exists) + caller is admin -> ask a second, explicit
+ *    confirmation naming the exact number of records that will be lost,
+ *    then retry the same URL with ?force=1.
+ *  - 409 + caller is a teacher (not admin) -> explain why it's blocked;
+ *    forcing it is an admin-only action.
+ *  - Any other failure -> show whatever the server said.
+ * Returns nothing; calls onChange() itself on any successful delete.
+ */
+async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: () => void) {
+  const res = await fetch(url, { method: "DELETE" });
+  if (res.ok) {
+    onChange();
+    return;
+  }
+
+  const data = await res.json().catch(() => ({} as { error?: string; progressCount?: number }));
+
+  if (res.status === 409 && data.progressCount) {
+    if (!isAdmin) {
+      alert(data.error || "This has student progress recorded and can't be deleted.");
+      return;
+    }
+    const proceed = confirm(
+      `${data.error}\n\nAs an admin you can force this through, but it permanently erases that student progress. Continue?`
+    );
+    if (!proceed) return;
+    const forceRes = await fetch(`${url}${url.includes("?") ? "&" : "?"}force=1`, { method: "DELETE" });
+    if (forceRes.ok) {
+      onChange();
+    } else {
+      const forceData = await forceRes.json().catch(() => ({}));
+      alert(forceData.error || "Force delete failed.");
+    }
+    return;
+  }
+
+  alert(data.error || "Delete failed.");
+}
+
 export default function CourseManagePage() {
   const { id } = useParams<{ id: string }>();
   const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/courses/${id}`);
@@ -52,6 +96,13 @@ export default function CourseManagePage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setIsAdmin(data?.user?.role === "ADMIN"))
+      .catch(() => setIsAdmin(false));
+  }, []);
 
   async function togglePublish() {
     if (!course) return;
@@ -214,7 +265,7 @@ export default function CourseManagePage() {
         {course.modules
           .sort((a, b) => a.order - b.order)
           .map((m) => (
-            <ModuleCard key={m.id} module={m} courseId={course.id} onChange={load} />
+            <ModuleCard key={m.id} module={m} courseId={course.id} onChange={load} isAdmin={isAdmin} />
           ))}
       </div>
 
@@ -227,18 +278,19 @@ function ModuleCard({
   module: m,
   courseId,
   onChange,
+  isAdmin,
 }: {
   module: Module;
   courseId: string;
   onChange: () => void;
+  isAdmin: boolean;
 }) {
   const [addingLesson, setAddingLesson] = useState(false);
   const [autoExpandId, setAutoExpandId] = useState<string | null>(null);
 
   async function deleteModule() {
     if (!confirm(`Delete module "${m.title}" and all its lessons?`)) return;
-    await fetch(`/api/modules/${m.id}`, { method: "DELETE" });
-    onChange();
+    await deleteWithProgressGuard(`/api/modules/${m.id}`, isAdmin, onChange);
   }
 
   const sortedLessons = [...m.lessons].sort((a, b) => a.order - b.order);
@@ -288,6 +340,7 @@ function ModuleCard({
             autoExpand={l.id === autoExpandId}
             onMoveUp={i > 0 ? () => moveLesson(i, -1) : undefined}
             onMoveDown={i < sortedLessons.length - 1 ? () => moveLesson(i, 1) : undefined}
+            isAdmin={isAdmin}
           />
         ))}
         {m.lessons.length === 0 && (
@@ -323,12 +376,14 @@ function LessonRow({
   autoExpand,
   onMoveUp,
   onMoveDown,
+  isAdmin,
 }: {
   lesson: Lesson;
   onChange: () => void;
   autoExpand?: boolean;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
+  isAdmin: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -343,8 +398,7 @@ function LessonRow({
 
   async function deleteLesson() {
     if (!confirm(`Delete lesson "${l.title}"?`)) return;
-    await fetch(`/api/lessons/${l.id}`, { method: "DELETE" });
-    onChange();
+    await deleteWithProgressGuard(`/api/lessons/${l.id}`, isAdmin, onChange);
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
