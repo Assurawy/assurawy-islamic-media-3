@@ -24,6 +24,8 @@ type Course = {
   level: string;
   published: boolean;
   certificatesEnabled: boolean;
+  plannedLessonCount: number | null;
+  sequentialUnlockEnabled: boolean;
   teacher: { name: string };
   modules: Module[];
 };
@@ -67,6 +69,28 @@ export default function CourseManagePage() {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ certificatesEnabled: !course.certificatesEnabled }),
+    });
+    await load();
+  }
+
+  async function toggleSequentialUnlock() {
+    if (!course) return;
+    await fetch(`/api/courses/${course.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sequentialUnlockEnabled: !course.sequentialUnlockEnabled }),
+    });
+    await load();
+  }
+
+  async function savePlannedLessonCount(value: string) {
+    if (!course) return;
+    const n = value.trim() === "" ? null : Number(value);
+    if (n !== null && (!Number.isFinite(n) || n < 0)) return;
+    await fetch(`/api/courses/${course.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plannedLessonCount: n }),
     });
     await load();
   }
@@ -136,6 +160,54 @@ export default function CourseManagePage() {
         </button>
       </div>
 
+      <div
+        className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl2 border p-4 ${
+          course.sequentialUnlockEnabled ? "border-emerald/30 bg-emerald/5" : "border-deep/10 bg-white"
+        }`}
+      >
+        <div>
+          <p className="text-sm font-semibold text-deep">
+            {course.sequentialUnlockEnabled
+              ? "🔒 Lesson locking: Enabled"
+              : "🔓 Lesson locking: Off (all lessons open)"}
+          </p>
+          <p className="mt-0.5 text-xs text-ink/60">
+            {course.sequentialUnlockEnabled
+              ? "Students must finish each lesson (and pass its quiz, if it has one) before the next one unlocks — same rule as Program levels."
+              : "Students can jump to any lesson in any order. Turn this on to require lessons to be completed in sequence."}
+          </p>
+        </div>
+        <button
+          onClick={toggleSequentialUnlock}
+          className={`focus-ring shrink-0 rounded-full border px-4 py-2 text-xs font-semibold ${
+            course.sequentialUnlockEnabled
+              ? "border-deep/15 text-deep hover:bg-deep/5"
+              : "border-emerald bg-emerald text-cream hover:bg-deep"
+          }`}
+        >
+          {course.sequentialUnlockEnabled ? "Turn Off Locking" : "Turn On Locking"}
+        </button>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl2 border border-deep/10 bg-white p-4">
+        <label className="text-sm font-semibold text-deep" htmlFor="planned-lesson-count">
+          Planned lesson count
+        </label>
+        <input
+          id="planned-lesson-count"
+          type="number"
+          min={0}
+          defaultValue={course.plannedLessonCount ?? ""}
+          placeholder="e.g. 12"
+          onBlur={(e) => savePlannedLessonCount(e.target.value)}
+          className="focus-ring w-28 rounded-lg border border-deep/15 px-3 py-1.5 text-sm"
+        />
+        <p className="text-xs text-ink/60">
+          Shown to students as "N of {course.plannedLessonCount ?? "…"} lessons so far" while you're still
+          building the course. Leave blank to just show the current lesson count.
+        </p>
+      </div>
+
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/70">{course.description}</p>
 
       <div className="mt-10 space-y-6">
@@ -169,6 +241,30 @@ function ModuleCard({
     onChange();
   }
 
+  const sortedLessons = [...m.lessons].sort((a, b) => a.order - b.order);
+
+  async function moveLesson(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= sortedLessons.length) return;
+    const a = sortedLessons[index];
+    const b = sortedLessons[target];
+    // Swap their `order` values — the API already supports patching just
+    // `order` (see app/api/lessons/[id]/route.ts PATCH).
+    await Promise.all([
+      fetch(`/api/lessons/${a.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: b.order }),
+      }),
+      fetch(`/api/lessons/${b.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: a.order }),
+      }),
+    ]);
+    onChange();
+  }
+
   return (
     <div className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
       <div className="flex items-center justify-between gap-3">
@@ -184,11 +280,16 @@ function ModuleCard({
       </div>
 
       <div className="mt-4 space-y-3">
-        {m.lessons
-          .sort((a, b) => a.order - b.order)
-          .map((l) => (
-            <LessonRow key={l.id} lesson={l} onChange={onChange} autoExpand={l.id === autoExpandId} />
-          ))}
+        {sortedLessons.map((l, i) => (
+          <LessonRow
+            key={l.id}
+            lesson={l}
+            onChange={onChange}
+            autoExpand={l.id === autoExpandId}
+            onMoveUp={i > 0 ? () => moveLesson(i, -1) : undefined}
+            onMoveDown={i < sortedLessons.length - 1 ? () => moveLesson(i, 1) : undefined}
+          />
+        ))}
         {m.lessons.length === 0 && (
           <p className="text-sm text-ink/45">No lessons in this module yet.</p>
         )}
@@ -220,10 +321,14 @@ function LessonRow({
   lesson: l,
   onChange,
   autoExpand,
+  onMoveUp,
+  onMoveDown,
 }: {
   lesson: Lesson;
   onChange: () => void;
   autoExpand?: boolean;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -342,6 +447,24 @@ function LessonRow({
           {l.order}. {l.title}
         </button>
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={onMoveUp}
+              disabled={!onMoveUp}
+              title="Move earlier"
+              className="focus-ring rounded-full border border-deep/15 px-2 py-1 text-xs text-deep hover:border-gold disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              ↑
+            </button>
+            <button
+              onClick={onMoveDown}
+              disabled={!onMoveDown}
+              title="Move later"
+              className="focus-ring rounded-full border border-deep/15 px-2 py-1 text-xs text-deep hover:border-gold disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              ↓
+            </button>
+          </div>
           {l.videoUrl && <Badge tone="emerald">Video</Badge>}
           {l.audioUrl && <Badge tone="emerald">🎙️ Audio</Badge>}
           {l.attachments.length > 0 && <Badge tone="gold">{l.attachments.length} file{l.attachments.length > 1 ? "s" : ""}</Badge>}

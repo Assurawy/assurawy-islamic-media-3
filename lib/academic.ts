@@ -195,7 +195,18 @@ export async function recalculateLevelProgress(studentId: string, programLevelId
     where: { studentId_programLevelId: { studentId, programLevelId } },
   });
   if (!progress) return null; // student hasn't reached this level yet
-  if (progress.status === "COMPLETED") return progress; // already done, nothing to do
+
+  // NOTE: this used to return early here when progress.status was already
+  // "COMPLETED", on the assumption that a completed level stays completed.
+  // That's what caused a level (and the program above it) to stay stuck
+  // showing 100% forever even after an admin added a new required lesson
+  // to one of its courses — the newly-incomplete course could never be
+  // re-detected. We now always recompute fresh below, and a level CAN
+  // flip back from COMPLETED to ACTIVE if new required content appears
+  // that the student hasn't done yet — see the wasCompleted/justCompleted
+  // comparison below, which only fires the "you finished!" side effects
+  // on a genuine (re-)completion, not on every call.
+  const wasCompleted = progress.status === "COMPLETED";
 
   const requiredCourses = level.programCourses.filter((pc) => pc.required);
   const totalRequired = requiredCourses.length;
@@ -223,11 +234,13 @@ export async function recalculateLevelProgress(studentId: string, programLevelId
       coursesCompleted: completedRequired,
       coursesRequired: totalRequired,
       status: justCompleted ? "COMPLETED" : "ACTIVE",
-      actualEndDate: justCompleted ? new Date() : progress.actualEndDate,
+      // Reopening (justCompleted flips false) clears the completion date
+      // rather than leaving a stale one; a fresh completion sets a new one.
+      actualEndDate: justCompleted ? new Date() : null,
     },
   });
 
-  if (justCompleted) {
+  if (justCompleted && !wasCompleted) {
     await notify(
       studentId,
       "ACHIEVEMENT",
@@ -245,10 +258,45 @@ export async function recalculateLevelProgress(studentId: string, programLevelId
     }).catch(() => {});
 
     await unlockNextLevel(studentId, level.programId, level.order);
+  }
+
+  // Keep the program-level rollup in sync whenever this level's COMPLETED
+  // status changed in either direction — not just on a fresh completion —
+  // so a reopened level also reopens an already-COMPLETED program above it.
+  if (justCompleted !== wasCompleted) {
     await recalcProgramEnrollment(studentId, level.programId);
   }
 
   return updated;
+}
+
+/**
+ * Finds every student whose progress on a level containing `courseId` was
+ * already marked COMPLETED, and re-runs recalculateLevelProgress for them.
+ * Call this whenever a course's required content changes in a way that
+ * could make a previously-100%-complete student incomplete again — right
+ * now that's "a new lesson was added" (see
+ * app/api/modules/[id]/lessons/route.ts). recalculateLevelProgress itself
+ * does the actual reopening; this just finds who needs re-checking.
+ */
+export async function reopenStaleCompletionsForCourse(courseId: string) {
+  const programCourses = await prisma.programCourse.findMany({
+    where: { courseId },
+    select: { programLevelId: true },
+  });
+  if (!programCourses.length) return;
+
+  const levelIds = [...new Set(programCourses.map((pc) => pc.programLevelId))];
+  const staleProgress = await prisma.studentLevelProgress.findMany({
+    where: { programLevelId: { in: levelIds }, status: "COMPLETED" },
+    select: { studentId: true, programLevelId: true },
+  });
+
+  for (const p of staleProgress) {
+    await recalculateLevelProgress(p.studentId, p.programLevelId).catch((err) => {
+      console.error("reopenStaleCompletionsForCourse: recalculateLevelProgress failed", err);
+    });
+  }
 }
 
 /** Creates the StudentLevelProgress row for whichever PUBLISHED level comes right after `completedOrder`, if any. */
@@ -304,7 +352,11 @@ export async function recalcProgramEnrollment(studentId: string, programId: stri
   const enrollment = await prisma.programEnrollment.findUnique({
     where: { studentId_programId: { studentId, programId } },
   });
-  if (!enrollment || enrollment.status === "COMPLETED") return enrollment;
+  if (!enrollment) return enrollment;
+  // Same reopening fix as recalculateLevelProgress above — see its
+  // comment. A program can flip back from COMPLETED if one of its
+  // levels gets reopened by a newly-added lesson.
+  const wasCompleted = enrollment.status === "COMPLETED";
 
   const levels = await prisma.programLevel.findMany({
     where: { programId, status: "PUBLISHED" },
@@ -325,12 +377,12 @@ export async function recalcProgramEnrollment(studentId: string, programId: stri
     where: { id: enrollment.id },
     data: {
       progressPercentage,
-      status: justCompleted ? "COMPLETED" : enrollment.status,
-      actualCompletionDate: justCompleted ? new Date() : enrollment.actualCompletionDate,
+      status: justCompleted ? "COMPLETED" : "ACTIVE",
+      actualCompletionDate: justCompleted ? new Date() : null,
     },
   });
 
-  if (justCompleted) {
+  if (justCompleted && !wasCompleted) {
     const program = await prisma.program.findUnique({ where: { id: programId } });
     if (program) {
       await notify(

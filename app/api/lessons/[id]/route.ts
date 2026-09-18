@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, getSession } from "@/lib/session";
 import { getOwnedCourseByLesson } from "@/lib/course-access";
+import { isLessonLocked } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
 type Params = { params: { id: string } };
 
@@ -23,7 +24,11 @@ export async function GET(_req: NextRequest, { params }: Params) {
     include: {
       attachments: true,
       quiz: { include: { questions: { orderBy: { order: "asc" } } } },
-      module: { include: { course: { select: { id: true, title: true, teacherId: true } } } },
+      module: {
+        include: {
+          course: { select: { id: true, title: true, teacherId: true, sequentialUnlockEnabled: true } },
+        },
+      },
     },
   });
   if (!lesson) {
@@ -40,6 +45,16 @@ export async function GET(_req: NextRequest, { params }: Params) {
     });
     if (!enrollment) {
       return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
+    }
+
+    if (course.sequentialUnlockEnabled) {
+      const locked = await isLessonLocked(session.sub, course.id, lesson.id);
+      if (locked) {
+        return NextResponse.json(
+          { error: "Complete the previous lesson first to unlock this one.", locked: true },
+          { status: 403 }
+        );
+      }
     }
   }
 
@@ -78,8 +93,17 @@ export async function GET(_req: NextRequest, { params }: Params) {
   });
   const flatLessons = (courseWithLessons?.modules ?? []).flatMap((m) => m.lessons);
   const currentIndex = flatLessons.findIndex((l) => l.id === lesson.id);
-  const nextLesson = currentIndex >= 0 ? flatLessons[currentIndex + 1] ?? null : null;
+  const nextLessonRaw = currentIndex >= 0 ? flatLessons[currentIndex + 1] ?? null : null;
   const previousLesson = currentIndex > 0 ? flatLessons[currentIndex - 1] ?? null : null;
+
+  // Whether the NEXT lesson is locked, so the UI can show a lock icon
+  // on the "Next Lesson" link instead of the student hitting a 403
+  // after clicking through.
+  let nextLessonLocked = false;
+  if (nextLessonRaw && session.role === "STUDENT" && course.sequentialUnlockEnabled) {
+    nextLessonLocked = await isLessonLocked(session.sub, course.id, nextLessonRaw.id);
+  }
+  const nextLesson = nextLessonRaw ? { ...nextLessonRaw, locked: nextLessonLocked } : null;
 
   return NextResponse.json({
     lesson: {

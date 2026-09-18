@@ -60,7 +60,7 @@ export default function LessonPlayerPage() {
   } | null>(null);
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[] | null>(null);
-  const [nextLesson, setNextLesson] = useState<{ id: string; title: string } | null>(null);
+  const [nextLesson, setNextLesson] = useState<{ id: string; title: string; locked?: boolean } | null>(null);
   const [previousLesson, setPreviousLesson] = useState<{ id: string; title: string } | null>(null);
   // Rich content blocks (the "digital textbook" system) — a separate fetch
   // from /lesson because it's a separate, independently-editable resource.
@@ -148,8 +148,14 @@ export default function LessonPlayerPage() {
       return;
     }
     setQuizResult(data.attempt);
+    if (data.attempt.passed) {
+      setCompleted(true);
+    }
     if (data.gamification) {
-      setFlash(`+${data.attempt.passed ? "points earned" : ""} ${data.gamification.currentStreak}-day streak`.trim());
+      const parts: string[] = [];
+      if (data.attempt.passed) parts.push(`+${data.gamification.points} points`, `${data.gamification.currentStreak}-day streak`);
+      if (data.certificateIssued) parts.push("🎓 Certificate earned! Check your dashboard.");
+      if (parts.length) setFlash(parts.join(" · "));
     }
     fetch(`/api/quizzes/${lesson.quiz.id}/leaderboard`)
       .then((r) => r.json())
@@ -158,7 +164,15 @@ export default function LessonPlayerPage() {
   }
 
   if (error && !lesson) {
-    return <section className="mx-auto max-w-3xl px-5 py-20 text-center text-ink/70">{error}</section>;
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-20 text-center">
+        <p className="text-4xl">🔒</p>
+        <p className="mt-4 text-ink/70">{error}</p>
+        <Link href={`/courses/${courseId}`} className="mt-6 inline-block text-sm font-semibold text-emerald hover:text-deep">
+          ← Back to course
+        </Link>
+      </section>
+    );
   }
   if (!lesson) {
     return <section className="mx-auto max-w-3xl px-5 py-20 text-center text-ink/50">Loading…</section>;
@@ -235,6 +249,10 @@ export default function LessonPlayerPage() {
           <span className="rounded-full bg-emerald/10 px-5 py-2.5 text-sm font-semibold text-emerald">
             ✓ Lesson completed
           </span>
+        ) : lesson.quiz ? (
+          <p className="text-sm text-ink/60">
+            This lesson has a quiz — pass it below to mark the lesson complete.
+          </p>
         ) : (
           <button
             onClick={markComplete}
@@ -263,16 +281,29 @@ export default function LessonPlayerPage() {
             <span className="flex-1" />
           )}
           {nextLesson ? (
-            <Link
-              href={`/courses/${courseId}/lessons/${nextLesson.id}`}
-              className="focus-ring flex min-w-0 flex-1 items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-white px-4 py-3 text-right text-sm hover:border-emerald"
-            >
-              <span className="min-w-0">
-                <span className="block text-xs text-ink/45">Next Lesson</span>
-                <span className="block truncate font-semibold text-deep">{nextLesson.title}</span>
+            nextLesson.locked ? (
+              <span
+                className="flex min-w-0 flex-1 cursor-not-allowed items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-cream px-4 py-3 text-right text-sm text-ink/40"
+                title="Complete this lesson first to unlock the next one"
+              >
+                <span className="min-w-0">
+                  <span className="block text-xs text-ink/40">Next Lesson</span>
+                  <span className="block truncate font-semibold">{nextLesson.title}</span>
+                </span>
+                <span aria-hidden>🔒</span>
               </span>
-              <span aria-hidden>→</span>
-            </Link>
+            ) : (
+              <Link
+                href={`/courses/${courseId}/lessons/${nextLesson.id}`}
+                className="focus-ring flex min-w-0 flex-1 items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-white px-4 py-3 text-right text-sm hover:border-emerald"
+              >
+                <span className="min-w-0">
+                  <span className="block text-xs text-ink/45">Next Lesson</span>
+                  <span className="block truncate font-semibold text-deep">{nextLesson.title}</span>
+                </span>
+                <span aria-hidden>→</span>
+              </Link>
+            )
           ) : (
             <span className="flex-1" />
           )}

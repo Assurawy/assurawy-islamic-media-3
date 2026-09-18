@@ -75,6 +75,19 @@ model Course {
   // changes behavior; a teacher can turn this off while actively still
   // building out a course's modules, then turn it back on once finished.
   certificatesEnabled Boolean  @default(true)
+  // Admin-stated target for how many lessons this course will end up
+  // with (e.g. "12"), shown to students as "Lesson 3 of 12 planned" so
+  // a course that's still being built doesn't look finished. Purely
+  // informational — does not cap how many lessons can actually be
+  // added. Null = don't show a target, just the current count.
+  plannedLessonCount Int?
+  // When true, a student must finish lesson N (and pass its quiz, if
+  // it has one) before lesson N+1 unlocks — the same "complete the
+  // previous step to open the next" rule already used for Program
+  // levels. Defaults to false so every existing course keeps its
+  // current free-navigation behavior; an admin/teacher opts a course
+  // in from the course manage page. See lib/lesson-lock.ts.
+  sequentialUnlockEnabled Boolean @default(false)
   priceKobo    Int             @default(0)
   teacherId    String
   categoryId   String?

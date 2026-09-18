@@ -4,6 +4,8 @@ import { getSession } from "@/lib/session";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
 import { notify } from "@/lib/notifications";
 import { notifyQuizResult } from "@/lib/whatsapp";
+import { completeLessonForStudent } from "@/lib/lesson-complete";
+import { isLessonLocked } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
 type Answers = Record<string, string>;
 
@@ -27,13 +29,29 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ error: "Quiz not found." }, { status: 404 });
   }
 
+  const courseId = quiz.lesson.module.courseId;
+
   const enrollment = await prisma.enrollment.findUnique({
     where: {
-      studentId_courseId: { studentId: session.sub, courseId: quiz.lesson.module.courseId },
+      studentId_courseId: { studentId: session.sub, courseId },
     },
   });
   if (!enrollment) {
     return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
+  }
+
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { sequentialUnlockEnabled: true },
+  });
+  if (course?.sequentialUnlockEnabled) {
+    const locked = await isLessonLocked(session.sub, courseId, quiz.lessonId);
+    if (locked) {
+      return NextResponse.json(
+        { error: "Complete the previous lesson first to unlock this quiz." },
+        { status: 403 }
+      );
+    }
   }
 
   let score = 0;
@@ -63,10 +81,20 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   });
 
   let gamification: { points: number; currentStreak: number } | null = null;
+  let certificateIssued = false;
   if (passed) {
     await awardPoints(session.sub, percentage === 100 ? POINTS.QUIZ_PERFECT : POINTS.QUIZ_PASS);
     const { currentStreak } = await recordLearningActivity(session.sub);
     await checkAndAwardBadges(session.sub);
+
+    // A lesson with a quiz is only ever completed by passing it (see
+    // app/api/lessons/[id]/complete/route.ts, which rejects a manual
+    // "mark complete" when a quiz exists) — so a pass completes the
+    // lesson right here, through the same shared path that awards
+    // lesson/course points and issues certificates.
+    const completion = await completeLessonForStudent(session.sub, quiz.lessonId);
+    certificateIssued = completion.certificateIssued;
+
     const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { points: true } });
     gamification = { points: user?.points ?? 0, currentStreak };
   }
@@ -107,6 +135,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       timeTakenSeconds,
       autoSubmitted,
     },
+    certificateIssued,
     gamification,
   });
 }

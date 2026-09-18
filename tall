@@ -1,0 +1,14 @@
+ app/api/certificates/[id]/pdf/route.ts       |   1 [32m+[m
+ app/api/courses/[id]/route.ts                |  24 [32m+++[m[31m-[m
+ app/api/lessons/[id]/complete/route.ts       | 169 [32m++++++[m[31m---------------------[m
+ app/api/lessons/[id]/route.ts                |  28 [32m++++[m[31m-[m
+ app/api/modules/[id]/lessons/route.ts        |  11 [32m++[m
+ app/api/quizzes/[id]/submit/route.ts         |  31 [32m++++[m[31m-[m
+ app/courses/[id]/lessons/[lessonId]/page.tsx |  55 [32m+++++++[m[31m--[m
+ app/courses/[id]/page.tsx                    |  56 [32m++++++[m[31m---[m
+ app/teacher/courses/[id]/page.tsx            | 133 [32m+++++++++++++++++++++[m[31m-[m
+ assurawy-islamic-media-redesigned.zip        | Bin [31m4501143[m -> [32m0[m bytes
+ lib/academic.ts                              |  66 [32m+++++++++[m[31m--[m
+ lib/certificate-pdf.ts                       | 189 [32m+++++++++++++++++++++++++[m[31m------[m
+ prisma/schema.prisma                         |  13 [32m+++[m
+ 13 files changed, 561 insertions(+), 215 deletions(-)

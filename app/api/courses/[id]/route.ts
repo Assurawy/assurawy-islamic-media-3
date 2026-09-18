@@ -99,11 +99,31 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const { title, description, level, thumbnailUrl, published, priceKobo, certificatesEnabled } = body;
+  const {
+    title,
+    description,
+    level,
+    thumbnailUrl,
+    published,
+    priceKobo,
+    certificatesEnabled,
+    plannedLessonCount,
+    sequentialUnlockEnabled,
+  } = body;
 
   const updated = await prisma.course.update({
     where: { id: params.id },
-    data: { title, description, level, thumbnailUrl, published, priceKobo, certificatesEnabled },
+    data: {
+      title,
+      description,
+      level,
+      thumbnailUrl,
+      published,
+      priceKobo,
+      certificatesEnabled,
+      plannedLessonCount,
+      sequentialUnlockEnabled,
+    },
   });
 
   // Announce only on the false -> true transition, so re-saving an already

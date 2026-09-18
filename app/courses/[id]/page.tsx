@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import EnrollButton from "@/components/EnrollButton";
 import type { Metadata } from "next";
 import { safeJsonLd } from "@/lib/json-ld";
+import { getLockedLessonIds } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const course = await prisma.course.findUnique({ where: { id: params.id } });
@@ -33,12 +34,21 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
   const totalLessons = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
 
   let isEnrolled = false;
+  let lockedLessonIds: Set<string> = new Set();
   if (session?.role === "STUDENT") {
     const enrollment = await prisma.enrollment.findUnique({
       where: { studentId_courseId: { studentId: session.sub, courseId: course.id } },
     });
     isEnrolled = Boolean(enrollment);
+    if (isEnrolled && course.sequentialUnlockEnabled) {
+      lockedLessonIds = await getLockedLessonIds(session.sub, course.id);
+    }
   }
+
+  const plannedLabel =
+    course.plannedLessonCount && course.plannedLessonCount > totalLessons
+      ? `${totalLessons} of ${course.plannedLessonCount} lessons so far`
+      : `${totalLessons} lessons`;
 
   const courseJsonLd = {
     "@context": "https://schema.org",
@@ -74,7 +84,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
           <h1 className="mt-4 font-display text-4xl font-semibold">{course.title}</h1>
           <p className="mt-4 max-w-2xl text-cream/80">{course.description}</p>
           <p className="mt-3 text-sm text-cream/60">
-            Instructor {course.teacher.name} · {course.modules.length} modules · {totalLessons} lessons
+            Instructor {course.teacher.name} · {course.modules.length} modules · {plannedLabel}
           </p>
           <div className="mt-8">
             {isEnrolled ? (
@@ -102,23 +112,33 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
               </span>
               <p className="font-display text-lg font-semibold text-deep">{m.title}</p>
               <ul className="mt-2 space-y-1 text-sm text-ink/70">
-                {m.lessons.map((l) => (
-                  <li key={l.id} className="flex items-center gap-2">
-                    <span className="text-ink/30">▸</span>
-                    {isEnrolled ? (
-                      <a
-                        href={`/courses/${course.id}/lessons/${l.id}`}
-                        className="focus-ring font-medium text-emerald hover:text-deep"
-                      >
-                        {l.title}
-                      </a>
-                    ) : (
-                      <span className="flex items-center gap-1.5 text-ink/60">
-                        {l.title} <span className="text-xs text-ink/30">🔒</span>
-                      </span>
-                    )}
-                  </li>
-                ))}
+                {m.lessons.map((l) => {
+                  const isLocked = isEnrolled && lockedLessonIds.has(l.id);
+                  return (
+                    <li key={l.id} className="flex items-center gap-2">
+                      <span className="text-ink/30">▸</span>
+                      {isEnrolled && !isLocked ? (
+                        <a
+                          href={`/courses/${course.id}/lessons/${l.id}`}
+                          className="focus-ring font-medium text-emerald hover:text-deep"
+                        >
+                          {l.title}
+                        </a>
+                      ) : isLocked ? (
+                        <span
+                          className="flex items-center gap-1.5 text-ink/40"
+                          title="Complete the previous lesson to unlock this one"
+                        >
+                          {l.title} <span className="text-xs">🔒</span>
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1.5 text-ink/60">
+                          {l.title} <span className="text-xs text-ink/30">🔒</span>
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
