@@ -81,6 +81,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       courseTitle: certificate.courseTitle,
       certificateNo: certificate.certificateNo,
       issuedAt: certificate.issuedAt,
+      type: certificate.type as "COURSE" | "LEVEL" | "PROGRAM",
       totalScore,
       maxScore,
       overallPercentage,

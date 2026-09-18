@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/session";
 import { getOwnedCourseByModule } from "@/lib/course-access";
 import { notifyMany } from "@/lib/notifications";
 import { notifyNewLesson } from "@/lib/whatsapp";
+import { reopenStaleCompletionsForCourse } from "@/lib/academic";
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await requireRole(["TEACHER", "ADMIN"]);
@@ -28,6 +29,16 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       order: order ?? lessonCount + 1,
       moduleId: params.id,
     },
+  });
+
+  // A student who already fully completed this course (and, through it,
+  // an Academic Program level/program) before this lesson existed is no
+  // longer actually done — this new lesson is now outstanding for them
+  // too. Without this, a level/program that already hit COMPLETED stayed
+  // stuck at 100% forever (see lib/academic.ts). The course-level
+  // completion % itself was always dynamic and needed no fix.
+  await reopenStaleCompletionsForCourse(owned.course.id).catch((err) => {
+    console.error("reopenStaleCompletionsForCourse failed:", err);
   });
 
   // Notify every enrolled student with WhatsApp opted in — fire-and-forget.
