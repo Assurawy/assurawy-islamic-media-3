@@ -61,7 +61,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ fileName: file.name, fileUrl: publicUrl });
   }
 
-  // Adana a public/uploads
+  // Vercel/serverless filesystems are ephemeral. Never report a local
+  // upload as successful in production because it can disappear after the
+  // function instance is recycled. Keep the local fallback for development
+  // and persistent self-hosted deployments only.
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Cloud storage is not configured. Uploads are temporarily unavailable; contact the administrator." },
+      { status: 503 }
+    );
+  }
+
+  // Adana a public/uploads (development or persistent self-hosted fallback).
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const fileName = `${crypto.randomUUID()}-${safeName}`;
   const filePath = path.join(process.cwd(), "public", "uploads", fileName);
