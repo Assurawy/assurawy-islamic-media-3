@@ -1,34 +1,56 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/session";
+import { getSession, requireRole } from "@/lib/session";
 import { notifyLiveClassRecordingAvailable } from "@/lib/reminders";
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-// GET - Samo aji guda daya tak (Single Live Class) — public, matches the
-// public listing. Teacher email intentionally excluded (see /route.ts).
+// Public class details omit the private meeting link and attendance data.
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
+    const session = await getSession();
     const liveClass = await prisma.liveClass.findUnique({
       where: { id: params.id },
       include: {
-        teacher: {
-          select: { id: true, name: true },
-        },
+        teacher: { select: { id: true, name: true } },
         attendances: true,
+        course: { select: { id: true, title: true } },
       },
     });
 
     if (!liveClass) {
-      return NextResponse.json(
-        { error: "Aji ba sa samu ba" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Aji ba sa samu ba" }, { status: 404 });
     }
 
-    return NextResponse.json(liveClass);
+    const isManager =
+      session?.role === "ADMIN" ||
+      (session?.role === "TEACHER" && liveClass.teacherId === session.sub);
+
+    let isAudienceMember = false;
+    if (session?.role === "STUDENT") {
+      if (!liveClass.courseId) {
+        isAudienceMember = true;
+      } else {
+        const enrollment = await prisma.enrollment.findUnique({
+          where: {
+            studentId_courseId: {
+              studentId: session.sub,
+              courseId: liveClass.courseId,
+            },
+          },
+          select: { id: true },
+        });
+        isAudienceMember = Boolean(enrollment);
+      }
+    }
+
+    return NextResponse.json({
+      ...liveClass,
+      meetingUrl: isManager || isAudienceMember ? liveClass.meetingUrl : null,
+      attendances: isManager ? liveClass.attendances : [],
+    });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
@@ -48,9 +70,6 @@ async function assertOwnership(id: string, session: { sub: string; role: string 
 }
 
 // PUT / PATCH - Gyara Aji (Edit Live Class)
-// Previously had NO auth check at all — anyone could rewrite any class's
-// meetingUrl (e.g. to a phishing link students would trust), reassign the
-// teacher, or change its status.
 export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string } }
@@ -67,7 +86,6 @@ export async function PUT(
 
   try {
     const body = await req.json();
-
     const existing = await prisma.liveClass.findUnique({ where: { id: params.id }, select: { recordingUrl: true } });
 
     const updatedClass = await prisma.liveClass.update({
@@ -82,13 +100,11 @@ export async function PUT(
         courseId: body.courseId || null,
         scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : undefined,
         duration: body.duration ? Number(body.duration) : undefined,
-        status: body.status, // "UPCOMING", "LIVE", "ENDED", "CANCELLED"
+        status: body.status,
         recordingUrl: body.recordingUrl,
       },
     });
 
-    // Fire only on the null -> set transition, so re-saving the class for
-    // an unrelated edit never re-sends the recording notification.
     if (body.recordingUrl && !existing?.recordingUrl) {
       notifyLiveClassRecordingAvailable(params.id).catch(() => {});
     }
@@ -103,10 +119,9 @@ export async function PUT(
   }
 }
 
-// DELETE - Goge Aji (Delete Live Class)
-// Previously had NO auth check at all — anyone could delete any live class.
+// DELETE - Goge Aji
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const session = await requireRole(["TEACHER", "ADMIN"]);
@@ -120,10 +135,7 @@ export async function DELETE(
   }
 
   try {
-    await prisma.liveClass.delete({
-      where: { id: params.id },
-    });
-
+    await prisma.liveClass.delete({ where: { id: params.id } });
     return NextResponse.json({ message: "An goge ajin cikin nasara" });
   } catch (error) {
     console.error(error);
