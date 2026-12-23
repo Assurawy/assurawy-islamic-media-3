@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  *   /5 * * * * curl -fsS -X POST -H "x-cron-secret: $CRON_SECRET" \
  *     https://your-domain.example/api/cron/live-class-reminders
  */
-export async function POST(req: NextRequest) {
+async function handleCron(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -19,3 +19,7 @@ export async function POST(req: NextRequest) {
   const result = await runLiveClassReminders();
   return NextResponse.json({ ...result, ranAt: new Date().toISOString() });
 }
+
+// Vercel Cron invokes GET; POST remains available for external schedulers.
+export async function GET(req: NextRequest) { return handleCron(req); }
+export async function POST(req: NextRequest) { return handleCron(req); }
