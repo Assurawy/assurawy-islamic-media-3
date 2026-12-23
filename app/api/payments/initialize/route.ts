@@ -3,21 +3,25 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { initializeTransaction, isPaystackConfigured } from "@/lib/paystack";
 import crypto from "crypto";
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please log in to enroll." }, { status: 401 });
   }
+  if (session.role !== "STUDENT") {
+    return NextResponse.json({ error: "Only students can initiate course payments." }, { status: 403 });
+  }
 
   const { courseId } = await req.json().catch(() => ({}));
-  if (!courseId) {
+  if (typeof courseId !== "string" || !courseId) {
     return NextResponse.json({ error: "courseId is required." }, { status: 400 });
   }
 
   const course = await prisma.course.findUnique({ where: { id: courseId } });
-  if (!course) {
-    return NextResponse.json({ error: "Course not found." }, { status: 404 });
+  if (!course || !course.published) {
+    return NextResponse.json({ error: "Course not found or not published." }, { status: 404 });
   }
 
   const existing = await prisma.enrollment.findUnique({
@@ -27,9 +31,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Already enrolled in this course." }, { status: 409 });
   }
 
-  // Free course — enroll immediately, no payment needed.
   if (course.priceKobo <= 0) {
-    await prisma.enrollment.create({ data: { studentId: session.sub, courseId } });
+    await prisma.enrollment.upsert({
+      where: { studentId_courseId: { studentId: session.sub, courseId } },
+      update: {},
+      create: { studentId: session.sub, courseId },
+    });
     return NextResponse.json({ free: true });
   }
 
@@ -63,6 +70,10 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ authorizationUrl: tx.authorization_url, reference });
   } catch (err: any) {
+    await prisma.payment.updateMany({
+      where: { reference, status: "PENDING" },
+      data: { status: "FAILED" },
+    }).catch(() => {});
     return NextResponse.json(
       { error: err.message || "Could not start payment." },
       { status: 502 }
