@@ -83,9 +83,23 @@ export async function notifyMany(
 ) {
   if (userIds.length === 0) return;
 
+  // Broadcast retries may occur after notification rows were committed but
+  // before sentAt was recorded. Filter existing recipients first so retrying
+  // does not create duplicate in-app notices or send duplicate push alerts.
+  let recipientsToNotify = userIds;
+  if (opts?.broadcastId) {
+    const existing = await prisma.notification.findMany({
+      where: { broadcastId: opts.broadcastId, userId: { in: userIds } },
+      select: { userId: true },
+    });
+    const alreadyNotified = new Set(existing.map((item) => item.userId));
+    recipientsToNotify = userIds.filter((id) => !alreadyNotified.has(id));
+  }
+  if (recipientsToNotify.length === 0) return;
+
   await prisma.notification.createMany({
     skipDuplicates: Boolean(opts?.broadcastId),
-    data: userIds.map((userId) => ({
+    data: recipientsToNotify.map((userId) => ({
       userId,
       title,
       message,
@@ -98,12 +112,12 @@ export async function notifyMany(
   // Filter to users who actually want push for this category before fanning
   // out — cheaper than calling sendPushToUser per-user and letting it no-op.
   const prefs = await prisma.notificationPreference.findMany({
-    where: { userId: { in: userIds } },
+    where: { userId: { in: recipientsToNotify } },
   });
   const prefField = CATEGORY_PREFERENCE_FIELD[category];
   const prefByUser = new Map(prefs.map((p) => [p.userId, p]));
 
-  const eligible = userIds.filter((id) => {
+  const eligible = recipientsToNotify.filter((id) => {
     const pref = prefByUser.get(id);
     if (!pref) return true; // no row yet = defaults = allowed
     const categoryAllowed = prefField ? (pref as any)[prefField] !== false : true;
