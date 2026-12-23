@@ -84,6 +84,7 @@ export async function notifyMany(
   if (userIds.length === 0) return;
 
   await prisma.notification.createMany({
+    skipDuplicates: Boolean(opts?.broadcastId),
     data: userIds.map((userId) => ({
       userId,
       title,
