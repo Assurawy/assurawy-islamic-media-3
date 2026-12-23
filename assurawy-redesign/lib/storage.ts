@@ -1,9 +1,10 @@
 /**
  * S3-compatible lesson storage. Direct uploads are short-lived and the app
- * verifies actual object size/type with HeadObject before accepting a URL.
+ * verifies actual object size, declared type, and file signature before
+ * accepting a URL.
  */
 import {
-  S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand,
+  S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand, GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
@@ -32,6 +33,30 @@ function signTicket(payload: string) {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error("JWT_SECRET is required to sign upload tickets.");
   return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+function hasExpectedSignature(bytes: Uint8Array, contentType: string) {
+  const b = Buffer.from(bytes);
+  const ascii = (offset: number, value: string) => b.subarray(offset, offset + value.length).toString("ascii") === value;
+  switch (contentType.toLowerCase()) {
+    case "application/pdf": return ascii(0, "%PDF-");
+    case "image/png": return b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    case "image/jpeg":
+    case "image/jpg": return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+    case "image/webp": return ascii(0, "RIFF") && ascii(8, "WEBP");
+    case "video/mp4":
+    case "audio/mp4":
+    case "audio/x-m4a": return ascii(4, "ftyp");
+    case "video/webm":
+    case "audio/webm": return b.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+    case "audio/wav":
+    case "audio/x-wav": return ascii(0, "RIFF") && ascii(8, "WAVE");
+    case "audio/ogg": return ascii(0, "OggS");
+    case "audio/mpeg":
+    case "audio/mp3": return ascii(0, "ID3") || (b.length >= 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+    case "audio/aac": return b.length >= 2 && b[0] === 0xff && (b[1] & 0xf6) === 0xf0;
+    default: return false;
+  }
 }
 
 export async function createPresignedUpload(originalName: string, contentType: string, userId: string) {
@@ -75,11 +100,21 @@ export async function verifyUploadedObject(key: string, contentType: string, max
     await client.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key })).catch(() => {});
     throw new Error("Uploaded object failed size or content-type verification and was rejected.");
   }
+
+  const object = await client.send(new GetObjectCommand({
+    Bucket: process.env.S3_BUCKET!, Key: key, Range: "bytes=0-31",
+  }));
+  const prefix = object.Body ? await object.Body.transformToByteArray() : new Uint8Array();
+  if (!hasExpectedSignature(prefix, contentType)) {
+    await client.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key })).catch(() => {});
+    throw new Error("The file contents do not match the selected file type. Upload rejected.");
+  }
   return { size, contentType: actualType };
 }
 
 export async function uploadBuffer(buffer: Buffer, originalName: string, contentType: string) {
   if (buffer.length < 1 || buffer.length > MAX_UPLOAD_BYTES) throw new Error("File size is outside the allowed range.");
+  if (!hasExpectedSignature(buffer.subarray(0, 32), contentType)) throw new Error("File contents do not match the selected file type.");
   const client = getClient();
   const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 180);
   const key = `lessons/${randomUUID()}-${safeName}`;
