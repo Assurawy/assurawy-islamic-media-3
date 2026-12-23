@@ -1,35 +1,48 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/session";
+import { getSession, requireRole } from "@/lib/session";
 import { notifyMany } from "@/lib/notifications";
-export const dynamic = 'force-dynamic';
-// GET - Public schedule listing (the /live-classes page is intentionally
-// public — visitors can see upcoming classes before registering). Teacher
-// email was previously exposed here to anonymous callers; now only name/id.
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+// Public schedule listing. Meeting links are restricted to the class audience;
+// attendance records are visible only to administrators and the owning teacher.
+export async function GET(_req: NextRequest) {
   try {
+    const session = await getSession();
     const classes = await prisma.liveClass.findMany({
       include: {
-        teacher: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
+        teacher: { select: { id: true, name: true } },
         attendances: true,
-        course: {
-          select: {
-            id: true,
-            title: true,
-          },
-        },
+        course: { select: { id: true, title: true } },
       },
-      orderBy: {
-        scheduledAt: "asc",
-      },
+      orderBy: { scheduledAt: "asc" },
     });
 
-    return NextResponse.json(classes);
+    const enrolledCourseIds = new Set<string>();
+    if (session?.role === "STUDENT") {
+      const enrollments = await prisma.enrollment.findMany({
+        where: { studentId: session.sub },
+        select: { courseId: true },
+      });
+      for (const enrollment of enrollments) enrolledCourseIds.add(enrollment.courseId);
+    }
+
+    const safeClasses = classes.map((liveClass) => {
+      const isManager =
+        session?.role === "ADMIN" ||
+        (session?.role === "TEACHER" && liveClass.teacherId === session.sub);
+      const isAudienceMember =
+        session?.role === "STUDENT" &&
+        (!liveClass.courseId || enrolledCourseIds.has(liveClass.courseId));
+
+      return {
+        ...liveClass,
+        meetingUrl: isManager || isAudienceMember ? liveClass.meetingUrl : null,
+        attendances: isManager ? liveClass.attendances : [],
+      };
+    });
+
+    return NextResponse.json(safeClasses);
   } catch (error) {
     console.error(error);
     return NextResponse.json(
