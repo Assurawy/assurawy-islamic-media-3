@@ -17,15 +17,17 @@ export async function getSession(): Promise<SessionPayload | null> {
   try {
     const currentUser = await prisma.user.findUnique({
       where: { id: tokenSession.sub },
-      select: { id: true, name: true, email: true, role: true },
+      select: { id: true, name: true, email: true, role: true, isActive: true, sessionVersion: true },
     });
-    if (!currentUser) return null;
+    if (!currentUser || !currentUser.isActive) return null;
+    if ((tokenSession.sessionVersion ?? 0) !== currentUser.sessionVersion) return null;
 
     return {
       sub: currentUser.id,
       name: currentUser.name,
       email: currentUser.email,
       role: currentUser.role,
+      sessionVersion: currentUser.sessionVersion,
     };
   } catch (error) {
     // Fail closed if the database cannot confirm the account's current role.
