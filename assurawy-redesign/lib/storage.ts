@@ -85,7 +85,7 @@ export function verifyUploadTicket(token: string, userId: string) {
   try {
     const value = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (value.userId !== userId || value.expiresAt < Date.now() ||
-        typeof value.key !== "string" || !value.key.startsWith("lessons/") ||
+        typeof value.key !== "string" || !value.key.startsWith("pending/") || value.key.includes("..") ||
         typeof value.contentType !== "string" || value.maxBytes !== MAX_UPLOAD_BYTES) return null;
     return value as { key: string; contentType: string; userId: string; maxBytes: number; expiresAt: number };
   } catch { return null; }
