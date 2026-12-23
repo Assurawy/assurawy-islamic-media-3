@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const verified = await verifyUploadedObject(ticket.key, ticket.contentType, ticket.maxBytes);
-    const publicUrl = `${process.env.S3_PUBLIC_URL_BASE!.replace(/\/$/, "")}/${ticket.key}`;
+    const publicUrl = `${process.env.S3_PUBLIC_URL_BASE!.replace(/\/$/, "")}/${verified.key}`;
     return NextResponse.json({ fileUrl: publicUrl, size: verified.size, contentType: verified.contentType });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Uploaded file could not be verified." }, { status: 422 });
