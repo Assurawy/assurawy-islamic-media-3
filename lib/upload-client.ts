@@ -22,14 +22,14 @@ export async function uploadFileToStorage(
   });
 
   if (presignRes.ok) {
-    const { uploadUrl, publicUrl } = await presignRes.json();
+    const { uploadUrl, uploadToken } = await presignRes.json();
     const putRes = await fetch(uploadUrl, {
       method: "PUT",
       headers: { "Content-Type": file.type },
       body: file,
     });
     if (!putRes.ok) throw new Error("Upload to cloud storage failed.");
-    return { fileName: file.name, fileUrl: publicUrl };
+    const completeRes = await fetch("/api/uploads/complete", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({ uploadToken }),\n    });\n    const completeData = await completeRes.json().catch(() => ({}));\n    if (!completeRes.ok) throw new Error(completeData.error || "Uploaded file failed server verification.");\n    return { fileName: file.name, fileUrl: completeData.fileUrl };
   }
 
   if (presignRes.status === 501) {
