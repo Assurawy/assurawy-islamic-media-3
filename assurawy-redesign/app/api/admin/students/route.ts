@@ -19,6 +19,7 @@ export async function GET() {
         name: true,
         email: true,
         createdAt: true,
+        isActive: true,
         _count: {
           select: {
             enrollments: true,
