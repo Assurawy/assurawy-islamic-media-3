@@ -35,6 +35,7 @@ export type SessionPayload = {
   name: string;
   email: string;
   role: Role;
+  sessionVersion?: number;
 };
 
 export async function hashPassword(password: string) {
@@ -52,6 +53,7 @@ export async function signSession(payload: SessionPayload) {
     name: payload.name,
     email: payload.email,
     role: payload.role,
+    sessionVersion: payload.sessionVersion ?? 0,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -67,6 +69,7 @@ export async function verifySession(token: string): Promise<SessionPayload | nul
       name: payload.name as string,
       email: payload.email as string,
       role: payload.role as Role,
+      sessionVersion: typeof payload.sessionVersion === "number" ? payload.sessionVersion : 0,
     };
   } catch {
     return null;
