@@ -26,7 +26,6 @@ export async function POST(req: NextRequest) {
     "image/jpeg",
     "image/jpg",
     "image/webp",
-    "image/svg+xml",
     // Audio — for Islamic lesson recordings (Qur'an recitation, lectures, etc.)
     "audio/mpeg",
     "audio/mp3",
@@ -41,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   if (!allowed.includes(file.type)) {
     return NextResponse.json(
-      { error: "Kawai Hotuna (PNG/JPG/WEBP), PDF, Bidiyo, ko Sauti (Audio) ake yarda da su." },
+      { error: "Kawai Hotuna (PNG/JPG/WEBP), PDF, Bidiyo, ko Sauti (Audio) ake yarda da su. Ba a yarda da SVG ba." },
       { status: 415 }
     );
   }
