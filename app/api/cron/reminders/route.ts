@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  * observability. Every check is independently dedup'd (ReminderLog), so
  * this is safe to call more often than intended, or to retry on failure.
  */
-export async function POST(req: NextRequest) {
+async function handleCron(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -27,3 +27,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ inactivity, lessonProgress, quiz, ranAt: new Date().toISOString() });
 }
+
+// Vercel Cron invokes GET; POST remains available for external schedulers.
+export async function GET(req: NextRequest) { return handleCron(req); }
+export async function POST(req: NextRequest) { return handleCron(req); }
