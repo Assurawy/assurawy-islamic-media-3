@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
 
     const student = await prisma.user.findUnique({
       where: { id: studentId },
-      select: { id: true, name: true, phone: true, email: true },
+      select: { id: true, name: true, phone: true, email: true, role: true },
     });
     if (!student || student.role !== "STUDENT") {
       return NextResponse.json({ error: "Student not found." }, { status: 404 });
