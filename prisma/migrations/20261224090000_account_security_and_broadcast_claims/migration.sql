@@ -24,8 +24,18 @@ ALTER TABLE "PasswordResetToken"
   FOREIGN KEY ("userId") REFERENCES "User"("id")
   ON DELETE CASCADE ON UPDATE CASCADE;
 
--- One in-app notification per user per broadcast. This makes retry after a
--- worker crash safe without deleting or rewriting existing notification data.
-CREATE UNIQUE INDEX "Notification_broadcastId_userId_unique"
-  ON "Notification"("broadcastId", "userId")
-  WHERE "broadcastId" IS NOT NULL;
+-- Never delete pre-existing notifications during migration. If duplicate
+-- broadcast/user rows already exist, leave the index for a later cleanup.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM "Notification"
+    WHERE "broadcastId" IS NOT NULL
+    GROUP BY "broadcastId", "userId"
+    HAVING COUNT(*) > 1
+  ) THEN
+    CREATE UNIQUE INDEX "Notification_broadcastId_userId_unique"
+      ON "Notification"("broadcastId", "userId")
+      WHERE "broadcastId" IS NOT NULL;
+  END IF;
+END $$;
