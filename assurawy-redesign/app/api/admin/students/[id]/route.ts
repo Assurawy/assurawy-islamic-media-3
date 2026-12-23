@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const student = await prisma.user.findUnique({
     where: { id: params.id },
-    select: { id: true, role: true, isActive: true },
+    select: { id: true, role: true },
   });
   if (!student || student.role !== "STUDENT") {
     return NextResponse.json({ error: "Student not found." }, { status: 404 });
@@ -23,10 +23,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const updated = await prisma.user.update({
     where: { id: params.id },
-    data: {
-      isActive: body.isActive,
-      sessionVersion: { increment: 1 },
-    },
+    data: { isActive: body.isActive, sessionVersion: { increment: 1 } },
     select: { id: true, isActive: true },
   });
   return NextResponse.json({ student: updated });
@@ -37,8 +34,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if (!admin) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
   const body = await req.json().catch(() => null);
-  if (body?.confirmPermanent !== true) {
-    return NextResponse.json({ error: "Explicit permanent-deletion confirmation is required." }, { status: 400 });
+  if (body?.confirmPermanent !== true || body?.typedConfirmation !== "DELETE") {
+    return NextResponse.json({ error: "Type DELETE to confirm permanent removal." }, { status: 400 });
   }
 
   const target = await prisma.user.findUnique({
@@ -48,16 +45,12 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       role: true,
       _count: {
         select: {
-          activityLogs: true, announcements: true, articles: true,
-          assignmentSubmissions: true, certificates: true, coursesTaught: true,
-          courseReviews: true, enrollments: true, forumComments: true,
-          forumPosts: true, lessonProgress: true, liveAttendances: true,
-          liveClasses: true, memorization: true, messagesReceived: true,
-          messagesSent: true, notifications: true, payments: true,
-          quizAttempts: true, recitations: true, badges: true,
-          pushSubscriptions: true, lessonViews: true, reminderLogs: true,
-          createdBroadcasts: true, programEnrollments: true,
-          levelProgress: true, createdSchedules: true,
+          coursesTaught: true,
+          liveClasses: true,
+          announcements: true,
+          articles: true,
+          createdBroadcasts: true,
+          createdSchedules: true,
         },
       },
     },
@@ -66,14 +59,58 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ error: "Student not found." }, { status: 404 });
   }
 
-  const linkedRecords = Object.values(target._count).reduce((sum, count) => sum + count, 0);
-  if (linkedRecords > 0) {
+  // Never remove an account that unexpectedly owns school content.
+  const ownedContent = Object.values(target._count).reduce((sum, count) => sum + count, 0);
+  if (ownedContent > 0) {
     return NextResponse.json({
-      error: "Permanent deletion is blocked because this student has linked records. Deactivate the account to preserve its history.",
-      linkedRecords,
+      error: "This account owns school content. Transfer that content before permanent deletion.",
+      ownedContent,
     }, { status: 409 });
   }
 
-  await prisma.user.delete({ where: { id: params.id } });
-  return NextResponse.json({ success: true });
+  await prisma.$transaction(async (tx) => {
+    const authoredPosts = await tx.forumPost.findMany({
+      where: { authorId: params.id },
+      select: { id: true },
+    });
+    const postIds = authoredPosts.map((post) => post.id);
+
+    // Explicit permanent deletion removes the student's personal learning,
+    // payment, communication and discussion history. It is never run by
+    // deactivation. Activity logs are retained but anonymized.
+    if (postIds.length) {
+      await tx.forumComment.deleteMany({ where: { postId: { in: postIds } } });
+    }
+    await tx.forumComment.deleteMany({ where: { authorId: params.id } });
+    await tx.forumPost.deleteMany({ where: { authorId: params.id } });
+    await tx.message.deleteMany({
+      where: { OR: [{ senderId: params.id }, { receiverId: params.id }] },
+    });
+    await tx.activityLog.updateMany({
+      where: { userId: params.id },
+      data: { userId: null },
+    });
+    await tx.passwordResetToken.deleteMany({ where: { userId: params.id } });
+    await tx.notificationPreference.deleteMany({ where: { userId: params.id } });
+    await tx.pushSubscription.deleteMany({ where: { userId: params.id } });
+    await tx.notification.deleteMany({ where: { userId: params.id } });
+    await tx.liveAttendance.deleteMany({ where: { studentId: params.id } });
+    await tx.quizAttempt.deleteMany({ where: { studentId: params.id } });
+    await tx.assignmentSubmission.deleteMany({ where: { studentId: params.id } });
+    await tx.lessonProgress.deleteMany({ where: { studentId: params.id } });
+    await tx.lessonView.deleteMany({ where: { userId: params.id } });
+    await tx.certificate.deleteMany({ where: { studentId: params.id } });
+    await tx.memorizationEntry.deleteMany({ where: { studentId: params.id } });
+    await tx.recitation.deleteMany({ where: { studentId: params.id } });
+    await tx.courseReview.deleteMany({ where: { studentId: params.id } });
+    await tx.payment.deleteMany({ where: { studentId: params.id } });
+    await tx.enrollment.deleteMany({ where: { studentId: params.id } });
+    await tx.userBadge.deleteMany({ where: { userId: params.id } });
+    await tx.reminderLog.deleteMany({ where: { userId: params.id } });
+    await tx.programEnrollment.deleteMany({ where: { studentId: params.id } });
+    await tx.studentLevelProgress.deleteMany({ where: { studentId: params.id } });
+    await tx.user.delete({ where: { id: params.id } });
+  });
+
+  return NextResponse.json({ success: true, permanent: true });
 }
