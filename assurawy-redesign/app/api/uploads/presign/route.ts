@@ -15,9 +15,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { fileName, contentType } = await req.json().catch(() => ({}));
-  if (!fileName || !contentType) {
-    return NextResponse.json({ error: "fileName and contentType are required." }, { status: 400 });
+  const { fileName, contentType, fileSize } = await req.json().catch(() => ({}));
+  if (typeof fileName !== "string" || !fileName.trim() || fileName.length > 255 ||
+      typeof contentType !== "string" || !contentType ||
+      !Number.isSafeInteger(fileSize) || fileSize < 1) {
+    return NextResponse.json({ error: "A valid fileName, contentType and fileSize are required." }, { status: 400 });
+  }
+  const maxBytes = 50 * 1024 * 1024;
+  if (fileSize > maxBytes) {
+    return NextResponse.json({ error: "Files must be 50MB or smaller." }, { status: 413 });
   }
 
   const allowed = [
@@ -37,10 +43,9 @@ export async function POST(req: NextRequest) {
     "image/jpeg",
     "image/jpg",
     "image/webp",
-    "image/svg+xml",
   ];
   if (!allowed.includes(contentType)) {
-    return NextResponse.json({ error: "Only PDF, images, MP4/WebM video, or audio files are allowed." }, { status: 415 });
+    return NextResponse.json({ error: "Only PDF, PNG/JPEG/WebP images, MP4/WebM video, or audio files are allowed." }, { status: 415 });
   }
 
   const { uploadUrl, publicUrl } = await createPresignedUpload(fileName, contentType);
