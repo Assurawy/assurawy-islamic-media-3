@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  *   Runs every 5 minutes via crontab; example: curl -fsS -X POST -H "x-cron-secret: $CRON_SECRET" \
  *     https://your-domain.example/api/cron/broadcasts
  */
-export async function POST(req: NextRequest) {
+async function handleCron(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -27,3 +27,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ checked: due.length, sent, ranAt: new Date().toISOString() });
 }
+
+// Vercel Cron invokes GET; POST remains available for external schedulers.
+export async function GET(req: NextRequest) { return handleCron(req); }
+export async function POST(req: NextRequest) { return handleCron(req); }
