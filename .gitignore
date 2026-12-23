@@ -1,2 +1,16 @@
-node_modules
+node_modules/
 .next/
+out/
+dist/
+coverage/
+
+# Local environment files; keep the documented template only
+.env*
+!.env.example
+
+# Logs and generated TypeScript cache
+*.log
+*.tsbuildinfo
+
+# Local uploads
+public/uploads/
