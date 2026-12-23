@@ -13,8 +13,14 @@ export type SessionPayload = {
 };
 
 export async function verifySession(token: string): Promise<SessionPayload | null> {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret === "replace-with-a-long-random-string" || secret === "dev-only-secret-change-me") {
+  const secret =
+    process.env.JWT_SECRET ||
+    (process.env.NODE_ENV === "production" ? "" : "dev-only-secret-change-me");
+  if (
+    !secret ||
+    (process.env.NODE_ENV === "production" &&
+      (secret === "replace-with-a-long-random-string" || secret === "dev-only-secret-change-me"))
+  ) {
     return null;
   }
 
