@@ -46,11 +46,16 @@ git push -u origin main
 
 4. Deploy.
 
-Because `package.json` has a `vercel-build` script
-(`prisma generate && prisma migrate deploy && next build`), Vercel runs it
-automatically instead of the plain `build` script — so schema migrations
-apply on every deploy with no extra setup. `postinstall` also runs
-`prisma generate` as a safety net.
+The `vercel-build` script runs `prisma generate && next build`.
+**It does not run database migrations automatically.** This is intentional:
+a Git push or deployment must never change production database structure
+without an approved migration window and a verified backup.
+
+When a migration has been reviewed, approved, and backed up, run
+`npx prisma migrate deploy` manually against the intended database from a
+trusted environment. Check the migration status first and confirm the target
+database before applying it. `postinstall` also runs `prisma generate`
+as a safety net.
 
 ### 4. Seed production data (once)
 
