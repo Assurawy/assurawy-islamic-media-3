@@ -36,20 +36,59 @@ export async function resolveAudience(targetType: string, targetId: string | nul
   }
 }
 
-/** Sends a broadcast now and records sentAt + recipientCount. No-op if already sent. */
+/**
+ * Claims a broadcast with a short lease before fan-out. The conditional
+ * update is atomic, so concurrent cron invocations cannot both send it.
+ * Notification's partial unique index plus createMany(skipDuplicates)
+ * makes a retry safe if a worker crashes after inserting notifications.
+ */
 export async function dispatchBroadcast(broadcastId: string) {
-  const broadcast = await prisma.broadcast.findUnique({ where: { id: broadcastId } });
-  if (!broadcast || broadcast.sentAt) return broadcast;
-
-  const recipients = await resolveAudience(broadcast.targetType, broadcast.targetId);
-
-  await notifyMany(recipients, "INFO", broadcast.title, broadcast.message, {
-    link: broadcast.link ?? undefined,
-    broadcastId: broadcast.id,
+  const now = new Date();
+  const staleLease = new Date(now.getTime() - 10 * 60 * 1000);
+  const claim = await prisma.broadcast.updateMany({
+    where: {
+      id: broadcastId,
+      sentAt: null,
+      OR: [{ dispatchingAt: null }, { dispatchingAt: { lt: staleLease } }],
+    },
+    data: { dispatchingAt: now },
   });
 
-  return prisma.broadcast.update({
-    where: { id: broadcastId },
-    data: { sentAt: new Date(), recipientCount: recipients.length },
-  });
+  if (claim.count !== 1) {
+    return prisma.broadcast.findUnique({ where: { id: broadcastId } });
+  }
+
+  try {
+    const broadcast = await prisma.broadcast.findUnique({ where: { id: broadcastId } });
+    if (!broadcast || broadcast.sentAt) {
+      await prisma.broadcast.updateMany({
+        where: { id: broadcastId, sentAt: null },
+        data: { dispatchingAt: null },
+      });
+      return broadcast;
+    }
+
+    const recipients = await resolveAudience(broadcast.targetType, broadcast.targetId);
+    await notifyMany(recipients, "INFO", broadcast.title, broadcast.message, {
+      link: broadcast.link ?? undefined,
+      broadcastId: broadcast.id,
+    });
+
+    return await prisma.broadcast.update({
+      where: { id: broadcastId },
+      data: {
+        sentAt: new Date(),
+        recipientCount: recipients.length,
+        dispatchingAt: null,
+      },
+    });
+  } catch (error) {
+    // Release the lease so the scheduler can retry. Existing notification
+    // rows are protected by the unique (broadcastId, userId) index.
+    await prisma.broadcast.updateMany({
+      where: { id: broadcastId, sentAt: null },
+      data: { dispatchingAt: null },
+    }).catch(() => {});
+    throw error;
+  }
 }
