@@ -1,0 +1,47 @@
+name: Build and verify both application copies
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Verify ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: root
+            directory: .
+            lockfile: package-lock.json
+          - app: redesign
+            directory: assurawy-redesign
+            lockfile: assurawy-redesign/package-lock.json
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+      JWT_SECRET: ci-only-secret-not-used-outside-build-1234567890
+      CRON_SECRET: ci-only-cron-secret-not-used-outside-build-123456
+      NEXT_PUBLIC_SITE_URL: https://example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ matrix.lockfile }}
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate Prisma schema
+        run: npx prisma validate
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Run available tests
+        run: npm test --if-present
+      - name: Production build
+        run: npm run build
