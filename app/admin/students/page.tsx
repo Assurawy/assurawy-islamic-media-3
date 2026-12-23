@@ -80,11 +80,15 @@ export default function StudentsPage() {
   };
 
   const handleDelete = async (student: Student) => {
-    if (!confirm(`Permanently delete ${student.name}? This is allowed only when no linked history exists. Otherwise deactivate the account. Continue?`)) {
-      return;
-    }
+    if (!confirm(`Permanently delete ${student.name}? This removes their learning, payment, certificate, message and discussion history. Activity logs are anonymized. This cannot be undone.`)) return;
+    if (prompt(`Type DELETE to permanently remove ${student.name}:`) !== "DELETE") return;
+
     setDeletingId(student.id);
-    const res = await fetch(`/api/admin/students/${student.id}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmPermanent: true, typedConfirmation: "DELETE" }) });
+    const res = await fetch(`/api/admin/students/${student.id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmPermanent: true, typedConfirmation: "DELETE" }),
+    });
     setDeletingId(null);
 
     if (!res.ok) {
