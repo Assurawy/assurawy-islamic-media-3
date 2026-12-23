@@ -30,11 +30,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (!user.isActive) {
+    return NextResponse.json({ error: "This account has been deactivated. Contact an administrator." }, { status: 403 });
+  }
+
   const token = await signSession({
     sub: user.id,
     name: user.name,
     email: user.email,
     role: user.role,
+    sessionVersion: user.sessionVersion,
   });
 
   const res = NextResponse.json({
