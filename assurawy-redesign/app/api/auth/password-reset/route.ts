@@ -31,8 +31,17 @@ export async function POST(req: NextRequest) {
   });
 
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
-    const resetUrl = new URL("/reset-password", baseUrl);
+    // Never build password-reset links from the incoming Host header in
+    // production: an attacker could poison the link delivered by email.
+    const configuredBase = process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
+    const baseUrl = configuredBase || (process.env.NODE_ENV !== "production" ? req.nextUrl.origin : "");
+    if (!baseUrl) throw new Error("A trusted public site URL is required for password-reset emails.");
+    const parsedBase = new URL(baseUrl);
+    if (process.env.NODE_ENV === "production" && parsedBase.protocol !== "https:") {
+      throw new Error("Password-reset email URLs must use HTTPS in production.");
+    }
+    const resetUrl = new URL("/reset-password", parsedBase.origin);
     resetUrl.searchParams.set("token", rawToken);
     await sendPasswordResetEmail(user.email, resetUrl.toString());
   } catch (error) {
