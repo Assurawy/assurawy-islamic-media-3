@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/session";
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await getSession();
   if (!session) {
@@ -19,11 +20,29 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ error: "Quiz not found." }, { status: 404 });
   }
 
+  const course = quiz.lesson.module.course;
   const isOwnerOrAdmin =
     session.role === "ADMIN" ||
-    (session.role === "TEACHER" && quiz.lesson.module.course.teacherId === session.sub);
+    (session.role === "TEACHER" && course.teacherId === session.sub);
 
-  // Students (and anyone who isn't the owning teacher/admin) never receive correctAnswer.
+  if (session.role === "STUDENT") {
+    const enrollment = await prisma.enrollment.findUnique({
+      where: {
+        studentId_courseId: {
+          studentId: session.sub,
+          courseId: course.id,
+        },
+      },
+      select: { id: true },
+    });
+    if (!enrollment) {
+      return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
+    }
+  } else if (!isOwnerOrAdmin) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+
+  // Correct answers are returned only to the course owner or an administrator.
   const questions = isOwnerOrAdmin
     ? quiz.questions
     : quiz.questions.map(({ correctAnswer, ...q }) => q);
