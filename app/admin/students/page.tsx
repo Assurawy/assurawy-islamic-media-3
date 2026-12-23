@@ -61,7 +61,25 @@ export default function StudentsPage() {
     loadStudents();
   };
 
-  const handleToggleActive = async (student: Student) => {\n    const next = !student.isActive;\n    if (!confirm(`${next ? "Reactivate" : "Deactivate"} ${student.name}? Their learning history will be preserved.`)) return;\n    setUpdatingId(student.id);\n    const res = await fetch(`/api/admin/students/${student.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: next }) });\n    const data = await res.json().catch(() => ({}));\n    setUpdatingId(null);\n    if (!res.ok) { alert(data.error || "Could not update student account."); return; }\n    setStudents(prev => prev.map(s => s.id === student.id ? { ...s, isActive: next } : s));\n  };\n\n  const handleDelete = async (student: Student) => {
+  const handleToggleActive = async (student: Student) => {
+    const next = !student.isActive;
+    if (!confirm(`${next ? "Reactivate" : "Deactivate"} ${student.name}? Their learning history will be preserved.`)) return;
+    setUpdatingId(student.id);
+    const res = await fetch(`/api/admin/students/${student.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: next }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setUpdatingId(null);
+    if (!res.ok) {
+      alert(data.error || "Could not update student account.");
+      return;
+    }
+    setStudents((prev) => prev.map((s) => s.id === student.id ? { ...s, isActive: next } : s));
+  };
+
+  const handleDelete = async (student: Student) => {
     if (!confirm(`Permanently delete ${student.name}? This is allowed only when no linked history exists. Otherwise deactivate the account. Continue?`)) {
       return;
     }
