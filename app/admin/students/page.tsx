@@ -84,7 +84,7 @@ export default function StudentsPage() {
       return;
     }
     setDeletingId(student.id);
-    const res = await fetch(`/api/admin/students/${student.id}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmPermanent: true }) });
+    const res = await fetch(`/api/admin/students/${student.id}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmPermanent: true, typedConfirmation: "DELETE" }) });
     setDeletingId(null);
 
     if (!res.ok) {
