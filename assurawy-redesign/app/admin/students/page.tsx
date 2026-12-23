@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { UserPlus, Search, Mail, BookOpen, Award, Calendar, X, Trash2 } from "lucide-react";
+import { UserPlus, Search, Mail, BookOpen, Award, Calendar, X, Trash2, ShieldCheck, ShieldOff } from "lucide-react";
 export const dynamic = 'force-dynamic';
 
 type Student = {
@@ -9,6 +9,7 @@ type Student = {
   name: string;
   email: string;
   createdAt: string;
+  isActive: boolean;
   _count: { enrollments: number; certificates: number };
 };
 
@@ -17,6 +18,7 @@ export default function StudentsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const [students, setStudents] = useState<Student[]>([]);
@@ -59,12 +61,12 @@ export default function StudentsPage() {
     loadStudents();
   };
 
-  const handleDelete = async (student: Student) => {
-    if (!confirm(`Delete ${student.name}? This permanently removes their enrollments, certificates, and progress. This cannot be undone.`)) {
+  const handleToggleActive = async (student: Student) => {\n    const next = !student.isActive;\n    if (!confirm(`${next ? "Reactivate" : "Deactivate"} ${student.name}? Their learning history will be preserved.`)) return;\n    setUpdatingId(student.id);\n    const res = await fetch(`/api/admin/students/${student.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: next }) });\n    const data = await res.json().catch(() => ({}));\n    setUpdatingId(null);\n    if (!res.ok) { alert(data.error || "Could not update student account."); return; }\n    setStudents(prev => prev.map(s => s.id === student.id ? { ...s, isActive: next } : s));\n  };\n\n  const handleDelete = async (student: Student) => {
+    if (!confirm(`Permanently delete ${student.name}? This is allowed only when no linked history exists. Otherwise deactivate the account. Continue?`)) {
       return;
     }
     setDeletingId(student.id);
-    const res = await fetch(`/api/admin/students/${student.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/students/${student.id}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmPermanent: true }) });
     setDeletingId(null);
 
     if (!res.ok) {
@@ -121,7 +123,7 @@ export default function StudentsPage() {
               <th className="p-4">Name</th>
               <th className="p-4">Email</th>
               <th className="p-4">Enrollments</th>
-              <th className="p-4">Certificates</th>
+              <th className="p-4">Certificates</th>\n              <th className="p-4">Status</th>
               <th className="p-4">Joined</th>
               <th className="p-4"></th>
             </tr>
@@ -129,7 +131,7 @@ export default function StudentsPage() {
           <tbody className="divide-y divide-gray-100 text-sm">
             {loading ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-gray-500">
+                <td colSpan={7} className="p-8 text-center text-gray-500">
                   Loading students…
                 </td>
               </tr>
@@ -155,7 +157,7 @@ export default function StudentsPage() {
                       {student._count.certificates}
                     </span>
                   </td>
-                  <td className="p-4 text-gray-500 text-xs">
+                  <td className="p-4"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${student.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{student.isActive ? "Active" : "Deactivated"}</span></td>\n                  <td className="p-4 text-gray-500 text-xs">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5 text-gray-400" />
                       {new Date(student.createdAt).toLocaleDateString()}
