@@ -10,10 +10,15 @@
 export async function uploadFileToStorage(
   file: File
 ): Promise<{ fileName: string; fileUrl: string }> {
+  const maxBytes = 50 * 1024 * 1024;
+  if (file.size < 1 || file.size > maxBytes) {
+    throw new Error("Choose a file smaller than 50MB.");
+  }
+
   const presignRes = await fetch("/api/uploads/presign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fileName: file.name, contentType: file.type }),
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, fileSize: file.size }),
   });
 
   if (presignRes.ok) {
