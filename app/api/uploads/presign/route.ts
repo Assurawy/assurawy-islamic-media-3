@@ -48,10 +48,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Only PDF, PNG/JPEG/WebP images, MP4/WebM video, or audio files are allowed." }, { status: 415 });
   }
 
-  const { uploadUrl, publicUrl } = await createPresignedUpload(fileName, contentType);
+  const { uploadUrl, publicUrl, uploadToken } = await createPresignedUpload(fileName, contentType, session.sub);
 
   return NextResponse.json({
     uploadUrl, // PUT the raw file bytes here directly from the browser
-    publicUrl, // save this as the lesson's video/attachment URL afterward
+    publicUrl, // display URL; save only after upload completion verifies the object size
+    uploadToken,
   });
 }
