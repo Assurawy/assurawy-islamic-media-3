@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { requireRole } from "@/lib/session";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
 import { notify } from "@/lib/notifications";
 import { notifyQuizResult } from "@/lib/whatsapp";
@@ -10,13 +10,17 @@ export const dynamic = 'force-dynamic';
 type Answers = Record<string, string>;
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await getSession();
+  const session = await requireRole(["STUDENT"]);
   if (!session) {
-    return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
+    return NextResponse.json({ error: "Only authenticated students can submit quizzes." }, { status: 403 });
   }
 
   const body = await req.json().catch(() => null);
-  const answers: Answers = body?.answers ?? {};
+  const rawAnswers = body?.answers;
+  if (!rawAnswers || typeof rawAnswers !== "object" || Array.isArray(rawAnswers)) {
+    return NextResponse.json({ error: "A valid answers object is required." }, { status: 400 });
+  }
+  const answers: Answers = rawAnswers;
   const timeTakenSeconds: number | undefined =
     typeof body?.timeTakenSeconds === "number" ? Math.max(0, Math.round(body.timeTakenSeconds)) : undefined;
   const autoSubmitted: boolean = Boolean(body?.autoSubmitted);
@@ -54,11 +58,19 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     }
   }
 
+  const validQuestionIds = new Set(quiz.questions.map((q) => q.id));
+  const normalizedAnswers: Answers = {};
+  for (const [questionId, answer] of Object.entries(answers)) {
+    if (validQuestionIds.has(questionId) && typeof answer === "string") {
+      normalizedAnswers[questionId] = answer.slice(0, 5000);
+    }
+  }
+
   let score = 0;
   const maxScore = quiz.questions.reduce((sum, q) => sum + q.points, 0);
 
   for (const q of quiz.questions) {
-    const given = (answers[q.id] ?? "").trim().toLowerCase();
+    const given = (normalizedAnswers[q.id] ?? "").trim().toLowerCase();
     const correct = q.correctAnswer.trim().toLowerCase();
     if (given && given === correct) score += q.points;
   }
@@ -66,11 +78,20 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const percentage = maxScore === 0 ? 0 : Math.round((score / maxScore) * 100);
   const passed = percentage >= quiz.passingScore;
 
+  // Quiz pass points are awarded only for the first successful attempt.
+  // Students may still retry and every attempt remains recorded.
+  const hadPreviousPass = passed
+    ? Boolean(await prisma.quizAttempt.findFirst({
+        where: { studentId: session.sub, quizId: quiz.id, passed: true },
+        select: { id: true },
+      }))
+    : false;
+
   const attempt = await prisma.quizAttempt.create({
     data: {
       studentId: session.sub,
       quizId: quiz.id,
-      answers,
+      answers: normalizedAnswers,
       score,
       maxScore,
       percentage,
@@ -83,8 +104,12 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   let gamification: { points: number; currentStreak: number } | null = null;
   let certificateIssued = false;
   if (passed) {
-    await awardPoints(session.sub, percentage === 100 ? POINTS.QUIZ_PERFECT : POINTS.QUIZ_PASS);
-    const { currentStreak } = await recordLearningActivity(session.sub);
+    if (!hadPreviousPass) {
+      await awardPoints(session.sub, percentage === 100 ? POINTS.QUIZ_PERFECT : POINTS.QUIZ_PASS);
+    }
+    const { currentStreak } = hadPreviousPass
+      ? { currentStreak: (await prisma.user.findUnique({ where: { id: session.sub }, select: { currentStreak: true } }))?.currentStreak ?? 0 }
+      : await recordLearningActivity(session.sub);
     await checkAndAwardBadges(session.sub);
 
     // A lesson with a quiz is only ever completed by passing it (see
