@@ -38,6 +38,7 @@ export async function GET(_req: NextRequest) {
       return {
         ...liveClass,
         meetingUrl: isManager || isAudienceMember ? liveClass.meetingUrl : null,
+        recordingUrl: isManager || isAudienceMember ? liveClass.recordingUrl : null,
         attendances: isManager ? liveClass.attendances : [],
       };
     });
