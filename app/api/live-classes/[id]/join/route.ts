@@ -51,7 +51,9 @@ export async function POST(
           studentId: session.sub,
         },
       },
-      update: { joinedAt: new Date() },
+      // Keep the first join timestamp on repeated requests; resetting it
+      // would make attendance duration/history inaccurate.
+      update: {},
       create: {
         liveClassId: params.id,
         studentId: session.sub,
