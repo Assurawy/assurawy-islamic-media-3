@@ -141,7 +141,8 @@ export default function StudentsPage() {
               <th className="p-4">Name</th>
               <th className="p-4">Email</th>
               <th className="p-4">Enrollments</th>
-              <th className="p-4">Certificates</th>\n              <th className="p-4">Status</th>
+              <th className="p-4">Certificates</th>
+              <th className="p-4">Status</th>
               <th className="p-4">Joined</th>
               <th className="p-4"></th>
             </tr>
@@ -175,27 +176,38 @@ export default function StudentsPage() {
                       {student._count.certificates}
                     </span>
                   </td>
-                  <td className="p-4"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${student.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{student.isActive ? "Active" : "Deactivated"}</span></td>\n                  <td className="p-4 text-gray-500 text-xs">
+                  <td className="p-4"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${student.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{student.isActive ? "Active" : "Deactivated"}</span></td>
+                  <td className="p-4 text-gray-500 text-xs">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5 text-gray-400" />
                       {new Date(student.createdAt).toLocaleDateString()}
                     </span>
                   </td>
                   <td className="p-4">
-                    <button
-                      onClick={() => handleDelete(student)}
-                      disabled={deletingId === student.id}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      {deletingId === student.id ? "Deleting…" : "Delete"}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => handleToggleActive(student)}
+                        disabled={updatingId === student.id}
+                        className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50"
+                      >
+                        {student.isActive ? <ShieldOff className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                        {updatingId === student.id ? "Saving…" : student.isActive ? "Deactivate" : "Activate"}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(student)}
+                        disabled={deletingId === student.id}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {deletingId === student.id ? "Deleting…" : "Permanent delete"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-gray-500">
+                <td colSpan={7} className="p-8 text-center text-gray-500">
                   No students found.
                 </td>
               </tr>
