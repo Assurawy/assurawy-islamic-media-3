@@ -43,7 +43,7 @@ function LoginForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Invalid email or password. Please try again.");
+        setError(data.error || data.message || "Invalid email or password. Please try again.");
         return;
       }
 
