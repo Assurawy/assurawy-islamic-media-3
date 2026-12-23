@@ -4,7 +4,7 @@
  * accepting a URL.
  */
 import {
-  S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand, GetObjectCommand,
+  S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand, GetObjectCommand, CopyObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
@@ -62,7 +62,7 @@ function hasExpectedSignature(bytes: Uint8Array, contentType: string) {
 export async function createPresignedUpload(originalName: string, contentType: string, userId: string) {
   const client = getClient();
   const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 180);
-  const key = `lessons/${randomUUID()}-${safeName}`;
+  const key = `pending/${randomUUID()}-${safeName}`;
   const uploadUrl = await getSignedUrl(client, new PutObjectCommand({
     Bucket: process.env.S3_BUCKET!, Key: key, ContentType: contentType,
   }), { expiresIn: 5 * 60 });
@@ -109,7 +109,16 @@ export async function verifyUploadedObject(key: string, contentType: string, max
     await client.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key })).catch(() => {});
     throw new Error("The file contents do not match the selected file type. Upload rejected.");
   }
-  return { size, contentType: actualType };
+  const fileName = key.split("/").pop()!;
+  const verifiedKey = `lessons/${randomUUID()}-${fileName}`;
+  await client.send(new CopyObjectCommand({
+    Bucket: process.env.S3_BUCKET!,
+    Key: verifiedKey,
+    CopySource: `${process.env.S3_BUCKET}/${key.split("/").map(encodeURIComponent).join("/")}`,
+    MetadataDirective: "COPY",
+  }));
+  await client.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key }));
+  return { size, contentType: actualType, key: verifiedKey };
 }
 
 export async function uploadBuffer(buffer: Buffer, originalName: string, contentType: string) {
