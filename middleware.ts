@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+import { SESSION_COOKIE, verifySession } from "@/lib/auth-edge";
 
 // NOTE: /api/teacher/* is intentionally NOT gated here. /api/teacher itself
 // (no sub-path) is a public teacher-listing endpoint used by the public
