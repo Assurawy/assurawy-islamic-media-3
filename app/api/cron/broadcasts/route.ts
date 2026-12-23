@@ -21,8 +21,7 @@ async function handleCron(req: NextRequest) {
 
   let sent = 0;
   for (const b of due) {
-    await dispatchBroadcast(b.id).catch(() => {});
-    sent++;
+    const result = await dispatchBroadcast(b.id).catch((error) => {\n      console.error("Scheduled broadcast dispatch failed:", b.id, error);\n      return null;\n    });\n    if (result?.sentAt) sent++;
   }
 
   return NextResponse.json({ checked: due.length, sent, ranAt: new Date().toISOString() });
