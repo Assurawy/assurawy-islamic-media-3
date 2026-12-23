@@ -21,21 +21,26 @@ export async function fulfillSuccessfulPayment(reference: string) {
     });
   }
 
-  const enrollment = await prisma.enrollment.upsert({
+  const existingEnrollment = await prisma.enrollment.findUnique({
+    where: { studentId_courseId: { studentId: payment.studentId, courseId: payment.courseId } },
+    select: { id: true },
+  });
+
+  await prisma.enrollment.upsert({
     where: { studentId_courseId: { studentId: payment.studentId, courseId: payment.courseId } },
     update: {},
     create: { studentId: payment.studentId, courseId: payment.courseId },
   });
 
-  // Notifications are best-effort. The unique enrollment constraint makes
-  // the enrollment itself idempotent; notification retries are intentionally
-  // not coupled to payment confirmation.
-  if (payment.student.phone) {
-    await notifyPaymentSuccess(payment.student.phone, payment.student.name, payment.course.title).catch(() => {});
-    await notifyEnrollment(payment.student.phone, payment.student.name, payment.course.title).catch(() => {});
+  // Preserve the existing once-on-first-enrollment notification behavior.
+  if (!existingEnrollment) {
+    if (payment.student.phone) {
+      await notifyPaymentSuccess(payment.student.phone, payment.student.name, payment.course.title).catch(() => {});
+      await notifyEnrollment(payment.student.phone, payment.student.name, payment.course.title).catch(() => {});
+    }
+    await emailPaymentSuccess(payment.student.email, payment.student.name, payment.course.title).catch(() => {});
+    await emailEnrollmentConfirmation(payment.student.email, payment.student.name, payment.course.title).catch(() => {});
   }
-  await emailPaymentSuccess(payment.student.email, payment.student.name, payment.course.title).catch(() => {});
-  await emailEnrollmentConfirmation(payment.student.email, payment.student.name, payment.course.title).catch(() => {});
 
   return { ok: true as const, courseId: payment.courseId };
 }
