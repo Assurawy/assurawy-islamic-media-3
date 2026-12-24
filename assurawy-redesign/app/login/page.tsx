@@ -78,11 +78,11 @@ router.refresh();
 
   return (
     <div
-      className="w-full max-w-md overflow-hidden rounded-2xl border border-deep/10 bg-white shadow-xl"
+      className="luxury-auth-card"
       suppressHydrationWarning
     >
       {/* Header Section — deep green/gold hero, matching the Assurawy identity */}
-      <div className="relative bg-gradient-to-br from-deep via-deep to-emerald px-8 pb-8 pt-10 text-center">
+      <div className="luxury-auth-header">
         <IslamicPattern className="absolute inset-x-0 top-0 opacity-40" color="text-gold/60" />
         <p className="font-arabic text-sm font-bold tracking-widest text-gold">
           بسم الله الرحمن الرحيم
@@ -105,7 +105,7 @@ router.refresh();
         </p>
       </div>
 
-      <div className="px-8 pb-8 pt-6">
+      <div className="luxury-auth-content">
 
       {/* Error Alert Banner */}
       {error && (
@@ -214,7 +214,7 @@ router.refresh();
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream bg-arabesque bg-[length:280px] p-4">
+    <div className="luxury-auth-shell">
       <Suspense fallback={<div className="text-sm font-medium text-deep">Loading page...</div>}>
         <LoginForm />
       </Suspense>

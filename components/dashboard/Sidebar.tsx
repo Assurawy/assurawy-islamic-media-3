@@ -42,13 +42,13 @@ export default function Sidebar({
   const navContent = (
     <>
       <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-gold/40 bg-emerald/10 font-display text-lg font-semibold text-emerald">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-gold/60 bg-gold/15 font-display text-lg font-semibold text-[#f4d99b]">
           {initial}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-deep">{userName || "Assurawy"}</p>
+          <p className="truncate text-sm font-semibold text-[#fffefa]">{userName || "Assurawy"}</p>
           {roleLabel && (
-            <span className="mt-0.5 inline-block rounded-full bg-emerald/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
+            <span className="mt-0.5 inline-block rounded-full border border-gold/25 bg-gold/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#f4d99b]">
               {roleLabel}
             </span>
           )}
@@ -57,7 +57,7 @@ export default function Sidebar({
 
       <nav className="space-y-1">
         {items.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || ((item.href !== "/admin" && item.href !== "/teacher") && pathname.startsWith(item.href + "/"));
           return (
             <Link
               key={item.href}
@@ -113,11 +113,11 @@ export default function Sidebar({
             onClick={() => setOpen(false)}
             className="animate-in fade-in duration-150 absolute inset-0 bg-deep/40 backdrop-blur-sm"
           />
-          <aside className="animate-in slide-in-from-top-1 duration-150 absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col justify-between bg-white p-5 shadow-2xl">
+          <aside className="animate-in slide-in-from-top-1 duration-150 absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col justify-between bg-[#102d27] p-5 shadow-2xl">
             <div>{navContent}</div>
             <button
               onClick={() => setOpen(false)}
-              className="focus-ring mt-4 flex items-center justify-center gap-2 rounded-xl border border-deep/10 py-2.5 text-sm font-medium text-ink/60 hover:bg-cream"
+              className="focus-ring mt-4 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10"
             >
               <X className="h-4 w-4" />
               Close
@@ -127,7 +127,7 @@ export default function Sidebar({
       )}
 
       {/* Static sidebar — desktop only */}
-      <aside className="hidden w-64 min-h-screen shrink-0 border-r border-deep/10 bg-white p-5 lg:flex lg:flex-col lg:justify-between">
+      <aside className="luxury-sidebar hidden w-64 min-h-screen shrink-0 border-r p-5 lg:flex lg:flex-col lg:justify-between">
         <div>{navContent}</div>
       </aside>
     </>

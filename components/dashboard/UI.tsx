@@ -10,7 +10,7 @@ export function StatCard({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="min-w-[9.5rem] shrink-0 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card sm:min-w-0 sm:p-6">
+    <div className="premium-card stat-card min-w-[9.5rem] shrink-0 border-t-[3px] border-t-gold p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:min-w-0 sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
         {icon && (
@@ -102,7 +102,7 @@ export function HeroCard({
   badge?: React.ReactNode;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-xl2 border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-card sm:p-8">
+    <div className="rise-in relative overflow-hidden rounded-xl2 border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-card sm:p-8">
       {/* Subtle geometric motif, decorative only */}
       <svg
         className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 text-gold/10"
@@ -148,7 +148,7 @@ export function HeroProgressBar({ percent, label }: { percent: number; label?: s
         </div>
       )}
       <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
-        <div className="h-full rounded-full bg-gold" style={{ width: `${clamped}%` }} />
+        <div className="h-full rounded-full bg-gold transition-[width] duration-700 ease-out" style={{ width: `${clamped}%` }} />
       </div>
     </div>
   );
@@ -158,7 +158,7 @@ export function ProgressBar({ percent, tone = "emerald" }: { percent: number; to
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-sand">
       <div
-        className={`h-full rounded-full ${tone === "gold" ? "bg-gold" : "bg-emerald"}`}
+        className={`h-full rounded-full transition-[width] duration-700 ease-out ${tone === "gold" ? "bg-gold" : "bg-emerald"}`}
         style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
       />
     </div>

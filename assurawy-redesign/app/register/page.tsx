@@ -37,8 +37,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto flex min-h-[70vh] max-w-md items-center px-5 py-16 md:px-8">
-      <div className="w-full rounded-xl2 border border-deep/10 bg-white p-8 shadow-card">
+    <section className="luxury-auth-shell">
+      <div className="luxury-auth-card p-8">
         <p className="text-xs font-semibold uppercase tracking-wide text-gold">Create Account</p>
         <h1 className="mt-2 font-display text-2xl font-semibold text-deep">
           Register as a Student

@@ -27,8 +27,8 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  return <main className="flex min-h-screen items-center justify-center bg-cream p-4">
-    <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
+  return <main className="luxury-auth-shell">
+    <section className="luxury-auth-card p-8">
       <h1 className="text-2xl font-bold text-deep">Forgot password?</h1>
       <p className="mt-2 text-sm text-gray-600">Enter your account email. If it matches an active account, we will send a secure reset link.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
