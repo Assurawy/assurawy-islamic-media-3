@@ -59,16 +59,19 @@ function hasExpectedSignature(bytes: Uint8Array, contentType: string) {
   }
 }
 
-export async function createPresignedUpload(originalName: string, contentType: string, userId: string) {
+export async function createPresignedUpload(originalName: string, contentType: string, userId: string, fileSize: number) {
+  if (!Number.isSafeInteger(fileSize) || fileSize < 1 || fileSize > MAX_UPLOAD_BYTES) {
+    throw new Error("File size is outside the allowed range.");
+  }
   const client = getClient();
   const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 180);
   const key = `pending/${randomUUID()}-${safeName}`;
   const uploadUrl = await getSignedUrl(client, new PutObjectCommand({
-    Bucket: process.env.S3_BUCKET!, Key: key, ContentType: contentType,
+    Bucket: process.env.S3_BUCKET!, Key: key, ContentType: contentType, ContentLength: fileSize,
   }), { expiresIn: 5 * 60 });
 
   const payload = Buffer.from(JSON.stringify({
-    key, contentType, userId, maxBytes: MAX_UPLOAD_BYTES,
+    key, contentType, userId, maxBytes: MAX_UPLOAD_BYTES, expectedBytes: fileSize,
     expiresAt: Date.now() + 10 * 60_000,
   })).toString("base64url");
   const uploadToken = `${payload}.${signTicket(payload)}`;
@@ -86,17 +89,18 @@ export function verifyUploadTicket(token: string, userId: string) {
     const value = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (value.userId !== userId || value.expiresAt < Date.now() ||
         typeof value.key !== "string" || !value.key.startsWith("pending/") || value.key.includes("..") ||
-        typeof value.contentType !== "string" || value.maxBytes !== MAX_UPLOAD_BYTES) return null;
-    return value as { key: string; contentType: string; userId: string; maxBytes: number; expiresAt: number };
+        typeof value.contentType !== "string" || value.maxBytes !== MAX_UPLOAD_BYTES ||
+        !Number.isSafeInteger(value.expectedBytes) || value.expectedBytes < 1 || value.expectedBytes > MAX_UPLOAD_BYTES) return null;
+    return value as { key: string; contentType: string; userId: string; maxBytes: number; expectedBytes: number; expiresAt: number };
   } catch { return null; }
 }
 
-export async function verifyUploadedObject(key: string, contentType: string, maxBytes: number) {
+export async function verifyUploadedObject(key: string, contentType: string, maxBytes: number, expectedBytes: number) {
   const client = getClient();
   const head = await client.send(new HeadObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key }));
   const size = head.ContentLength ?? 0;
   const actualType = head.ContentType?.split(";")[0].trim().toLowerCase();
-  if (size < 1 || size > maxBytes || actualType !== contentType.toLowerCase()) {
+  if (size < 1 || size > maxBytes || size !== expectedBytes || actualType !== contentType.toLowerCase()) {
     await client.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key })).catch(() => {});
     throw new Error("Uploaded object failed size or content-type verification and was rejected.");
   }
