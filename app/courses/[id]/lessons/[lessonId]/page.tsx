@@ -7,6 +7,7 @@ import QuizTimer from "@/components/QuizTimer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import BlockRenderer, { type ContentBlock } from "@/components/lessons/BlockRenderer";
 import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
+import BookmarkButton from "@/components/lessons/BookmarkButton";
 export const dynamic = 'force-dynamic';
 type Question = {
   id: string;
@@ -183,7 +184,10 @@ export default function LessonPlayerPage() {
       <Link href={`/courses/${courseId}`} className="text-xs font-semibold text-emerald hover:text-deep">
         ← Back to {courseTitle}
       </Link>
-      <h1 className="mt-3 font-display text-2xl font-semibold text-deep md:text-3xl">{lesson.title}</h1>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+        <h1 className="font-display text-2xl font-semibold text-deep md:text-3xl">{lesson.title}</h1>
+        <BookmarkButton lessonId={lesson.id} courseId={courseId} title={lesson.title} />
+      </div>
 
       {flash && (
         <div className="mt-4 rounded-xl2 border border-gold/40 bg-cream p-4 text-sm font-medium text-deep">

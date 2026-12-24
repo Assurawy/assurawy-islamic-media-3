@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
-import { User, Settings, LogOut, Trophy, Bell, GraduationCap } from "lucide-react";
+import { User, Settings, LogOut, Trophy, Bell, GraduationCap, Bookmark } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function DashboardUserMenu({
