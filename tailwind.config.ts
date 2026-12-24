@@ -23,7 +23,8 @@ const config: Config = {
         sand: "#EFE6D3",
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "serif"],
+        sans: ["var(--font-inter)", "sans-serif"],
+        display: ["var(--font-playfair)", "Georgia", "serif"],
         body: ["var(--font-inter)", "sans-serif"],
         arabic: ["var(--font-amiri)", "serif"],
       },

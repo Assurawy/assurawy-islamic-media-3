@@ -119,7 +119,7 @@ export default async function RootLayout({
     >
       <body 
         suppressHydrationWarning
-        className="font-sans text-slate-800 bg-slate-50 antialiased min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900"
+        className="font-sans text-deep bg-cream antialiased min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900"
       >
         <ServiceWorkerRegister />
         <PushNotificationManager />
@@ -195,7 +195,7 @@ export default async function RootLayout({
         </header>
 
         {/* 3. MAIN CONTENT */}
-        <main className="flex-1 bg-slate-50 text-slate-800">{children}</main>
+        <main className="flex-1 bg-cream text-deep">{children}</main>
 
         {/* 4. LIGHT FOOTER */}
         <footer className="relative bg-white text-slate-600 border-t border-slate-200 mt-auto overflow-hidden">
