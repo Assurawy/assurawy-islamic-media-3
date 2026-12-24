@@ -12,7 +12,7 @@ export type Course = {
 
 export default function CourseCard({ course }: { course: Course }) {
   return (
-    <div className="group flex flex-col rounded-xl2 border border-deep/10 bg-white p-6 shadow-card transition hover:-translate-y-1">
+    <div className="premium-card rise-in group flex flex-col p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl">
       <div className="mb-4 flex items-center justify-between">
         <span className="rounded-full bg-emerald/10 px-3 py-1 text-xs font-semibold text-emerald">
           {course.level}

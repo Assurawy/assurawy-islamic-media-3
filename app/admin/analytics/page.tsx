@@ -134,10 +134,10 @@ export default async function AnalyticsPage() {
     <div className="space-y-8 p-6">
       {/* Header */}
       <div>
-        <h1 className="text-4xl font-bold text-emerald-700">
+        <h1 className="font-display text-3xl font-semibold text-deep">
           Analytics Dashboard
         </h1>
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-ink/55">
           Assurawy Islamic Media LMS Overview
         </p>
       </div>
@@ -195,7 +195,7 @@ export default async function AnalyticsPage() {
 
       {/* Charts Section */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl bg-white p-6 shadow">
+        <div className="premium-card rounded-2xl p-6 shadow-card">
           <h2 className="mb-5 text-xl font-bold">📈 Student Growth</h2>
           <div className="flex h-52 items-end justify-between gap-3">
             <div className="w-full rounded-t-xl bg-emerald-500 h-20" />

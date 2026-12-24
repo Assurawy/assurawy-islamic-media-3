@@ -75,7 +75,7 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#0B132B] text-slate-100 py-24 md:py-32 border-b border-[#D4AF37]/20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0b241f] via-[#102d27] to-[#1c6b4f] text-slate-100 py-24 md:py-32 border-b border-[#D4AF37]/20">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#D4AF37]/10 via-transparent to-transparent pointer-events-none" />
         <div className="relative mx-auto max-w-7xl px-5 md:px-8 text-center md:text-left">
           <p className="font-serif text-xl font-bold text-[#F5D77F] tracking-widest drop-shadow-md">
@@ -115,7 +115,7 @@ export default async function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
               Featured Courses
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-white">
+            <h2 className="mt-2 font-serif text-3xl font-bold text-deep">
               Begin Your Path of Knowledge
             </h2>
           </div>

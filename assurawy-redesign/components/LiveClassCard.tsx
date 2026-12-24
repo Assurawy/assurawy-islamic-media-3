@@ -92,7 +92,7 @@ export default function LiveClassCard({
   };
 
   return (
-    <div className="border rounded-2xl p-5 bg-white shadow-sm border-gray-100 flex flex-col justify-between">
+    <div className="premium-card rise-in flex flex-col justify-between border border-deep/10 p-5 shadow-card">
       <div>
         <div className="flex justify-between items-center mb-3">
           <span
@@ -106,10 +106,10 @@ export default function LiveClassCard({
           >
             {hasEnded ? "⏹ ENDED" : isLive ? "🔴 LIVE NOW" : "🟡 UPCOMING"}
           </span>
-          <span className="text-xs text-gray-500">Malami: {teacherName}</span>
+          <span className="text-xs text-ink/55">Malami: {teacherName}</span>
         </div>
 
-        <h3 className="font-bold text-lg text-gray-800 mb-2">{title}</h3>
+        <h3 className="font-bold text-lg text-deep mb-2">{title}</h3>
         <p className="text-xs text-gray-500 mb-4">
           Lokaci: {new Date(scheduledAt).toLocaleString()}
         </p>
@@ -117,9 +117,9 @@ export default function LiveClassCard({
 
       {/* Countdown View */}
       {!hasEnded && !isLive && timeLeft && (
-        <div className="bg-gray-50 rounded-xl p-3 mb-4 text-center">
-          <p className="text-xs text-gray-500 mb-1">Za a fara gudanarwa a:</p>
-          <div className="flex justify-center gap-2 text-sm font-mono font-bold text-emerald-700">
+        <div className="rounded-xl bg-cream p-3 mb-4 text-center">
+          <p className="text-xs text-ink/55 mb-1">Za a fara gudanarwa a:</p>
+          <div className="flex justify-center gap-2 text-sm font-mono font-bold text-emerald">
             <span>{String(timeLeft.hours).padStart(2, "0")}h</span>:
             <span>{String(timeLeft.minutes).padStart(2, "0")}m</span>:
             <span>{String(timeLeft.seconds).padStart(2, "0")}s</span>

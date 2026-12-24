@@ -16,7 +16,7 @@ export default function StatsCard({
   color = "bg-emerald-600",
 }: Props) {
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-white p-6 shadow">
+    <div className="premium-card stat-card flex items-center justify-between border-t-[3px] border-t-gold p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div>
         <p className="text-sm font-medium text-gray-500">{title}</p>
         <h3 className="mt-1 text-2xl font-bold text-gray-900">{value}</h3>
@@ -27,7 +27,7 @@ export default function StatsCard({
         )}
       </div>
       {Icon && (
-        <div className={`rounded-xl p-3 text-white ${color}`}>
+        <div className="rounded-xl border border-[#1c6b4f]/10 bg-[#e8efe9] p-3 text-[#1c6b4f]">
           <Icon className="h-6 w-6" />
         </div>
       )}
