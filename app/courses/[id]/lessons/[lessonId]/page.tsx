@@ -186,7 +186,7 @@ export default function LessonPlayerPage() {
       </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold text-deep md:text-3xl">{lesson.title}</h1>
-        <BookmarkButton lessonId={lesson.id} courseId={courseId} title={lesson.title} />
+        <BookmarkButton lessonId={lesson.id} courseId={courseId} />
       </div>
 
       {flash && (
