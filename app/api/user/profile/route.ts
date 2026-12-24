@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/auth";
@@ -115,27 +116,64 @@ export async function PUT(req: Request) {
     if (typeof body.bio === "string") updateData.bio = body.bio;
     if (typeof body.avatarUrl === "string") updateData.image = body.avatarUrl;
     else if (typeof body.image === "string") updateData.image = body.image;
-    if (body.settings !== undefined) updateData.settings = body.settings;
+    const settingsInput = body.settings;
+    if (settingsInput !== undefined && (!settingsInput || typeof settingsInput !== "object" || Array.isArray(settingsInput))) {
+      return NextResponse.json({ error: "Settings must be an object." }, { status: 400 });
+    }
     if (typeof body.language === "string") updateData.language = body.language;
 
-    if (Object.keys(updateData).length === 0) {
+    if (Object.keys(updateData).length === 0 && settingsInput === undefined) {
       return NextResponse.json({ error: "No valid fields to update." }, { status: 400 });
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id: session.sub },
-      data: updateData,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        bio: true,
-        image: true,
-        avatarUrl: true,
-        settings: true,
-        language: true,
-      },
-    });
+    const select = {
+      id: true,
+      name: true,
+      email: true,
+      bio: true,
+      image: true,
+      avatarUrl: true,
+      settings: true,
+      language: true,
+    } as const;
+
+    const updatedUser = settingsInput !== undefined
+      ? await prisma.$transaction(async (tx) => {
+          const currentUser = await tx.user.findUnique({
+            where: { id: session.sub },
+            select: { settings: true },
+          });
+          if (!currentUser) return null;
+
+          const currentSettings = currentUser.settings && typeof currentUser.settings === "object" && !Array.isArray(currentUser.settings)
+            ? currentUser.settings as Record<string, Prisma.JsonValue>
+            : {};
+          const mergedSettings: Record<string, Prisma.JsonValue> = { ...currentSettings };
+
+          // Only profile preferences are writable here. Feature-owned data
+          // such as learningGoals and bookmarks must never be overwritten by
+          // a stale settings form from another tab/device.
+          for (const key of ["darkMode", "language", "notifications"]) {
+            if (Object.prototype.hasOwnProperty.call(settingsInput, key)) {
+              mergedSettings[key] = settingsInput[key] as Prisma.JsonValue;
+            }
+          }
+
+          return tx.user.update({
+            where: { id: session.sub },
+            data: { ...updateData, settings: mergedSettings as Prisma.InputJsonValue },
+            select,
+          });
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+      : await prisma.user.update({
+          where: { id: session.sub },
+          data: updateData,
+          select,
+        });
+
+    if (!updatedUser) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
 
     return NextResponse.json(updatedUser);
   } catch (error) {
