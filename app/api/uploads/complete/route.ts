@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!ticket) return NextResponse.json({ error: "Upload ticket is invalid or expired." }, { status: 400 });
 
   try {
-    const verified = await verifyUploadedObject(ticket.key, ticket.contentType, ticket.maxBytes);
+    const verified = await verifyUploadedObject(ticket.key, ticket.contentType, ticket.maxBytes, ticket.expectedBytes);
     const publicUrl = `${process.env.S3_PUBLIC_URL_BASE!.replace(/\/$/, "")}/${verified.key}`;
     return NextResponse.json({ fileUrl: publicUrl, size: verified.size, contentType: verified.contentType });
   } catch (error) {
