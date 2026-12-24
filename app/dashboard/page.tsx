@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2, Award, GraduationCap, BookMarked, Mic, Bell } f
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import GamificationPanel from "@/components/dashboard/GamificationPanel";
+import LearningGoalCard from "@/components/dashboard/LearningGoalCard";
 import IslamicPattern from "@/components/IslamicPattern";
 import DashboardUserMenu from "@/components/dashboard/DashboardUserMenu";
 import LiveClassesWidget from "@/components/LiveClassesWidget"; // 👈 Sabon Widget din Live Class
@@ -177,6 +178,8 @@ export default async function DashboardPage() {
         <StatCard label="Lessons Completed" value={totalLessonsCompleted} icon={<CheckCircle2 className="h-4 w-4" />} />
         <StatCard label="Certificates Earned" value={certificates.length} icon={<Award className="h-4 w-4" />} />
       </div>
+
+      <LearningGoalCard />
 
       {/* 🎓 ACADEMIC PROGRAM — My Program / Level */}
       {primaryProgram && (
