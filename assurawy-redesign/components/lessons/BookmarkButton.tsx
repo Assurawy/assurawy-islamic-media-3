@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 
-export default function BookmarkButton({ lessonId, courseId, title }: { lessonId: string; courseId: string; title: string }) {
+export default function BookmarkButton({ lessonId, courseId }: { lessonId: string; courseId: string }) {
   const [saved, setSaved] = useState(false);
   const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);

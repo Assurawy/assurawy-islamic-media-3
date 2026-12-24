@@ -74,6 +74,15 @@ export default function DashboardUserMenu({
           </Link>
 
           <Link
+            href="/dashboard/bookmarks"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-100 transition"
+          >
+            <Bookmark className="w-4 h-4 text-emerald-600" />
+            <span>Saved Lessons & Notes</span>
+          </Link>
+
+          <Link
             href="/dashboard/leaderboard"
             onClick={() => setIsOpen(false)}
             className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-100 transition"

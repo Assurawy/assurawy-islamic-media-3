@@ -214,10 +214,10 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
 .profile-luxury:not(.profile-dark) .text-slate-500 { color: #718078 !important; }
 .profile-luxury:not(.profile-dark) .text-slate-800 { color: #102d27 !important; }
 .profile-luxury:not(.profile-dark) .bg-emerald-600 { background-color: #1c6b4f !important; }
-.profile-luxury:not(.profile-dark) .hover\\:bg-emerald-700:hover { background-color: #102d27 !important; }
+.profile-luxury:not(.profile-dark) [class~="hover:bg-emerald-700"]:hover { background-color: #102d27 !important; }
 .profile-luxury:not(.profile-dark) .border-emerald-500 { border-color: #c6a15b !important; }
 .profile-luxury:not(.profile-dark) .bg-red-600 { background-color: #102d27 !important; }
-.profile-luxury:not(.profile-dark) .hover\\:bg-red-700:hover { background-color: #1c6b4f !important; }
+.profile-luxury:not(.profile-dark) [class~="hover:bg-red-700"]:hover { background-color: #1c6b4f !important; }
 .profile-luxury:not(.profile-dark) input:not([type=checkbox]),
 .profile-luxury:not(.profile-dark) textarea,
 .profile-luxury:not(.profile-dark) select {
