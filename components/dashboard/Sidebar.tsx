@@ -113,7 +113,7 @@ export default function Sidebar({
             onClick={() => setOpen(false)}
             className="animate-in fade-in duration-150 absolute inset-0 bg-deep/40 backdrop-blur-sm"
           />
-          <aside className="animate-in slide-in-from-top-1 duration-150 absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col justify-between bg-[#102d27] p-5 shadow-2xl">
+          <aside className="animate-in slide-in-from-top-1 duration-150 luxury-sidebar-drawer absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col justify-between bg-[#102d27] p-5 shadow-2xl">
             <div>{navContent}</div>
             <button
               onClick={() => setOpen(false)}

@@ -201,3 +201,7 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   .rise-in { animation:none!important; }
 }
 @media (pointer:coarse) { button,a[role=button] { min-height:2.5rem; } }
+
+:dir(rtl) .luxury-nav-link[data-active="true"] { box-shadow: inset -3px 0 #c6a15b; }
+:dir(rtl) .luxury-sidebar { border-right: 0; border-left: 1px solid rgba(228,203,143,.16); }
+:dir(rtl) .luxury-sidebar-drawer { left: auto; right: 0; }

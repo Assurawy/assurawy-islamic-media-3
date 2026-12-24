@@ -135,17 +135,17 @@ export default async function HomePage() {
       </section>
 
       {/* WHY CHOOSE US */}
-      <section className="bg-[#060B1E] py-20 border-y border-[#D4AF37]/10">
+      <section className="bg-[#0b241f] py-20 border-y border-[#D4AF37]/10">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
             Why Assurawy
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-white">
+          <h2 className="mt-2 font-serif text-3xl font-bold text-deep">
             Why Students Choose Assurawy Academy
           </h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {reasons.map((r) => (
-              <div key={r.title} className="p-6 rounded-2xl bg-[#0B132B] border border-[#D4AF37]/20 shadow-md">
+              <div key={r.title} className="p-6 rounded-2xl bg-[#14382e] border border-[#D4AF37]/20 shadow-md">
                 <div className="mb-4 h-1 w-10 rounded-full bg-[#D4AF37]" />
                 <h3 className="font-serif text-lg font-bold text-[#F5D77F]">
                   {r.title}
@@ -181,7 +181,7 @@ export default async function HomePage() {
       </section>
 
       {/* LATEST ARTICLES */}
-      <section className="bg-[#060B1E] py-20 border-t border-[#D4AF37]/10">
+      <section className="bg-[#0b241f] py-20 border-t border-[#D4AF37]/10">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -217,7 +217,7 @@ export default async function HomePage() {
       </section>
 
       {/* CALL TO ACTION */}
-      <section className="bg-gradient-to-br from-[#0B132B] via-[#1C2541] to-[#060B1E] py-20 text-center border-t border-[#D4AF37]/20">
+      <section className="bg-gradient-to-br from-[#0b241f] via-[#123d31] to-[#0b241f] py-20 text-center border-t border-[#D4AF37]/20">
         <div className="mx-auto max-w-3xl px-5 md:px-8">
           <h2 className="font-serif text-3xl font-bold text-white md:text-4xl">
             Ready to Begin Your Journey of Islamic Knowledge?
