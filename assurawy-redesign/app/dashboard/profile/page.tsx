@@ -99,7 +99,11 @@ export default function StudentProfile() {
           });
           if (data.certificates) setCertificates(data.certificates);
           if (data.quizScores) setQuizScores(data.quizScores);
-          if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
+          if (data.settings) setSettings((prev) => ({
+            ...prev,
+            ...data.settings,
+            passwords: { current: "", new: "", confirm: "" },
+          }));
         }
       } catch (err) {
         console.error("Error fetching user data:", err);
@@ -171,7 +175,9 @@ export default function StudentProfile() {
       const res = await fetch("/api/user/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings }),
+        body: JSON.stringify({
+          settings: Object.fromEntries(Object.entries(settings).filter(([key]) => key !== "passwords")),
+        }),
       });
 
       if (res.ok) {
@@ -229,7 +235,7 @@ export default function StudentProfile() {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${settings.darkMode ? "bg-slate-900 text-slate-100" : "bg-slate-50 text-slate-800"} py-10 px-4 sm:px-6 lg:px-8 pb-24`}>
+    <div className={`profile-luxury min-h-screen transition-colors duration-200 ${settings.darkMode ? "profile-dark bg-slate-900 text-slate-100" : "bg-cream text-deep"} py-10 px-4 sm:px-6 lg:px-8 pb-24`}>
       <div className="max-w-5xl mx-auto space-y-8">
         
         {/* Navigation Tabs */}
