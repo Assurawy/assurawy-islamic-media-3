@@ -140,7 +140,7 @@ export default async function HomePage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
             Why Assurawy
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-deep">
+          <h2 className="mt-2 font-serif text-3xl font-bold text-white">
             Why Students Choose Assurawy Academy
           </h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -164,7 +164,7 @@ export default async function HomePage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
           Student Voices
         </p>
-        <h2 className="mt-2 font-serif text-3xl font-bold text-white">
+        <h2 className="mt-2 font-serif text-3xl font-bold text-deep">
           What Our Students Say
         </h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
