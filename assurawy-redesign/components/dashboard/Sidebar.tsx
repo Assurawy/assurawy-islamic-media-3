@@ -62,7 +62,8 @@ export default function Sidebar({
             <Link
               key={item.href}
               href={item.href}
-              data-active={isActive}\n              className={`luxury-nav-link focus-ring flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
+              data-active={isActive}
+              className={`luxury-nav-link focus-ring flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                 isActive
                   ? "font-semibold"
                   : ""
