@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display, Fira_Code, Cinzel, Amiri } from "next/font/google";
+import { Plus_Jakarta_Sans, Playfair_Display, Fira_Code, Cinzel, Amiri } from "next/font/google";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import HeaderActions from "@/components/headerActions";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 // 1. Primary Sans Font
-const inter = Inter({ 
+const inter = Plus_Jakarta_Sans({ 
   subsets: ["latin"], 
   variable: "--font-inter",
   display: "swap"
