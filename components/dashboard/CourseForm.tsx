@@ -47,8 +47,8 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-5 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+    <form onSubmit={handleSubmit} className="max-w-2xl space-y-6 rounded-3xl border border-gold/20 bg-white p-5 shadow-xl shadow-deep/5 sm:p-8">
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Course Title</label>
@@ -60,7 +60,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
             if (!slugTouched) setSlug(slugify(e.target.value));
           }}
           placeholder="e.g. Introduction to Tafseer"
-          className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
+          className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/50 px-4 py-3 text-sm transition focus:border-gold focus:bg-white"
         />
       </div>
 
@@ -75,7 +75,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
             setSlug(slugify(e.target.value));
             setSlugTouched(true);
           }}
-          className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm font-mono"
+          className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/50 px-4 py-3 font-mono text-sm transition focus:border-gold focus:bg-white"
         />
         <p className="mt-1 text-xs text-ink/45">Used in the course URL — must be unique.</p>
       </div>
@@ -85,7 +85,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value)}
-          className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
+          className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/50 px-4 py-3 text-sm transition focus:border-gold focus:bg-white"
         >
           <option>Foundational</option>
           <option>Intermediate</option>
@@ -125,7 +125,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
       <button
         type="submit"
         disabled={submitting}
-        className="focus-ring rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep hover:bg-goldLight disabled:opacity-60"
+        className="focus-ring inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-7 py-3 text-sm font-bold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "Creating…" : "Create Course"}
       </button>

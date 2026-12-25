@@ -39,51 +39,55 @@ export default function TeacherCoursesPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="relative overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-xl shadow-deep/10 sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border border-gold/15" />
+        <div className="pointer-events-none absolute -right-4 -top-8 h-32 w-32 rounded-full border border-gold/10" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold">Teacher</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-deep">My Courses</h1>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-gold">Teacher workspace</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">My Courses</h1>
+          <p className="mt-2 text-sm text-cream/70">Create, organise and track your learning programmes.</p>
         </div>
         <Link
           href="/teacher/courses/new"
-          className="focus-ring rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-deep hover:bg-goldLight"
+          className="focus-ring inline-flex min-h-11 items-center rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-deep shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-goldLight"
         >
           + New Course
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
+      <div className="mt-7 grid gap-5 sm:grid-cols-2">
         {courses?.map((c) => (
-          <div key={c.id} className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
+          <div key={c.id} className="group rounded-3xl border border-deep/10 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-1 hover:border-gold/50 hover:shadow-xl sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <Badge tone="gold">{c.level}</Badge>
-                <h2 className="mt-2 font-display text-lg font-semibold text-deep">{c.title}</h2>
+                <h2 className="mt-3 font-display text-xl font-semibold leading-snug text-deep">{c.title}</h2>
               </div>
               <Badge tone={c.published ? "emerald" : "neutral"}>
                 {c.published ? "Published" : "Draft"}
               </Badge>
             </div>
-            <p className="mt-3 text-xs text-ink/50">
+            <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-deep/8 pt-4 text-xs text-ink/55">
               {c._count.modules} modules · {c._count.enrollments} students enrolled
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-deep/8 pt-4">
               <Link
                 href={`/teacher/courses/${c.id}`}
-                className="focus-ring rounded-full bg-deep px-4 py-2 text-xs font-semibold text-cream hover:bg-emerald"
+                className="focus-ring inline-flex min-h-10 items-center rounded-xl bg-deep px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald"
               >
                 Manage Course
               </Link>
               <Link
                 href={`/teacher/courses/${c.id}/analytics`}
-                className="focus-ring rounded-full border border-deep/15 px-4 py-2 text-xs font-semibold text-deep hover:border-emerald hover:text-emerald"
+                className="focus-ring inline-flex min-h-10 items-center rounded-xl border border-deep/15 px-4 py-2 text-xs font-semibold text-deep transition hover:border-emerald hover:bg-emerald/5 hover:text-emerald"
               >
                 Analytics
               </Link>
               <button
                 disabled={busyId === c.id}
                 onClick={() => togglePublish(c)}
-                className="focus-ring rounded-full border border-gold px-4 py-2 text-xs font-semibold text-deep hover:bg-gold disabled:opacity-50"
+                className="focus-ring inline-flex min-h-10 items-center rounded-xl border border-gold/60 px-4 py-2 text-xs font-semibold text-deep transition hover:bg-gold/15 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {c.published ? "Unpublish" : "Publish"}
               </button>
@@ -91,7 +95,7 @@ export default function TeacherCoursesPage() {
           </div>
         ))}
         {courses?.length === 0 && (
-          <p className="col-span-2 rounded-xl2 border border-dashed border-deep/15 bg-white p-8 text-center text-sm text-ink/50">
+          <p className="col-span-full rounded-3xl border border-dashed border-gold/40 bg-white px-6 py-12 text-center text-sm text-ink/55 shadow-card">
             You haven't created a course yet.
           </p>
         )}
