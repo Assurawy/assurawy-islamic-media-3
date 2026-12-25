@@ -55,6 +55,7 @@ export default function TeacherCoursesPage() {
           + New Course
         </Link>
       </div>
+      </div>
 
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
         {courses?.map((c) => (
