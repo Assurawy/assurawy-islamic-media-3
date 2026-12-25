@@ -232,3 +232,109 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   outline: none;
   box-shadow: 0 0 0 3px rgba(198,161,91,.16);
 }
+
+
+/* Assurawy unified visual foundation — shared across public and portal routes */
+:root {
+  --brand-deep: #102d27;
+  --brand-emerald: #1c6b4f;
+  --brand-gold: #c6a15b;
+  --brand-ivory: #f5f1e8;
+  --brand-surface: #fffefa;
+  --brand-muted: #718078;
+  --brand-line: rgba(16, 45, 39, .11);
+  --brand-shadow: 0 14px 36px -24px rgba(16, 45, 39, .32);
+  --brand-shadow-hover: 0 22px 44px -24px rgba(16, 45, 39, .36);
+}
+html { scroll-padding-top: 5rem; }
+body {
+  background: var(--brand-ivory);
+  color: var(--brand-deep);
+  letter-spacing: -.006em;
+}
+main { min-width: 0; }
+main :where(h1, h2, h3) {
+  text-wrap: balance;
+  letter-spacing: -.025em;
+}
+main :where(h1) { line-height: 1.12; }
+main :where(h2) { line-height: 1.2; }
+main :where(p) { text-wrap: pretty; }
+main :where(a, button, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+main :where(button, a[role="button"]) {
+  touch-action: manipulation;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+main :where(button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible) {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 3px;
+}
+main :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+  max-width: 100%;
+  min-height: 2.8rem;
+  border-color: var(--brand-line);
+  border-radius: .85rem;
+  color: var(--brand-deep);
+  accent-color: var(--brand-emerald);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+main :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):focus {
+  border-color: var(--brand-gold);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, .16);
+}
+main :where(input::placeholder, textarea::placeholder) { color: #8b9690; }
+main :where(textarea) { min-height: 7rem; resize: vertical; }
+main :where(table) { border-collapse: separate; border-spacing: 0; }
+main :where(thead th) {
+  color: #29463b;
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+main :where(tbody tr) { transition: background-color 140ms ease; }
+main :where(tbody tr:hover) { background-color: rgba(198, 161, 91, .055); }
+main :where(.premium-card) {
+  border-color: var(--brand-line);
+  background: var(--brand-surface);
+  box-shadow: var(--brand-shadow);
+}
+main :where(.premium-card:hover) { box-shadow: var(--brand-shadow-hover); }
+main :where([class*="rounded-2xl"][class*="bg-white"], [class*="rounded-xl2"][class*="bg-white"]) {
+  border-color: var(--brand-line);
+  box-shadow: var(--brand-shadow);
+}
+main :where(.bg-white[class*="border"]) { border-color: var(--brand-line); }
+main :where(.shadow-card) { box-shadow: var(--brand-shadow); }
+main :where(.shadow-card:hover) { box-shadow: var(--brand-shadow-hover); }
+main :where(.focus-ring:focus-visible) {
+  box-shadow: 0 0 0 2px var(--brand-surface), 0 0 0 4px var(--brand-gold);
+}
+::selection { background: rgba(198, 161, 91, .28); color: var(--brand-deep); }
+
+@media (hover: hover) and (pointer: fine) {
+  main :where(.premium-card, [class*="rounded-2xl"][class*="bg-white"]) {
+    transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+}
+@media (max-width: 640px) {
+  main :where(h1.text-4xl, h1.text-5xl, h1.text-6xl) {
+    font-size: clamp(1.8rem, 7vw, 2.5rem);
+    line-height: 1.12;
+  }
+  main :where(.shadow-card) { box-shadow: 0 8px 24px -20px rgba(16, 45, 39, .34); }
+  main :where(table) { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main :where(button, a, input, textarea, select, .premium-card) {
+    transition-duration: .01ms !important;
+  }
+}
