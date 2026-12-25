@@ -338,3 +338,82 @@ main :where(.focus-ring:focus-visible) {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Assurawy editorial design tokens — canonical light/dark surfaces */
+:root {
+  color-scheme: light;
+  --background: #FAF9F6;
+  --foreground: #1C1917;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --border: #E7E5E0;
+  --muted: #57534E;
+  --brand-deep: #064E3B;
+  --brand-emerald: #047857;
+  --brand-gold: #C5A059;
+  --brand-ivory: #FAF9F6;
+  --primary-color: #064E3B;
+  --ambient-shadow: 0 4px 20px -4px rgba(6,78,59,0.08);
+}
+
+html { background: var(--background); scroll-behavior: smooth; }
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(197,160,89,.25); color: #064E3B; }
+
+/* Shared surfaces for pages that still use the original Tailwind palette. */
+.bg-cream { background-color: var(--background) !important; }
+.text-deep { color: var(--brand-deep); }
+.premium-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--ambient-shadow);
+  transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+}
+.premium-card:hover { border-color: rgba(6,78,59,.18); box-shadow: 0 10px 28px -12px rgba(6,78,59,.16); }
+.luxury-skeleton {
+  background: linear-gradient(90deg, rgba(6,78,59,.055), rgba(6,78,59,.10), rgba(6,78,59,.055));
+  background-size: 200% 100%;
+  animation: assurawy-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes assurawy-shimmer { to { background-position: -200% 0; } }
+
+/* Editorial typography and Arabic reading rhythm. */
+.font-display, .font-serif { font-family: var(--font-playfair), Georgia, serif; }
+.font-arabic { font-family: var(--font-amiri), serif !important; }
+.font-tabular, .tabular-nums { font-variant-numeric: tabular-nums lining-nums; }
+[dir="rtl"] .font-arabic, .font-arabic[dir="rtl"] { direction: rtl; line-height: 2.1; }
+
+/* Accessible, restrained interaction states. */
+button, a, input, select, textarea { transition-duration: 200ms; }
+:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Explicit theme hook; the app can opt into dark mode without changing page markup. */
+:root[data-theme="dark"], html.dark, body.dark {
+  color-scheme: dark;
+  --background: #071A17;
+  --foreground: #F5F5F4;
+  --surface: #0D2924;
+  --surface-elevated: #12352E;
+  --border: rgba(197,160,89,.18);
+  --muted: #B8C4BE;
+  --brand-deep: #D1FAE5;
+  --brand-emerald: #34D399;
+  --brand-gold: #C5A059;
+  --brand-ivory: #071A17;
+  --primary-color: #34D399;
+  --ambient-shadow: 0 4px 24px -6px rgba(0,0,0,.35);
+}
+:root[data-theme="dark"] body, html.dark body, body.dark { background: var(--background); color: var(--foreground); }
+:root[data-theme="dark"] .premium-card, html.dark .premium-card, body.dark .premium-card { background: var(--surface); border-color: var(--border); }
+:root[data-theme="dark"] .bg-cream, html.dark .bg-cream, body.dark .bg-cream { background-color: var(--background) !important; }
