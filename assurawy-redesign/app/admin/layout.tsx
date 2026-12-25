@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Sidebar items={adminNav} roleLabel="Admin" userName={session?.name ?? "Admin"} />
       <main className="min-w-0 flex-1">
         <IslamicPattern />
-        <div className="px-5 py-8 md:px-8">{children}</div>
+        <div className="px-3 py-5 sm:px-5 sm:py-6 lg:px-8 lg:py-8">{children}</div>
       </main>
     </div>
   );

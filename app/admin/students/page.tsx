@@ -23,11 +23,13 @@ export default function StudentsPage() {
 
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({ name: "", email: "", password: "" });
 
   async function loadStudents() {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await fetch("/api/admin/students");
       const data = await res.json().catch(() => ({}));
@@ -35,6 +37,7 @@ export default function StudentsPage() {
       setStudents(data.students ?? []);
     } catch (error) {
       console.error("Could not load students:", error);
+      setLoadError(error instanceof Error ? error.message : "Could not load students. Please try again.");
       setStudents([]);
     } finally {
       setLoading(false);
@@ -147,8 +150,13 @@ export default function StudentsPage() {
       {/* Mobile student cards: keep every field readable without a wide table. */}
       <div className="grid gap-3 md:hidden">
         {loading ? (
-          <div className="rounded-2xl border border-deep/10 bg-white p-8 text-center text-sm text-ink/60 shadow-sm">
+          <div className="rounded-2xl border border-deep/10 bg-white p-8 text-center text-sm text-ink/60 shadow-sm" role="status">
             Loading students…
+          </div>
+        ) : loadError ? (
+          <div className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm" role="alert">
+            <p className="text-sm font-semibold text-red-700">{loadError}</p>
+            <button onClick={loadStudents} className="focus-ring mt-3 min-h-10 rounded-xl bg-[#102d27] px-4 py-2 text-sm font-semibold text-white">Try again</button>
           </div>
         ) : filteredStudents.length > 0 ? (
           filteredStudents.map((student) => (
@@ -225,7 +233,9 @@ export default function StudentsPage() {
           </thead>
           <tbody className="divide-y divide-gray-100">
             {loading ? (
-              <tr><td colSpan={7} className="p-8 text-center text-gray-500">Loading students…</td></tr>
+              <tr><td colSpan={7} className="p-8 text-center text-gray-500" role="status">Loading students…</td></tr>
+            ) : loadError ? (
+              <tr><td colSpan={7} className="p-8 text-center text-red-700" role="alert">{loadError} <button onClick={loadStudents} className="ml-2 font-semibold underline">Try again</button></td></tr>
             ) : filteredStudents.length > 0 ? (
               filteredStudents.map((student) => (
                 <tr key={student.id} className="transition hover:bg-cream/50">
