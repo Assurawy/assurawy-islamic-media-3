@@ -354,7 +354,11 @@ main :where(.focus-ring:focus-visible) {
   --brand-gold: #C5A059;
   --brand-ivory: #FAF9F6;
   --primary-color: #064E3B;
-  --ambient-shadow: 0 4px 20px -4px rgba(6,78,59,0.08);\n  --brand-line: #E7E5E0;\n  --brand-surface: #FFFFFF;\n  --brand-shadow: 0 4px 20px -4px rgba(6,78,59,0.08);\n  --brand-shadow-hover: 0 14px 34px -14px rgba(6,78,59,0.20);
+  --ambient-shadow: 0 4px 20px -4px rgba(6,78,59,0.08);
+  --brand-line: #E7E5E0;
+  --brand-surface: #FFFFFF;
+  --brand-shadow: 0 4px 20px -4px rgba(6,78,59,0.08);
+  --brand-shadow-hover: 0 14px 34px -14px rgba(6,78,59,0.20);
 }
 
 html { background: var(--background); scroll-behavior: smooth; }
@@ -412,7 +416,11 @@ button, a, input, select, textarea { transition-duration: 200ms; }
   --brand-gold: #C5A059;
   --brand-ivory: #071A17;
   --primary-color: #34D399;
-  --ambient-shadow: 0 4px 24px -6px rgba(0,0,0,.35);\n  --brand-line: rgba(197,160,89,.18);\n  --brand-surface: #0D2924;\n  --brand-shadow: 0 4px 24px -6px rgba(0,0,0,.35);\n  --brand-shadow-hover: 0 14px 34px -14px rgba(0,0,0,.55);
+  --ambient-shadow: 0 4px 24px -6px rgba(0,0,0,.35);
+  --brand-line: rgba(197,160,89,.18);
+  --brand-surface: #0D2924;
+  --brand-shadow: 0 4px 24px -6px rgba(0,0,0,.35);
+  --brand-shadow-hover: 0 14px 34px -14px rgba(0,0,0,.55);
 }
 :root[data-theme="dark"] body, html.dark body, body.dark { background: var(--background); color: var(--foreground); }
 :root[data-theme="dark"] .premium-card, html.dark .premium-card, body.dark .premium-card { background: var(--surface); border-color: var(--border); }
