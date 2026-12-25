@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display, Fira_Code, Cinzel, Amiri } from "next/font/google";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import HeaderActions from "@/components/headerActions";
+import SiteHeader from "@/components/SiteHeader";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import PushNotificationManager from "@/components/PushNotificationManager";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -146,55 +146,21 @@ export default async function RootLayout({
           </div>
         </div>
 
-        {/* 2. MAIN LIGHT NAVBAR */}
-        <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3.5 group">
-              <div className="relative p-[1.5px] rounded-2xl shadow-sm group-hover:shadow-md transition-all duration-300 bg-primary">
-                <div className="w-11 h-11 bg-slate-900 rounded-[14px] flex items-center justify-center text-white font-bold text-xl group-hover:scale-[0.98] transition-transform overflow-hidden relative">
-                  <img
-                    src={settings?.logoUrl || "/logo.png"}
-                    alt={settings?.siteName || "Logo"}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-serif text-xl font-bold tracking-tight text-primary transition-colors">
-                  {settings?.siteName || "Assurawy"}
-                </span>
-                <span className="text-[9px] text-slate-500 font-semibold tracking-[0.25em] uppercase">
-                  {settings?.siteTagline || "Qur'an Academy"}
-                </span>
-              </div>
-            </Link>
+              <SiteHeader
+          siteName={settings?.siteName || "Assurawy"}
+          tagline={settings?.siteTagline || "Qur'an Academy"}
+          logoUrl={settings?.logoUrl || "/logo.png"}
+          links={[
+            { href: "/", label: t.home },
+            { href: "/quran-academy", label: t.academy },
+            { href: "/courses", label: t.courses },
+            { href: "/programs", label: t.programs },
+            { href: "/about", label: t.mission },
+            { href: "/contact", label: t.contact },
+          ]}
+        />
 
-            <nav className="hidden md:flex items-center gap-9 text-xs font-semibold tracking-widest uppercase text-slate-600">
-              <Link href="/" className="hover:text-primary transition-colors duration-200 relative py-1">
-                {t.home}
-              </Link>
-              <Link href="/quran-academy" className="hover:text-primary transition-colors duration-200 relative py-1">
-                {t.academy}
-              </Link>
-              <Link href="/courses" className="hover:text-primary transition-colors duration-200 relative py-1">
-                {t.courses}
-              </Link>
-              <Link href="/programs" className="hover:text-primary transition-colors duration-200 relative py-1">
-                {t.programs}
-              </Link>
-              <Link href="/about" className="hover:text-primary transition-colors duration-200 relative py-1">
-                {t.mission}
-              </Link>
-              <Link href="/contact" className="hover:text-primary transition-colors duration-200 relative py-1">
-                {t.contact}
-              </Link>
-            </nav>
-
-            <HeaderActions />
-          </div>
-        </header>
-
-        {/* 3. MAIN CONTENT */}
+  {/* 3. MAIN CONTENT */}
         <main className="flex-1 bg-cream text-deep">{children}</main>
 
         {/* 4. LIGHT FOOTER */}

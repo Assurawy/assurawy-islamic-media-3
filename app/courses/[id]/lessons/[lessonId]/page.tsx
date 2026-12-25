@@ -176,16 +176,17 @@ export default function LessonPlayerPage() {
     );
   }
   if (!lesson) {
-    return <section className="mx-auto max-w-3xl px-5 py-20 text-center text-ink/50">Loading…</section>;
+    return <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6"><div aria-busy="true" aria-label="Loading lesson" className="premium-card space-y-5 p-6"><div className="luxury-skeleton h-4 w-28 rounded" /><div className="luxury-skeleton h-8 w-2/3 rounded" /><div className="luxury-skeleton aspect-video w-full rounded-2xl" /><div className="luxury-skeleton h-4 w-full rounded" /><div className="luxury-skeleton h-4 w-4/5 rounded" /></div></section>;
   }
 
   return (
-    <section className="mx-auto max-w-3xl px-5 py-12 md:px-8">
+    <section className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+      <div className="mx-auto max-w-5xl">
       <Link href={`/courses/${courseId}`} className="text-xs font-semibold text-emerald hover:text-deep">
         ← Back to {courseTitle}
       </Link>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-deep md:text-3xl">{lesson.title}</h1>
+      <div className="premium-card mt-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+        <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-deep sm:text-3xl">{lesson.title}</h1>
         <BookmarkButton lessonId={lesson.id} courseId={courseId} />
       </div>
 
@@ -197,7 +198,7 @@ export default function LessonPlayerPage() {
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
       {lesson.videoUrl && (
-        <div className="mt-6 aspect-video overflow-hidden rounded-xl2 border border-deep/10 bg-black shadow-card">
+        <div className="mt-6 aspect-video overflow-hidden rounded-2xl border border-[#102d27]/10 bg-[#071a17] shadow-[0_22px_55px_-30px_rgba(16,45,39,.65)]">
           <video
             src={lesson.videoUrl}
             controls
@@ -209,7 +210,7 @@ export default function LessonPlayerPage() {
       )}
 
       {lesson.audioUrl && (
-        <div className="mt-6 rounded-xl2 border border-deep/10 bg-white p-4 shadow-card">
+        <div className="premium-card mt-6 rounded-2xl p-4 shadow-sm sm:p-5">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gold">🎙️ Lesson Recording</p>
           <audio
             src={lesson.audioUrl}
@@ -231,7 +232,7 @@ export default function LessonPlayerPage() {
       {lesson.content && (
         <div
           dir="auto"
-          className="mt-6 whitespace-pre-wrap rounded-xl2 border border-deep/10 bg-white p-6 text-sm leading-relaxed text-ink/80 shadow-card"
+          className="premium-card mt-6 whitespace-pre-wrap rounded-2xl p-6 text-sm leading-8 text-ink/80 shadow-sm sm:p-8"
         >
           {lesson.content}
         </div>
@@ -315,7 +316,7 @@ export default function LessonPlayerPage() {
       )}
 
       {lesson.quiz && (
-        <div className="mt-10 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
+        <div className="premium-card mt-10 rounded-2xl p-5 shadow-sm sm:p-7">
           <h2 className="font-display text-lg font-semibold text-deep">{lesson.quiz.title}</h2>
           <p className="mt-1 text-xs text-ink/50">
             Passing score: {lesson.quiz.passingScore}%
@@ -445,6 +446,7 @@ export default function LessonPlayerPage() {
           )}
         </div>
       )}
+      </div>
     </section>
   );
 }
