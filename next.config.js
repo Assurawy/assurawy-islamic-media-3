@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 
-const nextConfig = {
+const nextConfig = {\n  async redirects() {\n    return [{ source: "/live-classes/calender", destination: "/live-classes/calendar", permanent: true }];\n  },
   experimental: {
     outputFileTracingIncludes: {
       '/api/lessons/**': ['./node_modules/jsdom/**/*'],
