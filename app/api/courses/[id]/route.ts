@@ -147,11 +147,45 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   return NextResponse.json({ course: updated });
 }
 
-export async function DELETE(_req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, { params }: Params) {
   const session = await requireRole(["ADMIN"]);
-  if (!session) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+
+  const body = await req.json().catch(() => null);
+  if (body?.confirmPermanent !== true || body?.typedConfirmation !== "DELETE") {
+    return NextResponse.json({ error: "Type DELETE to confirm permanent course removal." }, { status: 400 });
   }
-  await prisma.course.delete({ where: { id: params.id } });
-  return NextResponse.json({ ok: true });
+
+  try {
+    const deleted = await prisma.$transaction(async (tx) => {
+      const course = await tx.course.findUnique({
+        where: { id: params.id },
+        select: { id: true, modules: { select: { lessons: { select: { id: true, quiz: { select: { id: true } } } } } } },
+      });
+      if (!course) return false;
+
+      const lessonIds = course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+      const quizIds = course.modules.flatMap((module) => module.lessons.flatMap((lesson) => lesson.quiz ? [lesson.quiz.id] : []));
+
+      // Required relations are explicitly removed before the course. Financial
+      // transactions and learner progress for this course are included in the
+      // permanent deletion, so the confirmation is intentionally strict.
+      if (quizIds.length) await tx.quizAttempt.deleteMany({ where: { quizId: { in: quizIds } } });
+      if (lessonIds.length) await tx.lessonProgress.deleteMany({ where: { lessonId: { in: lessonIds } } });
+      await tx.payment.deleteMany({ where: { courseId: params.id } });
+      await tx.enrollment.deleteMany({ where: { courseId: params.id } });
+      await tx.courseReview.deleteMany({ where: { courseId: params.id } });
+      await tx.certificate.updateMany({ where: { courseId: params.id }, data: { courseId: null } });
+      await tx.liveClass.updateMany({ where: { courseId: params.id }, data: { courseId: null } });
+      await tx.schedule.updateMany({ where: { courseId: params.id }, data: { courseId: null } });
+      await tx.course.delete({ where: { id: params.id } });
+      return true;
+    });
+
+    if (!deleted) return NextResponse.json({ error: "Course not found." }, { status: 404 });
+    return NextResponse.json({ ok: true, permanent: true });
+  } catch (error) {
+    console.error("FORCE DELETE COURSE ERROR:", error);
+    return NextResponse.json({ error: "Could not safely remove this course. No partial changes were saved." }, { status: 500 });
+  }
 }

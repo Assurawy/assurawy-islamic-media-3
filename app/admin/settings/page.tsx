@@ -9,6 +9,7 @@ export default function SettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
+  const [revokingSessions, setRevokingSessions] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Settings state
@@ -23,6 +24,27 @@ export default function SettingsPage() {
   const [allowRegistration, setAllowRegistration] = useState(true);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [emailNotifications, setEmailNotifications] = useState(true);
+
+  async function handleRevokeSessions() {
+    if (!confirm("Sign out every other account on this academy? Your current admin session will remain active.")) return;
+    if (prompt('Type REVOKE to confirm signing out all other users:') !== "REVOKE") return;
+    setRevokingSessions(true);
+    try {
+      const res = await fetch("/api/admin/sessions/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true, typedConfirmation: "REVOKE" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setMessage(res.ok
+        ? { type: "success", text: `Security action complete: ${data.revokedCount ?? 0} other account session(s) revoked.` }
+        : { type: "error", text: data.error || "Could not revoke sessions." });
+    } catch {
+      setMessage({ type: "error", text: "Could not contact the security service. Please try again." });
+    } finally {
+      setRevokingSessions(false);
+    }
+  }
 
   // Fetch Existing Settings
   useEffect(() => {
@@ -354,6 +376,20 @@ export default function SettingsPage() {
                 onChange={(e) => setMaintenanceMode(e.target.checked)}
                 className="h-5 w-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
               />
+            </div>
+            <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-semibold text-gray-800">Sign out all other users</h3>
+                <p className="max-w-xl text-xs text-gray-500">Immediately invalidate every other active student, teacher and admin session. Your current session stays active.</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRevokeSessions}
+                disabled={revokingSessions}
+                className="min-h-10 shrink-0 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+              >
+                {revokingSessions ? "Revoking sessions…" : "Revoke other sessions"}
+              </button>
             </div>
           </div>
         </div>

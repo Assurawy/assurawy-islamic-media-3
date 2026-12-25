@@ -39,11 +39,24 @@ export default function AdminCoursesPage() {
   }
 
   async function remove(course: Course) {
-    if (!confirm(`Delete "${course.title}"? This cannot be undone.`)) return;
+    if (!confirm(`Force delete "${course.title}"? This permanently removes its modules, lessons, learner progress, enrollments and payment records. Certificates are retained without a course link. This cannot be undone.`)) return;
+    if (prompt(`Type DELETE to permanently remove "${course.title}":`) !== "DELETE") return;
     setBusyId(course.id);
-    await fetch(`/api/courses/${course.id}`, { method: "DELETE" });
-    await load();
-    setBusyId(null);
+    try {
+      const res = await fetch(`/api/courses/${course.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmPermanent: true, typedConfirmation: "DELETE" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Could not delete course.");
+        return;
+      }
+      await load();
+    } finally {
+      setBusyId(null);
+    }
   }
 
   return (

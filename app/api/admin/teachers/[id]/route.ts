@@ -5,50 +5,67 @@ import { requireRole } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await requireRole(["ADMIN"]).catch(() => null);
-  if (!session) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  }
+  const admin = await requireRole(["ADMIN"]).catch(() => null);
+  if (!admin) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { id } = params;
+  const body = await req.json().catch(() => null);
+  if (body?.confirmPermanent !== true || body?.typedConfirmation !== "DELETE") {
+    return NextResponse.json({ error: "Type DELETE to confirm permanent removal." }, { status: 400 });
+  }
 
   const target = await prisma.user.findUnique({
-    where: { id },
-    select: { role: true, _count: { select: { coursesTaught: true } } },
+    where: { id: params.id },
+    select: { id: true, role: true },
   });
-  if (!target) {
+  if (!target || target.role !== "TEACHER") {
     return NextResponse.json({ error: "Teacher not found." }, { status: 404 });
   }
-  if (target.role !== "TEACHER") {
-    return NextResponse.json({ error: "This account is not a teacher." }, { status: 400 });
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Keep the academy's courses and scheduled teaching intact by moving
+      // ownership to the administrator performing this deletion.
+      await tx.course.updateMany({ where: { teacherId: params.id }, data: { teacherId: admin.sub } });
+      await tx.liveClass.updateMany({ where: { teacherId: params.id }, data: { teacherId: admin.sub } });
+      await tx.announcement.updateMany({ where: { authorId: params.id }, data: { authorId: admin.sub } });
+      await tx.article.updateMany({ where: { authorId: params.id }, data: { authorId: admin.sub } });
+      await tx.broadcast.updateMany({ where: { createdById: params.id }, data: { createdById: admin.sub } });
+      await tx.schedule.updateMany({ where: { createdById: params.id }, data: { createdById: admin.sub } });
+
+      const posts = await tx.forumPost.findMany({ where: { authorId: params.id }, select: { id: true } });
+      const postIds = posts.map((post) => post.id);
+      if (postIds.length) {
+        await tx.forumComment.deleteMany({ where: { postId: { in: postIds } } });
+      }
+      await tx.forumComment.deleteMany({ where: { authorId: params.id } });
+      await tx.forumPost.deleteMany({ where: { authorId: params.id } });
+      await tx.message.deleteMany({ where: { OR: [{ senderId: params.id }, { receiverId: params.id }] } });
+      await tx.activityLog.updateMany({ where: { userId: params.id }, data: { userId: null } });
+      await tx.passwordResetToken.deleteMany({ where: { userId: params.id } });
+      await tx.notificationPreference.deleteMany({ where: { userId: params.id } });
+      await tx.pushSubscription.deleteMany({ where: { userId: params.id } });
+      await tx.notification.deleteMany({ where: { userId: params.id } });
+      await tx.liveAttendance.deleteMany({ where: { studentId: params.id } });
+      await tx.quizAttempt.deleteMany({ where: { studentId: params.id } });
+      await tx.assignmentSubmission.deleteMany({ where: { studentId: params.id } });
+      await tx.lessonProgress.deleteMany({ where: { studentId: params.id } });
+      await tx.lessonView.deleteMany({ where: { userId: params.id } });
+      await tx.certificate.deleteMany({ where: { studentId: params.id } });
+      await tx.memorizationEntry.deleteMany({ where: { studentId: params.id } });
+      await tx.recitation.deleteMany({ where: { studentId: params.id } });
+      await tx.courseReview.deleteMany({ where: { studentId: params.id } });
+      await tx.payment.deleteMany({ where: { studentId: params.id } });
+      await tx.enrollment.deleteMany({ where: { studentId: params.id } });
+      await tx.userBadge.deleteMany({ where: { userId: params.id } });
+      await tx.reminderLog.deleteMany({ where: { userId: params.id } });
+      await tx.programEnrollment.deleteMany({ where: { studentId: params.id } });
+      await tx.studentLevelProgress.deleteMany({ where: { studentId: params.id } });
+      await tx.user.delete({ where: { id: params.id } });
+    });
+
+    return NextResponse.json({ success: true, permanent: true, coursesPreserved: true });
+  } catch (error) {
+    console.error("FORCE DELETE TEACHER ERROR:", error);
+    return NextResponse.json({ error: "Could not safely remove this teacher. No partial changes were saved." }, { status: 500 });
   }
-
-  // A teacher with courses still assigned to them can't be safely deleted —
-  // Course.teacherId is required, so their courses would either block the
-  // delete (foreign key error) or need to be silently reassigned/deleted,
-  // both of which are decisions an admin should make explicitly rather than
-  // this endpoint making for them. Reassign or delete their courses first.
-  if (target._count.coursesTaught > 0) {
-    return NextResponse.json(
-      {
-        error: `This teacher still has ${target._count.coursesTaught} course(s) assigned to them. Reassign or delete those courses first, then delete the teacher.`,
-      },
-      { status: 409 }
-    );
-  }
-
-  await prisma.$transaction([
-    prisma.liveClass.deleteMany({ where: { teacherId: id } }), // cascades LiveAttendance
-    prisma.announcement.deleteMany({ where: { authorId: id } }),
-    prisma.article.deleteMany({ where: { authorId: id } }),
-    prisma.forumComment.deleteMany({ where: { authorId: id } }),
-    prisma.forumPost.deleteMany({ where: { authorId: id } }),
-    prisma.userBadge.deleteMany({ where: { userId: id } }),
-    prisma.notification.deleteMany({ where: { userId: id } }),
-    prisma.message.deleteMany({ where: { OR: [{ senderId: id }, { receiverId: id }] } }),
-    prisma.activityLog.deleteMany({ where: { userId: id } }),
-    prisma.user.delete({ where: { id } }),
-  ]);
-
-  return NextResponse.json({ success: true });
 }

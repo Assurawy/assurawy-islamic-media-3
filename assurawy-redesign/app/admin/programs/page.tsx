@@ -38,6 +38,7 @@ export default function AdminProgramsPage() {
   const [durationUnit, setDurationUnit] = useState("MONTHS");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function load() {
     const res = await fetch("/api/admin/programs");
@@ -48,6 +49,28 @@ export default function AdminProgramsPage() {
   useEffect(() => {
     load();
   }, []);
+
+  async function removeProgram(program: Program) {
+    if (!confirm(`Force delete "${program.name}"? This permanently removes its enrollments and program-level progress. Students' separate course enrollments remain. This cannot be undone.`)) return;
+    if (prompt(`Type DELETE to permanently remove "${program.name}":`) !== "DELETE") return;
+    setDeletingId(program.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/programs/${program.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmPermanent: true, typedConfirmation: "DELETE" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Could not delete program.");
+        return;
+      }
+      await load();
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   async function createProgram(e: React.FormEvent) {
     e.preventDefault();
@@ -170,13 +193,12 @@ export default function AdminProgramsPage() {
           </p>
         )}
         {programs?.map((p) => (
-          <Link
+          <article
             key={p.id}
-            href={`/admin/programs/${p.id}`}
-            className="focus-ring flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card transition hover:border-emerald/30"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card transition hover:border-emerald/30"
           >
-            <div>
-              <div className="flex items-center gap-2">
+            <Link href={`/admin/programs/${p.id}`} className="focus-ring min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-lg font-semibold text-deep">{p.name}</h2>
                 <Badge tone={STATUS_TONE[p.status]}>{p.status}</Badge>
               </div>
@@ -184,9 +206,17 @@ export default function AdminProgramsPage() {
                 {p._count.levels} level{p._count.levels === 1 ? "" : "s"} · {p._count.enrollments} enrolled
                 {p.durationValue ? ` · ${p.durationValue} ${p.durationUnit?.toLowerCase()}` : ""}
               </p>
-            </div>
-            <span className="text-sm font-semibold text-emerald">Open Builder →</span>
-          </Link>
+              <span className="mt-2 inline-block text-sm font-semibold text-emerald">Open Builder →</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => removeProgram(p)}
+              disabled={deletingId === p.id}
+              className="focus-ring min-h-10 rounded-full border border-red-300 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+            >
+              {deletingId === p.id ? "Deleting…" : "Force delete"}
+            </button>
+          </article>
         ))}
       </div>
     </div>

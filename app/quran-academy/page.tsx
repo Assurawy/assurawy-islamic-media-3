@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import QuranLearningPanel from "@/components/quran/QuranLearningPanel";
 export const dynamic = 'force-dynamic';
 
 type Course = {
@@ -116,6 +117,10 @@ export default function QuranAcademyPage() {
           </div>
         </div>
       </section>
+
+      <div className="mx-auto max-w-6xl px-4 pt-8">
+        <QuranLearningPanel />
+      </div>
 
       {/* 2. ACADEMY STATS */}
       <section className="border-b border-[#C5A059]/20 bg-white py-8 shadow-sm">

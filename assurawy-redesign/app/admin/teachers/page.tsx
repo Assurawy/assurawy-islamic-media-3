@@ -34,15 +34,14 @@ export default function AdminTeachersPage() {
   }, []);
 
   async function handleDelete(teacher: Teacher) {
-    if (
-      !confirm(
-        `Delete ${teacher.name}? This permanently removes their account. This cannot be undone.`
-      )
-    ) {
-      return;
-    }
+    if (!confirm(`Force delete ${teacher.name}? Their assigned courses, live classes, announcements and schedules will be transferred to your admin account. Their personal account and learning records will be permanently removed.`)) return;
+    if (prompt(`Type DELETE to permanently remove ${teacher.name}:`) !== "DELETE") return;
     setDeletingId(teacher.id);
-    const res = await fetch(`/api/admin/teachers/${teacher.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/teachers/${teacher.id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmPermanent: true, typedConfirmation: "DELETE" }),
+    });
     const data = await res.json().catch(() => ({}));
     setDeletingId(null);
 

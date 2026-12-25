@@ -40,35 +40,22 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
   const target = await prisma.user.findUnique({
     where: { id: params.id },
-    select: {
-      id: true,
-      role: true,
-      _count: {
-        select: {
-          coursesTaught: true,
-          liveClasses: true,
-          announcements: true,
-          articles: true,
-          createdBroadcasts: true,
-          createdSchedules: true,
-        },
-      },
-    },
+    select: { id: true, role: true },
   });
   if (!target || target.role !== "STUDENT") {
     return NextResponse.json({ error: "Student not found." }, { status: 404 });
   }
 
-  // Never remove an account that unexpectedly owns school content.
-  const ownedContent = Object.values(target._count).reduce((sum, count) => sum + count, 0);
-  if (ownedContent > 0) {
-    return NextResponse.json({
-      error: "This account owns school content. Transfer that content before permanent deletion.",
-      ownedContent,
-    }, { status: 409 });
-  }
-
   await prisma.$transaction(async (tx) => {
+    // Force deletion also safely transfers any school resources left behind
+    // if this account previously held another role.
+    await tx.course.updateMany({ where: { teacherId: params.id }, data: { teacherId: admin.sub } });
+    await tx.liveClass.updateMany({ where: { teacherId: params.id }, data: { teacherId: admin.sub } });
+    await tx.announcement.updateMany({ where: { authorId: params.id }, data: { authorId: admin.sub } });
+    await tx.article.updateMany({ where: { authorId: params.id }, data: { authorId: admin.sub } });
+    await tx.broadcast.updateMany({ where: { createdById: params.id }, data: { createdById: admin.sub } });
+    await tx.schedule.updateMany({ where: { createdById: params.id }, data: { createdById: admin.sub } });
+
     const authoredPosts = await tx.forumPost.findMany({
       where: { authorId: params.id },
       select: { id: true },

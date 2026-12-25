@@ -91,31 +91,47 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
 }
 
-// DELETE /api/admin/programs/:id — blocked if any student is enrolled
-// (archive it instead; see ProgramEnrollment.programId's FK comment in
-// the schema for why the DB itself also refuses this).
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+// DELETE /api/admin/programs/:id — explicit force delete, including enrolled
+// students' program/level progress. Their separate course enrollments remain.
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await requireRole(["ADMIN"]);
-  if (!session) {
-    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+
+  const body = await req.json().catch(() => null);
+  if (body?.confirmPermanent !== true || body?.typedConfirmation !== "DELETE") {
+    return NextResponse.json({ error: "Type DELETE to confirm permanent program removal." }, { status: 400 });
   }
 
   try {
-    const enrollmentCount = await prisma.programEnrollment.count({ where: { programId: params.id } });
-    if (enrollmentCount > 0) {
-      return NextResponse.json(
-        { error: "This program has enrolled students. Archive it instead of deleting." },
-        { status: 409 }
-      );
-    }
+    const deleted = await prisma.$transaction(async (tx) => {
+      const program = await tx.program.findUnique({
+        where: { id: params.id },
+        select: { id: true, levels: { select: { id: true } } },
+      });
+      if (!program) return false;
 
-    await prisma.program.delete({ where: { id: params.id } });
-    return NextResponse.json({ ok: true });
-  } catch (error: any) {
-    if (error?.code === "P2025") {
-      return NextResponse.json({ error: "Program not found." }, { status: 404 });
-    }
-    console.error("ADMIN PROGRAM DELETE ERROR:", error);
-    return NextResponse.json({ error: "Failed to delete program." }, { status: 500 });
+      const levelIds = program.levels.map((level) => level.id);
+      if (levelIds.length) {
+        await tx.studentLevelProgress.deleteMany({ where: { programLevelId: { in: levelIds } } });
+      }
+      await tx.programEnrollment.deleteMany({ where: { programId: params.id } });
+      await tx.schedule.updateMany({ where: { programId: params.id }, data: { programId: null } });
+      if (levelIds.length) {
+        await tx.schedule.updateMany({ where: { programLevelId: { in: levelIds } }, data: { programLevelId: null } });
+        await tx.certificate.updateMany({
+          where: { programLevelId: { in: levelIds } },
+          data: { programLevelId: null },
+        });
+      }
+      await tx.certificate.updateMany({ where: { programId: params.id }, data: { programId: null } });
+      await tx.program.delete({ where: { id: params.id } });
+      return true;
+    });
+
+    if (!deleted) return NextResponse.json({ error: "Program not found." }, { status: 404 });
+    return NextResponse.json({ ok: true, permanent: true });
+  } catch (error) {
+    console.error("FORCE DELETE PROGRAM ERROR:", error);
+    return NextResponse.json({ error: "Could not safely remove this program. No partial changes were saved." }, { status: 500 });
   }
 }

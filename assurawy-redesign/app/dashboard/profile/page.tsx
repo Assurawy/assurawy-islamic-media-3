@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import NotificationPreferencesPanel from "@/components/dashboard/NotificationPreferencesPanel";
+import QuranLearningPanel from "@/components/quran/QuranLearningPanel";
 import { 
   Award, 
   BarChart2, 
@@ -529,6 +530,8 @@ export default function StudentProfile() {
                   into a blob nothing on the backend read; now wired to the
                   real notification preferences (push + email + per-category). */}
               <NotificationPreferencesPanel darkMode={settings.darkMode} />
+
+              <QuranLearningPanel darkMode={settings.darkMode} />
 
               {/* SAVE ALL SETTINGS BUTTON - An mayar da shi Red mai kyau da kyalli */}
               <div className={`md:col-span-2 p-5 rounded-2xl border shadow-sm flex justify-between items-center ${settings.darkMode ? "bg-slate-800 border-slate-700 text-slate-100" : "bg-white border-slate-100 text-slate-800"}`}>
