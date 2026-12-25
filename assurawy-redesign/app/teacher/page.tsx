@@ -25,7 +25,7 @@ export default function TeacherOverviewPage() {
   const published = courses?.filter((c) => c.published).length ?? 0;
 
   return (
-    <div>
+    <div className="space-y-7 sm:space-y-9">
       <HeroCard eyebrow="Teacher" greeting="Your Teaching Overview">
         <p className="text-sm text-cream/80">
           Manage your courses, track enrollment, and review student progress.
@@ -33,9 +33,9 @@ export default function TeacherOverviewPage() {
       </HeroCard>
 
       {!courses ? (
-        <p className="mt-8 text-sm text-ink/50">Loading...</p>
+        <div className="mt-7 grid gap-4 sm:grid-cols-3"><div className="h-28 animate-pulse rounded-2xl bg-white/70" /><div className="h-28 animate-pulse rounded-2xl bg-white/70" /><div className="h-28 animate-pulse rounded-2xl bg-white/70" /></div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+        <div className="mt-7 grid gap-4 sm:grid-cols-3">
           <StatCard
             label="Your Courses"
             value={courses.length}
@@ -51,25 +51,25 @@ export default function TeacherOverviewPage() {
         </div>
       )}
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-9 flex flex-wrap items-end justify-between gap-3 border-b border-deep/10 pb-4">
         <SectionHeader title="Your Courses" />
         <Link
           href="/teacher/courses/new"
-          className="focus-ring rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-deep hover:bg-goldLight"
+          className="focus-ring inline-flex min-h-11 items-center justify-center rounded-xl bg-deep px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald"
         >
           + New Course
         </Link>
       </div>
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-5 grid gap-3 lg:grid-cols-2">
         {courses?.map((c) => (
           <Link
             key={c.id}
             href={`/teacher/courses/${c.id}`}
-            className="focus-ring flex flex-wrap items-center justify-between gap-2 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card transition hover:-translate-y-0.5"
+            className="focus-ring group flex min-h-24 flex-wrap items-center justify-between gap-3 rounded-2xl border border-deep/10 bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-gold/50 hover:shadow-xl"
           >
             <div>
-              <p className="font-medium text-deep">{c.title}</p>
+              <p className="font-display text-lg font-semibold text-deep transition-colors group-hover:text-emerald">{c.title}</p>
               <p className="text-xs text-ink/50">
                 {c._count.modules} modules · {c._count.enrollments} students
               </p>

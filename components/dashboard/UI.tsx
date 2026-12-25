@@ -10,16 +10,16 @@ export function StatCard({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="premium-card stat-card min-w-[9.5rem] shrink-0 border-t-[3px] border-t-gold p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:min-w-0 sm:p-6">
+    <div className="premium-card stat-card min-w-[9.5rem] shrink-0 rounded-2xl border border-deep/10 border-t-[3px] border-t-gold bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:min-w-0 sm:p-6">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-ink/55">{label}</p>
         {icon && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald/10 text-emerald">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald/10 text-emerald">
             {icon}
           </span>
         )}
       </div>
-      <p className="mt-2 font-display text-3xl font-semibold text-deep">{value}</p>
+      <p className="mt-3 font-display text-3xl font-semibold tracking-tight text-deep sm:text-4xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
     </div>
   );
@@ -102,10 +102,10 @@ export function HeroCard({
   badge?: React.ReactNode;
 }) {
   return (
-    <div className="rise-in relative overflow-hidden rounded-xl2 border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-card sm:p-8">
+    <div className="rise-in relative isolate overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-br from-[#0b241f] via-deep to-emerald p-6 text-cream shadow-card sm:rounded-3xl sm:p-9">
       {/* Subtle geometric motif, decorative only */}
       <svg
-        className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 text-gold/10"
+        className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 text-gold/15 sm:h-56 sm:w-56"
         viewBox="0 0 200 200"
         fill="none"
         aria-hidden
@@ -122,7 +122,7 @@ export function HeroCard({
       <div className="relative flex items-start justify-between gap-3">
         <div>
           {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70">{eyebrow}</p>}
-          <h1 className="mt-1 font-display text-2xl font-semibold text-cream sm:text-3xl">{greeting}</h1>
+          <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">{greeting}</h1>
         </div>
         {badge && <div className="shrink-0">{badge}</div>}
       </div>
