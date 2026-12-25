@@ -70,7 +70,7 @@ router.refresh();
 
   if (!mounted) {
     return (
-      <div className="w-full max-w-md rounded-2xl border border-deep/10 bg-white p-8 shadow-xl text-center text-sm font-medium text-deep">
+      <div className="w-full max-w-md rounded-3xl border border-deep/10 bg-white p-8 text-center text-sm font-medium text-deep shadow-2xl">
         Loading...
       </div>
     );
@@ -78,11 +78,11 @@ router.refresh();
 
   return (
     <div
-      className="luxury-auth-card"
+      className="luxury-auth-card overflow-hidden rounded-3xl border border-gold/20 shadow-2xl shadow-deep/15"
       suppressHydrationWarning
     >
       {/* Header Section — deep green/gold hero, matching the Assurawy identity */}
-      <div className="luxury-auth-header">
+      <div className="luxury-auth-header relative overflow-hidden px-6 py-8 text-center sm:px-10 sm:py-10">
         <IslamicPattern className="absolute inset-x-0 top-0 opacity-40" color="text-gold/60" />
         <p className="font-arabic text-sm font-bold tracking-widest text-gold">
           بسم الله الرحمن الرحيم
@@ -105,7 +105,7 @@ router.refresh();
         </p>
       </div>
 
-      <div className="luxury-auth-content">
+      <div className="luxury-auth-content px-6 pb-7 sm:px-10 sm:pb-9">
 
       {/* Error Alert Banner */}
       {error && (
@@ -130,7 +130,7 @@ router.refresh();
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g. user@assurawy.org"
-            className="w-full rounded-xl border border-deep/15 bg-slate-50/50 px-4 py-2.5 text-sm text-deep placeholder:text-ink/40 focus:border-[#D4AF37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition"
+            className="min-h-12 w-full rounded-xl border border-deep/10 bg-cream/55 px-4 py-3 text-sm text-deep placeholder:text-ink/40 transition focus:border-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/15"
           />
         </div>
 
@@ -154,12 +154,12 @@ router.refresh();
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-deep/15 bg-slate-50/50 px-4 py-2.5 pr-10 text-sm text-deep placeholder:text-ink/40 focus:border-[#D4AF37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition"
+              className="min-h-12 w-full rounded-xl border border-deep/10 bg-cream/55 px-4 py-3 pr-12 text-sm text-deep placeholder:text-ink/40 transition focus:border-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/15"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink/70 text-xs"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-emerald transition hover:bg-emerald/10"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -182,7 +182,7 @@ router.refresh();
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full inline-flex items-center justify-center rounded-xl bg-deep px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-deep/90 active:scale-[0.98] disabled:opacity-60"
+          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <span className="inline-flex items-center gap-2">

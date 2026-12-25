@@ -38,9 +38,9 @@ export default function RegisterPage() {
 
   return (
     <section className="luxury-auth-shell">
-      <div className="luxury-auth-card p-8">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold">Create Account</p>
-        <h1 className="mt-2 font-display text-2xl font-semibold text-deep">
+      <div className="luxury-auth-card w-full max-w-lg overflow-hidden rounded-3xl border border-gold/20 p-6 shadow-2xl shadow-deep/15 sm:p-9">
+        <p className="inline-flex rounded-full border border-gold/25 bg-gold/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.18em] text-emerald">Create your learning account</p>
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-deep">
           Register as a Student
         </h1>
 
@@ -51,7 +51,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Full Name</label>
-            <input name="name" required type="text" className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm" />
+            <input name="name" required type="text" className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/55 px-4 py-3 text-sm transition focus:bg-white" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Email Address</label>
@@ -79,7 +79,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="focus-ring w-full rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep hover:bg-goldLight disabled:opacity-60"
+            className="focus-ring mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Creating account…" : "Create Account"}
           </button>

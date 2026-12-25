@@ -236,13 +236,13 @@ export default function StudentProfile() {
 
   return (
     <div className={`profile-luxury min-h-screen transition-colors duration-200 ${settings.darkMode ? "profile-dark bg-slate-900 text-slate-100" : "bg-cream text-deep"} py-10 px-4 sm:px-6 lg:px-8 pb-24`}>
-      <div className="max-w-5xl mx-auto space-y-8">
+      <div className="mx-auto max-w-5xl space-y-7 sm:space-y-9">
         
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 dark:border-slate-700">
+        <div className="flex gap-2 overflow-x-auto border-b border-deep/10 pb-1">
           <button
             onClick={() => setActiveTab("profile")}
-            className={`flex items-center gap-2 pb-4 px-4 font-semibold text-sm border-b-2 transition-all ${
+            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-t-xl border-b-2 px-4 pb-3 pt-2 font-semibold text-sm transition-all ${
               activeTab === "profile"
                 ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
@@ -267,7 +267,7 @@ export default function StudentProfile() {
         {/* TAB 1: PROFILE PAGE */}
         {activeTab === "profile" && (
           <div className="space-y-8">
-            <form onSubmit={handleSaveProfile} className={`rounded-2xl shadow-sm border p-6 sm:p-8 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-slate-100"}`}>
+            <form onSubmit={handleSaveProfile} className={`rounded-3xl border p-5 shadow-card sm:p-8 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "border-deep/10 bg-white"}`}>
               <div className="flex flex-col sm:flex-row items-center gap-6 mb-6">
                 
                 {/* Avatar with Camera Button */}
@@ -276,7 +276,7 @@ export default function StudentProfile() {
                     <img
                       src={user.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200"}
                       alt={user.name || "User"}
-                      className="w-28 h-28 rounded-full object-cover border-4 border-emerald-500 shadow-md"
+                      className="h-28 w-28 rounded-full border-4 border-gold/70 object-cover shadow-lg shadow-deep/10"
                     />
                     <label 
                       className="absolute bottom-0 right-0 bg-emerald-600 text-white p-2.5 rounded-full hover:bg-emerald-700 transition cursor-pointer shadow-md"
