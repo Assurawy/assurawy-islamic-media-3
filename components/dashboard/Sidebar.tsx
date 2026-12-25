@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import Logo from "@/components/Logo";
 
 export interface NavItem {
   label: string;
@@ -89,20 +88,22 @@ export default function Sidebar({
   return (
     <>
       {/* Mobile top bar with hamburger — only shown below lg */}
-      <div className="flex items-center justify-between border-b border-deep/10 bg-white p-4 lg:hidden">
-        <Logo />
+      {/* The global site header already displays the academy logo on mobile.
+          Keep this secondary admin bar compact to avoid two stacked brand headers. */}
+      <div className="flex min-h-12 items-center justify-end gap-3 border-b border-deep/10 bg-white/95 px-4 py-2 lg:hidden">
         {roleLabel && (
-          <span className="rounded-full bg-emerald/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
-            {roleLabel}
+          <span className="rounded-full bg-emerald/10 px-3 py-1 text-xs font-semibold text-emerald">
+            {roleLabel} portal
           </span>
         )}
         <button
           onClick={() => setOpen(true)}
-          aria-label="Open menu"
+          aria-label="Open admin navigation"
           aria-expanded={open}
-          className="focus-ring rounded-xl border border-deep/10 p-2 text-deep hover:bg-cream"
+          className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-xl border border-deep/10 px-3 py-2 text-sm font-semibold text-deep hover:bg-cream"
         >
           <Menu className="h-5 w-5" />
+          <span>Menu</span>
         </button>
       </div>
 
