@@ -20,17 +20,45 @@ export default function QuranAcademyPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [stats, setStats] = useState<SiteStats | null>(null);
   const [selectedLevel, setSelectedLevel] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    fetch("/api/courses")
-      .then((r) => r.json())
-      .then((data) => setCourses(data.courses ?? []))
-      .catch(() => {});
-    fetch("/api/site-stats")
-      .then((r) => r.json())
-      .then((data) => setStats(data))
-      .catch(() => {});
-  }, []);
+    let active = true;
+
+    async function loadAcademy() {
+      setLoading(true);
+      setError(null);
+      try {
+        const [coursesResponse, statsResponse] = await Promise.all([
+          fetch("/api/courses", { cache: "no-store" }),
+          fetch("/api/site-stats", { cache: "no-store" }),
+        ]);
+
+        if (!coursesResponse.ok) {
+          throw new Error("The course catalogue is temporarily unavailable.");
+        }
+
+        const courseData = await coursesResponse.json();
+        const statsData = statsResponse.ok ? await statsResponse.json() : null;
+
+        if (active) {
+          setCourses(Array.isArray(courseData.courses) ? courseData.courses : []);
+          setStats(statsData);
+        }
+      } catch (reason) {
+        if (active) {
+          setError(reason instanceof Error ? reason.message : "Unable to load the academy catalogue.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadAcademy();
+    return () => { active = false; };
+  }, [reloadKey]);
 
   const levels = ["All", ...Array.from(new Set(courses.map((c) => c.level)))];
 
@@ -38,25 +66,25 @@ export default function QuranAcademyPage() {
     selectedLevel === "All" ? courses : courses.filter((c) => c.level === selectedLevel);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#1B2A4A]">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#064E3B]">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#1B2A4A] py-20 text-white">
+      <section className="relative overflow-hidden bg-[#064E3B] py-20 text-white">
         {/* Background Decorative Pattern Overlay */}
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:16px_16px]" />
+        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:16px_16px]" />
 
         <div className="relative mx-auto max-w-6xl px-4 text-center">
-          <p className="font-serif text-2xl text-[#D4AF37] font-bold tracking-widest">
+          <p className="font-display text-2xl text-[#C5A059] font-bold tracking-widest">
             بسم الله الرحمن الرحيم
           </p>
           <div className="flex justify-center items-center gap-3 my-3">
-            <div className="h-[1px] w-12 bg-[#D4AF37]" />
-            <div className="w-10 h-10 rounded-full bg-[#1B2A4A] border-2 border-[#D4AF37] flex items-center justify-center text-[#D4AF37] font-bold text-lg shadow-md">
+            <div className="h-[1px] w-12 bg-[#C5A059]" />
+            <div className="w-10 h-10 rounded-full bg-[#064E3B] border-2 border-[#C5A059] flex items-center justify-center text-[#C5A059] font-bold text-lg shadow-md">
               ☪
             </div>
-            <div className="h-[1px] w-12 bg-[#D4AF37]" />
+            <div className="h-[1px] w-12 bg-[#C5A059]" />
           </div>
 
-          <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-white">
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-white">
             Qur'an Academy & Classical Sciences
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300 font-light leading-relaxed">
@@ -66,23 +94,23 @@ export default function QuranAcademyPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               href="#courses"
-              className="rounded-xl bg-gradient-to-r from-[#F5D77F] via-[#D4AF37] to-[#8C6D1F] px-7 py-3 text-sm font-semibold text-[#1B2A4A] shadow-lg transition hover:brightness-110 active:scale-95"
+              className="rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C5A059] to-[#8F7137] px-7 py-3 text-sm font-semibold text-[#064E3B] shadow-lg transition hover:brightness-110 active:scale-95"
             >
               Explore Courses
             </Link>
             <Link
               href="/register"
-              className="rounded-xl border border-[#D4AF37]/50 bg-white/5 px-7 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
+              className="rounded-xl border border-[#C5A059]/50 bg-white/5 px-7 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
             >
               Enroll Now
             </Link>
           </div>
 
           <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
-            <Link href="/quran-academy/memorization" className="text-[#F5D77F] hover:underline">
+            <Link href="/quran-academy/memorization" className="text-[#E7C98D] hover:underline">
               Track Memorization →
             </Link>
-            <Link href="/quran-academy/recitation" className="text-[#F5D77F] hover:underline">
+            <Link href="/quran-academy/recitation" className="text-[#E7C98D] hover:underline">
               Submit Recitation →
             </Link>
           </div>
@@ -90,29 +118,29 @@ export default function QuranAcademyPage() {
       </section>
 
       {/* 2. ACADEMY STATS */}
-      <section className="border-b border-[#D4AF37]/20 bg-white py-8 shadow-sm">
+      <section className="border-b border-[#C5A059]/20 bg-white py-8 shadow-sm">
         <div className="mx-auto max-w-6xl px-4">
           <div className="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
-            <div className="border-r border-[#D4AF37]/20 last:border-none">
-              <p className="font-serif text-3xl font-bold text-[#1B2A4A]">
+            <div className="border-r border-[#C5A059]/20 last:border-none">
+              <p className="font-display text-3xl font-bold text-[#064E3B]">
                 {stats ? `${stats.students}+` : "…"}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Active Students</p>
             </div>
-            <div className="border-r border-[#D4AF37]/20 last:border-none">
-              <p className="font-serif text-3xl font-bold text-[#1B2A4A]">
+            <div className="border-r border-[#C5A059]/20 last:border-none">
+              <p className="font-display text-3xl font-bold text-[#064E3B]">
                 {stats ? `${stats.teachers}+` : "…"}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Certified Huffaz & Scholars</p>
             </div>
-            <div className="border-r border-[#D4AF37]/20 last:border-none">
-              <p className="font-serif text-3xl font-bold text-[#1B2A4A]">
+            <div className="border-r border-[#C5A059]/20 last:border-none">
+              <p className="font-display text-3xl font-bold text-[#064E3B]">
                 {stats ? `${stats.completionRate}%` : "…"}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Completion Rate</p>
             </div>
             <div>
-              <p className="font-serif text-3xl font-bold text-[#1B2A4A]">Authentic</p>
+              <p className="font-display text-3xl font-bold text-[#064E3B]">Authentic</p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Ijazah Certification</p>
             </div>
           </div>
@@ -125,7 +153,7 @@ export default function QuranAcademyPage() {
           <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
             Academic Programs
           </p>
-          <h2 className="mt-1 font-serif text-3xl font-bold text-[#1B2A4A]">
+          <h2 className="mt-1 font-display text-3xl font-bold text-[#064E3B]">
             Featured Qur'an Courses
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-slate-600">
@@ -141,7 +169,7 @@ export default function QuranAcademyPage() {
               onClick={() => setSelectedLevel(lvl)}
               className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
                 selectedLevel === lvl
-                  ? "bg-[#1B2A4A] text-[#D4AF37] shadow-md border border-[#D4AF37]"
+                  ? "bg-[#064E3B] text-[#C5A059] shadow-md border border-[#C5A059]"
                   : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
@@ -151,15 +179,33 @@ export default function QuranAcademyPage() {
         </div>
 
         {/* Course Cards Grid */}
+        {error && (
+          <div role="alert" className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+            <span>{error}</span>
+            <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="rounded-lg px-3 py-2 font-semibold underline underline-offset-2">
+              Try again
+            </button>
+          </div>
+        )}
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2">
-          {filteredCourses.map((course) => (
+          {loading ? (
+            [0, 1, 2, 3].map((item) => (
+              <div key={item} aria-hidden="true" className="premium-card space-y-4 rounded-2xl p-6">
+                <div className="luxury-skeleton h-6 w-24 rounded-full" />
+                <div className="luxury-skeleton h-7 w-3/4 rounded" />
+                <div className="luxury-skeleton h-4 w-1/3 rounded" />
+                <div className="luxury-skeleton h-16 w-full rounded" />
+                <div className="luxury-skeleton h-4 w-28 rounded" />
+              </div>
+            ))
+          ) : filteredCourses.map((course) => (
             <div
               key={course.id}
-              className="relative flex flex-col justify-between rounded-2xl border border-[#D4AF37]/30 bg-white p-6 shadow-sm transition hover:shadow-xl hover:border-[#D4AF37]"
+              className="premium-card relative flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-6 shadow-[0_4px_20px_-4px_rgba(6,78,59,0.08)] transition duration-200 hover:-translate-y-1 hover:border-[#C5A059]/60 hover:shadow-[0_16px_36px_-18px_rgba(6,78,59,0.24)]"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#1B2A4A]/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C5A059]">
+                  <span className="rounded-full bg-[#064E3B]/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C5A059]">
                     {course.level}
                   </span>
                   <span className="text-xs font-semibold text-slate-500">
@@ -167,7 +213,7 @@ export default function QuranAcademyPage() {
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-serif text-xl font-bold text-[#1B2A4A]">
+                <h3 className="mt-4 font-display text-xl font-bold text-[#064E3B]">
                   {course.title}
                 </h3>
                 <p className="mt-1 text-sm text-[#C5A059] font-semibold">
@@ -181,60 +227,61 @@ export default function QuranAcademyPage() {
 
               <div className="mt-6 border-t border-slate-100 pt-4 flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
-                  Level: <strong className="text-[#1B2A4A]">{course.level}</strong>
+                  Level: <strong className="text-[#064E3B]">{course.level}</strong>
                 </span>
                 <Link
                   href={`/courses/${course.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#1B2A4A] hover:text-[#C5A059] transition"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#064E3B] hover:text-[#C5A059] transition"
                 >
                   Enroll Course →
                 </Link>
               </div>
             </div>
           ))}
-          {filteredCourses.length === 0 && (
-            <p className="col-span-2 text-center text-sm text-slate-400 py-8">
-              No published courses yet — check back soon.
-            </p>
+          {!loading && !error && filteredCourses.length === 0 && (
+            <div className="premium-card col-span-2 rounded-2xl px-6 py-12 text-center">
+              <p className="font-display text-lg font-semibold text-[#064E3B]">No courses in this category yet</p>
+              <p className="mt-2 text-sm text-slate-500">Choose another level or check back soon for new learning opportunities.</p>
+            </div>
           )}
         </div>
       </section>
 
       {/* 4. WHY CHOOSE US */}
-      <section className="bg-white py-16 border-t border-[#D4AF37]/20">
+      <section className="bg-white py-16 border-t border-[#C5A059]/20">
         <div className="mx-auto max-w-6xl px-4">
           <div className="text-center">
-            <h2 className="font-serif text-3xl font-bold text-[#1B2A4A]">
+            <h2 className="font-display text-3xl font-bold text-[#064E3B]">
               Why Learn With Our Academy?
             </h2>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-100 bg-[#FAF8F5] p-6 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#1B2A4A] text-[#D4AF37] text-xl font-bold">
+            <div className="rounded-xl border border-slate-100 bg-[#FAF9F6] p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#064E3B] text-[#C5A059] text-xl font-bold">
                 📜
               </div>
-              <h3 className="mt-4 font-serif text-lg font-bold text-[#1B2A4A]">Verified Ijazah Certificates</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#064E3B]">Verified Ijazah Certificates</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Receive verifiable official certificates upon successful completion of exams and recitation evaluations.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-[#FAF8F5] p-6 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#1B2A4A] text-[#D4AF37] text-xl font-bold">
+            <div className="rounded-xl border border-slate-100 bg-[#FAF9F6] p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#064E3B] text-[#C5A059] text-xl font-bold">
                 👥
               </div>
-              <h3 className="mt-4 font-serif text-lg font-bold text-[#1B2A4A]">One-on-One Guidance</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#064E3B]">One-on-One Guidance</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Direct interaction and live feedback from qualified male and female teachers.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-[#FAF8F5] p-6 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#1B2A4A] text-[#D4AF37] text-xl font-bold">
+            <div className="rounded-xl border border-slate-100 bg-[#FAF9F6] p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#064E3B] text-[#C5A059] text-xl font-bold">
                 📱
               </div>
-              <h3 className="mt-4 font-serif text-lg font-bold text-[#1B2A4A]">Flexible Online Portal</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#064E3B]">Flexible Online Portal</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Access your schedule, course materials, recorded audio lectures, and track your progress anywhere.
               </p>
@@ -244,9 +291,9 @@ export default function QuranAcademyPage() {
       </section>
 
       {/* 5. CALL TO ACTION FOOTER BANNER */}
-      <section className="bg-[#1B2A4A] py-14 text-center text-white relative overflow-hidden">
+      <section className="bg-[#064E3B] py-14 text-center text-white relative overflow-hidden">
         <div className="relative mx-auto max-w-4xl px-4 space-y-4">
-          <h2 className="font-serif text-3xl font-bold text-white sm:text-4xl">
+          <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
             Begin Your Qur'anic Journey Today
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
@@ -255,7 +302,7 @@ export default function QuranAcademyPage() {
           <div className="pt-2">
             <Link
               href="/register"
-              className="inline-block rounded-xl bg-gradient-to-r from-[#F5D77F] via-[#D4AF37] to-[#8C6D1F] px-8 py-3 text-sm font-bold text-[#1B2A4A] shadow-lg transition hover:brightness-110 active:scale-95"
+              className="inline-block rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C5A059] to-[#8F7137] px-8 py-3 text-sm font-bold text-[#064E3B] shadow-lg transition hover:brightness-110 active:scale-95"
             >
               Start Free Registration
             </Link>

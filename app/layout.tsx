@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0E3B2E",
+  themeColor: "#064E3B",
 };
 
 import { getDictionary } from "@/lib/i18n";
@@ -89,7 +89,7 @@ export default async function RootLayout({
     console.error("Error loading layout settings:", error);
   }
 
-  const primaryColor = settings?.primaryColor || "#D4AF37";
+  const primaryColor = settings?.primaryColor || "#064E3B";
 
   // Language priority: explicit cookie choice (set by LanguageSwitcher) >
   // the logged-in user's saved preference > the admin's site-wide default.
