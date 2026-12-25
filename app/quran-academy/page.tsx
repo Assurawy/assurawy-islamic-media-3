@@ -73,7 +73,7 @@ export default function QuranAcademyPage() {
         {/* Background Decorative Pattern Overlay */}
         <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:16px_16px]" />
 
-        <div className="relative mx-auto max-w-6xl px-4 text-center">
+        <div className="lux-page relative mx-auto max-w-6xl px-4 text-center">
           <p className="font-display text-2xl text-[#C5A059] font-bold tracking-widest">
             بسم الله الرحمن الرحيم
           </p>
@@ -88,7 +88,7 @@ export default function QuranAcademyPage() {
           <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-white">
             Qur'an Academy & Classical Sciences
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300 font-light leading-relaxed">
+          <p className="lux-page mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300 font-light leading-relaxed">
             Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.
           </p>
 
@@ -118,13 +118,13 @@ export default function QuranAcademyPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-8">
+      <div className="lux-page mx-auto max-w-6xl px-4 pt-8">
         <QuranLearningPanel />
       </div>
 
       {/* 2. ACADEMY STATS */}
       <section className="border-b border-[#C5A059]/20 bg-white py-8 shadow-sm">
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="lux-page mx-auto max-w-6xl px-4">
           <div className="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
             <div className="border-r border-[#C5A059]/20 last:border-none">
               <p className="font-display text-3xl font-bold text-[#064E3B]">
@@ -153,7 +153,7 @@ export default function QuranAcademyPage() {
       </section>
 
       {/* 3. COURSES SECTION */}
-      <section id="courses" className="mx-auto max-w-6xl px-4 py-16">
+      <section id="courses" className="lux-page mx-auto max-w-6xl px-4 py-16">
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
             Academic Programs
@@ -185,7 +185,7 @@ export default function QuranAcademyPage() {
 
         {/* Course Cards Grid */}
         {error && (
-          <div role="alert" className="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+          <div role="alert" className="lux-page mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
             <span>{error}</span>
             <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="rounded-lg px-3 py-2 font-semibold underline underline-offset-2">
               Try again
@@ -254,7 +254,7 @@ export default function QuranAcademyPage() {
 
       {/* 4. WHY CHOOSE US */}
       <section className="bg-white py-16 border-t border-[#C5A059]/20">
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="lux-page mx-auto max-w-6xl px-4">
           <div className="text-center">
             <h2 className="font-display text-3xl font-bold text-[#064E3B]">
               Why Learn With Our Academy?
@@ -297,7 +297,7 @@ export default function QuranAcademyPage() {
 
       {/* 5. CALL TO ACTION FOOTER BANNER */}
       <section className="bg-[#064E3B] py-14 text-center text-white relative overflow-hidden">
-        <div className="relative mx-auto max-w-4xl px-4 space-y-4">
+        <div className="lux-page relative mx-auto max-w-4xl px-4 space-y-4">
           <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
             Begin Your Qur'anic Journey Today
           </h2>

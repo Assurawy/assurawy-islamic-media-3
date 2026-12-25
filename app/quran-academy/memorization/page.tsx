@@ -50,7 +50,7 @@ export default function MemorizationTrackerPage() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-14 md:px-8">
+    <section className="lux-page mx-auto max-w-5xl px-5 py-14 md:px-8">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy</p>
       <h1 className="mt-2 font-display text-3xl font-semibold text-deep">Memorization Tracker</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink/60">

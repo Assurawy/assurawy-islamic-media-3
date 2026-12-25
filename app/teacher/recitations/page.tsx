@@ -52,7 +52,7 @@ export default function TeacherRecitationsPage() {
   });
 
   return (
-    <div className="max-w-4xl">
+    <div className="lux-page max-w-4xl">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy</p>
       <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Recitation Review</h1>
 

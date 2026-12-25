@@ -37,7 +37,7 @@ export default function ProgramEnrollmentsPage({ params }: { params: { id: strin
   }, [params.id]);
 
   return (
-    <div>
+    <div className="lux-page">
       <Link href={`/admin/programs/${params.id}`} className="text-sm font-semibold text-emerald hover:underline">
         ← Back to Program
       </Link>

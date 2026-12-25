@@ -15,7 +15,7 @@ export default function LeaderboardPage() {
   }, []);
 
   return (
-    <section className="mx-auto max-w-3xl px-5 py-14 md:px-8">
+    <section className="lux-page mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Leaderboard</p>
       <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Top Learners</h1>
       <p className="mt-2 text-sm text-ink/60">

@@ -61,7 +61,7 @@ export default function AdminCertificatesPage() {
   }
 
   return (
-    <div className="space-y-8 p-1 sm:p-2">
+    <div className="lux-page space-y-8 p-1 sm:p-2">
       {/* Header Section */}
       <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
         <div>

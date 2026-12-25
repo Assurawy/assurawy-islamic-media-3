@@ -209,7 +209,7 @@ export default function ProgramBuilderPage({ params }: { params: { id: string } 
   const allProgramCourses = sortedLevels.flatMap((l) => l.programCourses.map((pc) => ({ ...pc, levelName: l.name })));
 
   return (
-    <div>
+    <div className="lux-page">
       <Link href="/admin/programs" className="text-sm font-semibold text-emerald hover:underline">
         ← All Programs
       </Link>
@@ -531,7 +531,7 @@ function PrerequisiteEditor({
 }) {
   const [picked, setPicked] = useState<string[]>(selected);
   return (
-    <div className="mt-3 rounded-lg border border-deep/10 bg-white p-3">
+    <div className="lux-page mt-3 rounded-lg border border-deep/10 bg-white p-3">
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink/40">
         Must complete before this course:
       </p>

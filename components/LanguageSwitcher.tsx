@@ -31,7 +31,7 @@ export default function LanguageSwitcher() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-36 overflow-hidden rounded-xl border border-deep/10 bg-white py-1 shadow-card animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute end-0 top-full z-30 mt-2 w-36 overflow-hidden rounded-xl border border-deep/10 bg-white py-1 shadow-card animate-in fade-in slide-in-from-top-1 duration-150">
           {SUPPORTED_LANGS.map((code) => (
             <button
               key={code}
@@ -39,7 +39,7 @@ export default function LanguageSwitcher() {
                 setLanguage(code);
                 setOpen(false);
               }}
-              className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition hover:bg-cream ${
+              className={`flex w-full items-center justify-between px-3 py-2 text-start text-sm transition hover:bg-cream ${
                 code === lang ? "font-semibold text-emerald" : "text-ink/70"
               }`}
             >

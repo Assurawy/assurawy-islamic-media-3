@@ -131,7 +131,7 @@ export default async function AnalyticsPage() {
   const data = await getAnalyticsData();
 
   return (
-    <div className="space-y-8 p-6">
+    <div className="lux-page space-y-8 p-6">
       {/* Header */}
       <div>
         <h1 className="font-display text-3xl font-semibold text-deep">

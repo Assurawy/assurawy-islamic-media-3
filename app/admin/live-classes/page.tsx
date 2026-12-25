@@ -14,7 +14,7 @@ export default async function LiveClassesPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="lux-page max-w-7xl mx-auto space-y-8">
 
       {/* Header */}
       <div className="bg-gradient-to-r from-[#1B2A4A] to-[#0B132B] rounded-2xl p-8 text-white border border-[#D4AF37]/30 shadow-lg">

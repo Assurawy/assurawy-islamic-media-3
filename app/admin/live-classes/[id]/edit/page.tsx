@@ -106,7 +106,7 @@ export default function EditLiveClassPage() {
   }
 
   return (
-    <div className="max-w-2xl">
+    <div className="lux-page max-w-2xl">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">
         Live Class Management
       </p>

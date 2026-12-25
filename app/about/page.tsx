@@ -36,7 +36,7 @@ export default function AboutPage() {
       <section className="relative overflow-hidden bg-[#1B2A4A] py-20 text-white">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:16px_16px]" />
 
-        <div className="relative mx-auto max-w-5xl px-4 text-center">
+        <div className="lux-page relative mx-auto max-w-5xl px-4 text-center">
           <p className="font-serif text-xl text-[#D4AF37] font-bold tracking-widest">
             بسم الله الرحمن الرحيم
           </p>
@@ -52,14 +52,14 @@ export default function AboutPage() {
           <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-white">
             About Our Academy & Mission
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
+          <p className="lux-page mx-auto mt-4 max-w-2xl text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
             Dedicated to spreading authentic Islamic knowledge, Qur'anic recitation, and sound classical sciences with modern learning technology.
           </p>
         </div>
       </section>
 
       {/* 2. MISSION & VISION SECTION */}
-      <section className="mx-auto max-w-5xl px-4 py-16">
+      <section className="lux-page mx-auto max-w-5xl px-4 py-16">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           {/* Mission Card */}
           <div className="rounded-2xl border border-[#D4AF37]/30 bg-white p-8 shadow-sm hover:border-[#D4AF37] transition">
@@ -91,7 +91,7 @@ export default function AboutPage() {
 
       {/* 3. CORE VALUES */}
       <section className="bg-white py-16 border-y border-[#D4AF37]/20">
-        <div className="mx-auto max-w-5xl px-4">
+        <div className="lux-page mx-auto max-w-5xl px-4">
           <div className="text-center space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
               Guiding Principles
@@ -124,7 +124,7 @@ export default function AboutPage() {
 
       {/* 4. CALL TO ACTION BANNER */}
       <section className="bg-[#1B2A4A] py-14 text-center text-white">
-        <div className="mx-auto max-w-3xl px-4 space-y-4">
+        <div className="lux-page mx-auto max-w-3xl px-4 space-y-4">
           <h2 className="font-serif text-3xl font-bold text-white">
             Join Our Learning Community Today
           </h2>

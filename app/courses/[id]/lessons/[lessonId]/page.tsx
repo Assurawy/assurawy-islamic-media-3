@@ -166,7 +166,7 @@ export default function LessonPlayerPage() {
 
   if (error && !lesson) {
     return (
-      <section className="mx-auto max-w-3xl px-5 py-20 text-center">
+      <section className="lux-page mx-auto max-w-3xl px-5 py-20 text-center">
         <p className="text-4xl">🔒</p>
         <p className="mt-4 text-ink/70">{error}</p>
         <Link href={`/courses/${courseId}`} className="mt-6 inline-block text-sm font-semibold text-emerald hover:text-deep">
@@ -176,12 +176,12 @@ export default function LessonPlayerPage() {
     );
   }
   if (!lesson) {
-    return <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6"><div aria-busy="true" aria-label="Loading lesson" className="premium-card space-y-5 p-6"><div className="luxury-skeleton h-4 w-28 rounded" /><div className="luxury-skeleton h-8 w-2/3 rounded" /><div className="luxury-skeleton aspect-video w-full rounded-2xl" /><div className="luxury-skeleton h-4 w-full rounded" /><div className="luxury-skeleton h-4 w-4/5 rounded" /></div></section>;
+    return <section className="lux-page mx-auto max-w-5xl px-4 py-12 sm:px-6"><div aria-busy="true" aria-label="Loading lesson" className="premium-card space-y-5 p-6"><div className="luxury-skeleton h-4 w-28 rounded" /><div className="luxury-skeleton h-8 w-2/3 rounded" /><div className="luxury-skeleton aspect-video w-full rounded-2xl" /><div className="luxury-skeleton h-4 w-full rounded" /><div className="luxury-skeleton h-4 w-4/5 rounded" /></div></section>;
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-      <div className="mx-auto max-w-5xl">
+    <section className="lux-page mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+      <div className="lux-page mx-auto max-w-5xl">
       <Link href={`/courses/${courseId}`} className="text-xs font-semibold text-emerald hover:text-deep">
         ← Back to {courseTitle}
       </Link>

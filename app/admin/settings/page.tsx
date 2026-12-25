@@ -177,7 +177,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-8 p-6 max-w-5xl mx-auto">
+    <div className="lux-page space-y-8 p-6 max-w-5xl mx-auto">
       {/* Header */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>

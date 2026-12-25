@@ -81,7 +81,7 @@ export default function NotificationCenterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="lux-page mx-auto max-w-2xl">
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Bell className="h-6 w-6 text-emerald" />

@@ -72,7 +72,7 @@ export default function AdminArticlesPage() {
   }
 
   return (
-    <div className="max-w-4xl">
+    <div className="lux-page max-w-4xl">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Content</p>

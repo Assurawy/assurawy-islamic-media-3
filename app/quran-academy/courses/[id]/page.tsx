@@ -153,7 +153,7 @@ export default function CourseDetailPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1B2A4A] py-10 px-4 sm:px-8">
-      <div className="mx-auto max-w-4xl space-y-8">
+      <div className="lux-page mx-auto max-w-4xl space-y-8">
         {/* Navigation Breadcrumb */}
         <Link
           href="/quran-academy"

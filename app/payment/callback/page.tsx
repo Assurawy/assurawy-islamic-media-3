@@ -20,7 +20,7 @@ function PaymentCallbackContent() {
   }, [reference]);
 
   return (
-    <div className="w-full rounded-xl2 border border-deep/10 bg-white p-8 text-center shadow-card">
+    <div className="lux-page w-full rounded-xl2 border border-deep/10 bg-white p-8 text-center shadow-card">
       {!reference && (
         <p className="text-sm text-red-600">No payment reference was provided.</p>
       )}
@@ -67,7 +67,7 @@ function PaymentCallbackContent() {
 
 export default function PaymentCallbackPage() {
   return (
-    <section className="mx-auto flex min-h-[60vh] max-w-md items-center px-5 py-16 md:px-8">
+    <section className="lux-page mx-auto flex min-h-[60vh] max-w-md items-center px-5 py-16 md:px-8">
       <Suspense
         fallback={
           <div className="w-full rounded-xl2 border border-deep/10 bg-white p-8 text-center shadow-card">

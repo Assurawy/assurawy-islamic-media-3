@@ -28,7 +28,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
 
   if (enrollments.length === 0) {
     return (
-      <section className="mx-auto max-w-2xl px-5 py-16 text-center md:px-8">
+      <section className="lux-page mx-auto max-w-2xl px-5 py-16 text-center md:px-8">
         <p className="text-5xl">🎓</p>
         <h1 className="mt-4 font-display text-2xl font-semibold text-deep">
           Your Academic Journey starts here
@@ -59,7 +59,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
   const statusInfo = programStatus ? STATUS_BADGE[programStatus] : null;
 
   return (
-    <section className="mx-auto max-w-3xl px-5 py-10 md:px-8">
+    <section className="lux-page mx-auto max-w-3xl px-5 py-10 md:px-8">
       {/* Program switcher — only shown if enrolled in more than one */}
       {enrollments.length > 1 && (
         <div className="mb-6 flex flex-wrap gap-2">

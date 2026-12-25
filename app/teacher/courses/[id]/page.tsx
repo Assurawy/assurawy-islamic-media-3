@@ -150,7 +150,7 @@ export default function CourseManagePage() {
   if (!course) return <p className="text-sm text-ink/50">Loading...</p>;
 
   return (
-    <div>
+    <div className="lux-page">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">
@@ -318,7 +318,7 @@ function ModuleCard({
   }
 
   return (
-    <div className="rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
+    <div className="lux-page rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-semibold text-deep">
           {m.order}. {m.title}
@@ -491,7 +491,7 @@ function LessonRow({
   }
 
   return (
-    <div className="rounded-lg border border-deep/10 bg-cream/40 p-4">
+    <div className="lux-page rounded-lg border border-deep/10 bg-cream/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           onClick={() => setExpanded(!expanded)}

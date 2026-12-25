@@ -151,7 +151,7 @@ export default function QuizBuilderPage() {
   if (loading) return <p className="text-sm text-ink/50">Loading...</p>;
 
   return (
-    <div>
+    <div className="lux-page">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">
         {quizId ? "Edit Quiz" : "New Quiz"}
       </p>

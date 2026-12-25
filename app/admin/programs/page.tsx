@@ -101,7 +101,7 @@ export default function AdminProgramsPage() {
   }
 
   return (
-    <div>
+    <div className="lux-page">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Admin</p>

@@ -1,5 +1,8 @@
 "use client";
 
+import { useLanguage } from "@/contexts/LanguageContext";
+import { tn } from "@/lib/nav-i18n";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -29,6 +32,7 @@ export default function Sidebar({
   userName,
 }: SidebarProps) {
   const pathname = usePathname();
+  const { lang } = useLanguage();
   const [open, setOpen] = useState(false);
 
   // Close the mobile drawer automatically whenever the route changes.
@@ -77,7 +81,7 @@ export default function Sidebar({
                   {item.icon}
                 </span>
               )}
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{tn(item.label, lang)}</span>
             </Link>
           );
         })}
@@ -115,7 +119,7 @@ export default function Sidebar({
             onClick={() => setOpen(false)}
             className="animate-in fade-in duration-150 absolute inset-0 bg-deep/40 backdrop-blur-sm"
           />
-          <aside className="animate-in slide-in-from-top-1 duration-150 luxury-sidebar-drawer absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col justify-between bg-[#102d27] p-5 shadow-2xl">
+          <aside className="animate-in slide-in-from-top-1 duration-150 luxury-sidebar-drawer absolute inset-y-0 start-0 flex w-72 max-w-[80vw] flex-col justify-between bg-[#102d27] p-5 shadow-2xl">
             <div>{navContent}</div>
             <button
               onClick={() => setOpen(false)}
@@ -129,7 +133,7 @@ export default function Sidebar({
       )}
 
       {/* Static sidebar — desktop only */}
-      <aside className="luxury-sidebar hidden w-64 min-h-screen shrink-0 border-r p-5 lg:flex lg:flex-col lg:justify-between">
+      <aside className="luxury-sidebar hidden w-64 min-h-screen shrink-0 border-e p-5 lg:flex lg:flex-col lg:justify-between">
         <div>{navContent}</div>
       </aside>
     </>

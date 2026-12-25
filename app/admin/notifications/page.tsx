@@ -118,7 +118,7 @@ export default function AdminNotificationsPage() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className="lux-page max-w-3xl">
       <h1 className="mb-1 font-display text-2xl font-bold text-deep">Notifications</h1>
       <p className="mb-6 text-sm text-ink/50">Send or schedule a notification to students — in-app and push.</p>
 

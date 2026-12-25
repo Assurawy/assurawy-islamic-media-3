@@ -37,7 +37,7 @@ export default async function ProgramDetailPage({ params }: { params: { id: stri
   return (
     <>
       <section className="bg-deep py-16 text-cream">
-        <div className="mx-auto max-w-5xl px-5 md:px-8">
+        <div className="lux-page mx-auto max-w-5xl px-5 md:px-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Academic Program</p>
           <h1 className="mt-3 font-display text-4xl font-semibold">{program.name}</h1>
           {program.shortDescription && <p className="mt-4 max-w-2xl text-cream/80">{program.shortDescription}</p>}
@@ -56,7 +56,7 @@ export default async function ProgramDetailPage({ params }: { params: { id: stri
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-5 py-16 md:px-8">
+      <section className="lux-page mx-auto max-w-5xl px-5 py-16 md:px-8">
         {program.description && (
           <p className="mb-10 max-w-3xl text-sm leading-relaxed text-ink/75">{program.description}</p>
         )}

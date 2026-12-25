@@ -237,7 +237,7 @@ export default function StudentProfile() {
 
   return (
     <div className={`profile-luxury min-h-screen transition-colors duration-200 ${settings.darkMode ? "profile-dark bg-slate-900 text-slate-100" : "bg-cream text-deep"} py-10 px-4 sm:px-6 lg:px-8 pb-24`}>
-      <div className="mx-auto max-w-5xl space-y-7 sm:space-y-9">
+      <div className="lux-page mx-auto max-w-5xl space-y-7 sm:space-y-9">
         
         {/* Navigation Tabs */}
         <div className="flex gap-2 overflow-x-auto border-b border-deep/10 pb-1">

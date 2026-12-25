@@ -38,7 +38,7 @@ export default function TeacherCoursesPage() {
   }
 
   return (
-    <div>
+    <div className="lux-page">
       <div className="relative overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-xl shadow-deep/10 sm:p-8">
         <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border border-gold/15" />
         <div className="pointer-events-none absolute -right-4 -top-8 h-32 w-32 rounded-full border border-gold/10" />

@@ -10,7 +10,7 @@ export default async function SavedLessonsPage() {
   if (!session) redirect("/login?next=/dashboard/bookmarks");
 
   return (
-    <section className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+    <section className="lux-page mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <div className="rounded-2xl border border-gold/20 bg-gradient-to-br from-deep via-deep to-emerald p-6 text-cream shadow-card sm:p-8">
         <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Your personal library</p>
         <h1 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">Saved lessons & study notes</h1>

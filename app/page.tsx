@@ -97,7 +97,7 @@ export default async function HomePage() {
           </svg>
         </div>
         <div className="pointer-events-none absolute -right-24 -top-32 -z-10 h-[28rem] w-[28rem] rounded-full border border-[#C5A059]/20 shadow-[0_0_0_36px_rgba(197,160,89,0.035),0_0_0_72px_rgba(197,160,89,0.025)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+        <div className="lux-page mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
           <div className="max-w-3xl">
             <p className="font-arabic text-2xl text-[#E7C98D] md:text-3xl" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
             <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D9BD82]">Assurawy Islamic Media · Online Academy</p>
@@ -122,7 +122,7 @@ export default async function HomePage() {
       </section>
 
       {/* ACADEMY BENTO */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20">
+      <section className="lux-page mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20">
         <div className="mb-8 max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A98543]">A clear path to beneficial knowledge</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#1C1917] md:text-4xl">Learn with clarity and consistency</h2>
@@ -151,7 +151,7 @@ export default async function HomePage() {
       </section>
 
       {/* FEATURED COURSES */}
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
+      <section className="lux-page mx-auto max-w-7xl px-5 py-20 md:px-8">
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
@@ -178,7 +178,7 @@ export default async function HomePage() {
 
       {/* WHY CHOOSE US */}
       <section className="bg-[#0b241f] py-20 border-y border-[#D4AF37]/10">
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="lux-page mx-auto max-w-7xl px-5 md:px-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
             Why Assurawy
           </p>
@@ -202,7 +202,7 @@ export default async function HomePage() {
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
+      <section className="lux-page mx-auto max-w-7xl px-5 py-20 md:px-8">
         <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
           Student Voices
         </p>
@@ -224,7 +224,7 @@ export default async function HomePage() {
 
       {/* LATEST ARTICLES */}
       <section className="bg-[#0b241f] py-20 border-t border-[#D4AF37]/10">
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="lux-page mx-auto max-w-7xl px-5 md:px-8">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
@@ -260,7 +260,7 @@ export default async function HomePage() {
 
       {/* CALL TO ACTION */}
       <section className="bg-gradient-to-br from-[#0b241f] via-[#123d31] to-[#0b241f] py-20 text-center border-t border-[#D4AF37]/20">
-        <div className="mx-auto max-w-3xl px-5 md:px-8">
+        <div className="lux-page mx-auto max-w-3xl px-5 md:px-8">
           <h2 className="font-serif text-3xl font-bold text-white md:text-4xl">
             Ready to Begin Your Journey of Islamic Knowledge?
           </h2>

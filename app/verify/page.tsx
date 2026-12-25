@@ -24,7 +24,7 @@ export default function VerifyPage() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl px-5 py-16 md:px-8">
+    <section className="lux-page mx-auto max-w-2xl px-5 py-16 md:px-8">
       <div className="text-center">
         <p className="font-arabic text-lg text-gold/80">تحقق من الشهادة</p>
         <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-gold">Verify a Certificate</p>

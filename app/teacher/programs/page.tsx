@@ -60,7 +60,7 @@ export default async function TeacherProgramsPage() {
   }
 
   return (
-    <div>
+    <div className="lux-page">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Teacher</p>
       <h1 className="mt-1 font-display text-3xl font-semibold text-deep">My Programs</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink/60">

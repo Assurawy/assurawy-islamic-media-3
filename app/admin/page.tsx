@@ -74,7 +74,7 @@ export default function AdminOverviewPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7 px-3 py-6 sm:space-y-9 sm:px-5 sm:py-8 lg:px-8">
+    <div className="lux-page mx-auto max-w-7xl space-y-7 px-3 py-6 sm:space-y-9 sm:px-5 sm:py-8 lg:px-8">
       {/* 1. HERO HEADER */}
       <HeroHeader />
 

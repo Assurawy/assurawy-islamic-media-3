@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { ta } from "@/lib/auth-i18n";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
@@ -14,6 +17,8 @@ function safeNextPath(next: string | null): string | null {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { lang } = useLanguage();
+  const a = (text: string) => ta(text, lang);
 
   const [mounted, setMounted] = useState(false);
   const [email, setEmail] = useState("");
@@ -43,7 +48,7 @@ function LoginForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || data.message || "Invalid email or password. Please try again.");
+        setError(a(data.error || data.message || "") || a("Invalid email or password. Please try again."));
         return;
       }
 
@@ -62,7 +67,7 @@ if (nextPath) {
 
 router.refresh();
     } catch (err) {
-      setError("An unexpected error occurred. Please check your connection.");
+      setError(a("An unexpected error occurred. Please check your connection."));
     } finally {
       setLoading(false);
     }
@@ -71,7 +76,7 @@ router.refresh();
   if (!mounted) {
     return (
       <div className="w-full max-w-md rounded-3xl border border-deep/10 bg-white p-8 text-center text-sm font-medium text-deep shadow-2xl">
-        Loading...
+        {a("Loading...")}
       </div>
     );
   }
@@ -98,14 +103,15 @@ router.refresh();
           />
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-cream">
-          Welcome Back
+          {a("Welcome Back")}
         </h1>
         <p className="mt-1 text-xs text-cream/70">
-          Sign in to access your Islamic Media & Academy portal
+          {a("Sign in to access your Islamic Media & Academy portal")}
         </p>
       </div>
 
       <div className="luxury-auth-content px-6 pb-7 sm:px-10 sm:pb-9">
+      <div className="flex justify-end pt-4"><LanguageSwitcher /></div>
 
       {/* Error Alert Banner */}
       {error && (
@@ -122,7 +128,7 @@ router.refresh();
         {/* Email Field */}
         <div>
           <label className="block text-xs font-semibold text-deep mb-1.5">
-            Email Address
+            {a("Email Address")}
           </label>
           <input
             type="email"
@@ -138,13 +144,13 @@ router.refresh();
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-xs font-semibold text-deep">
-              Password
+              {a("Password")}
             </label>
             <Link
               href="/forgot-password"
               className="text-xs font-semibold text-[#C5A059] hover:underline"
             >
-              Forgot password?
+              {a("Forgot password?")}
             </Link>
           </div>
           <div className="relative">
@@ -154,14 +160,14 @@ router.refresh();
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="min-h-12 w-full rounded-xl border border-deep/10 bg-cream/55 px-4 py-3 pr-12 text-sm text-deep placeholder:text-ink/40 transition focus:border-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/15"
+              className="min-h-12 w-full rounded-xl border border-deep/10 bg-cream/55 px-4 py-3 pe-12 text-sm text-deep placeholder:text-ink/40 transition focus:border-gold focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold/15"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-emerald transition hover:bg-emerald/10"
+              className="absolute end-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-emerald transition hover:bg-emerald/10"
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? a("Hide") : a("Show")}
             </button>
           </div>
         </div>
@@ -174,7 +180,7 @@ router.refresh();
             className="h-4 w-4 rounded border-deep/20 text-[#D4AF37] focus:ring-[#D4AF37]"
           />
           <label htmlFor="remember" className="text-xs text-ink/70 font-medium cursor-pointer">
-            Remember this device
+            {a("Remember this device")}
           </label>
         </div>
 
@@ -187,7 +193,7 @@ router.refresh();
           {loading ? (
             <span className="inline-flex items-center gap-2">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Signing in...
+              {a("Signing in...")}
             </span>
           ) : (
             "Sign In"
@@ -198,12 +204,12 @@ router.refresh();
       {/* Footer / Register Link */}
       <div className="mt-6 border-t border-deep/10 pt-4 text-center">
         <p className="text-xs text-ink/60">
-          Don't have an account?{" "}
+          {a("Don't have an account?")}{" "}
           <Link
             href="/register"
             className="font-semibold text-[#C5A059] hover:underline"
           >
-            Create an account
+            {a("Create an account")}
           </Link>
         </p>
       </div>

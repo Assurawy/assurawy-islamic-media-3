@@ -1,5 +1,8 @@
 "use client";
 
+import { useLanguage } from "@/contexts/LanguageContext";
+import { tn } from "@/lib/nav-i18n";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -28,6 +31,7 @@ const TABS = [
 export default function DashboardMobileNav() {
   const pathname = usePathname();
   const [unreadCount, setUnreadCount] = useState(0);
+  const { lang } = useLanguage();
 
   useEffect(() => {
     fetch("/api/notifications?take=1")
@@ -57,12 +61,12 @@ export default function DashboardMobileNav() {
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 2} />
                 {href === "/dashboard/notifications" && unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gold text-[8px] font-bold text-white">
+                  <span className="absolute -end-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gold text-[8px] font-bold text-white">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </span>
-              <span className={active ? "text-emerald" : "text-ink/40"}>{label}</span>
+              <span className={active ? "text-emerald" : "text-ink/40"}>{tn(label, lang)}</span>
             </Link>
           );
         })}

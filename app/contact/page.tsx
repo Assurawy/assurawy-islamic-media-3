@@ -8,7 +8,7 @@ export default function ContactPage() {
   return (
     <>
       <section className="bg-deep py-16 text-cream">
-        <div className="mx-auto max-w-3xl px-5 text-center md:px-8">
+        <div className="lux-page mx-auto max-w-3xl px-5 text-center md:px-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Contact</p>
           <h1 className="mt-3 font-display text-4xl font-semibold">Get in Touch</h1>
           <p className="mx-auto mt-4 max-w-xl text-cream/80">
@@ -17,7 +17,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-10 px-5 py-16 md:grid-cols-2 md:px-8">
+      <section className="lux-page mx-auto grid max-w-5xl gap-10 px-5 py-16 md:grid-cols-2 md:px-8">
         <div>
           <h2 className="font-display text-2xl font-semibold text-deep">Reach Us Directly</h2>
           <ul className="mt-5 space-y-4 text-sm text-ink/75">

@@ -1,10 +1,10 @@
+import T from "@/components/dashboard/T";
 import Link from "next/link";
 import { BookOpen, CheckCircle2, Award, GraduationCap, BookMarked, Mic, Bell } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import GamificationPanel from "@/components/dashboard/GamificationPanel";
 import LearningGoalCard from "@/components/dashboard/LearningGoalCard";
-import IslamicPattern from "@/components/IslamicPattern";
 import DashboardUserMenu from "@/components/dashboard/DashboardUserMenu";
 import LiveClassesWidget from "@/components/LiveClassesWidget"; // 👈 Sabon Widget din Live Class
 import { StatCard, SectionHeader, HeroCard, HeroProgressBar } from "@/components/dashboard/UI";
@@ -126,11 +126,11 @@ export default async function DashboardPage() {
   const primaryProgram = programEnrollments[0];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 md:px-8">
+    <section className="lux-page mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 md:px-8">
       {/* HEADER */}
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-5 flex items-center justify-between gap-3 rounded-3xl border border-gold/25 bg-white p-4 sm:p-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold">Student Dashboard</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold"><T k="Student Dashboard" /></p>
           <p className="text-sm text-ink/50">Assurawy Islamic Media</p>
         </div>
         <div className="flex items-center gap-2">
@@ -146,7 +146,6 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <IslamicPattern className="mb-6" />
 
       {/* WELCOME / PROGRESS HERO — real data only, no invented AI advisor */}
       <HeroCard
@@ -172,8 +171,28 @@ export default async function DashboardPage() {
         )}
       </HeroCard>
 
+      {/* QUICK ACTIONS */}
+      <nav className="mt-4 grid grid-cols-4 gap-2 sm:gap-4">
+        <Link href="/dashboard/roadmap" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><GraduationCap className="h-5 w-5" /></span>
+          <T k="My Journey" />
+        </Link>
+        <Link href="/quran-academy/memorization" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><BookMarked className="h-5 w-5" /></span>
+          <T k="Memorization" />
+        </Link>
+        <Link href="/quran-academy/recitation" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><BookOpen className="h-5 w-5" /></span>
+          <T k="Recitation" />
+        </Link>
+        <Link href="/dashboard/notifications" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><Bell className="h-5 w-5" /></span>
+          <T k="Notifications" />
+        </Link>
+      </nav>
+
       {/* QUICK STATS — real, existing dashboard values only */}
-      <div className="-mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Enrolled Courses" value={courses.length} icon={<BookOpen className="h-4 w-4" />} />
         <StatCard label="Lessons Completed" value={totalLessonsCompleted} icon={<CheckCircle2 className="h-4 w-4" />} />
         <StatCard label="Certificates Earned" value={certificates.length} icon={<Award className="h-4 w-4" />} />

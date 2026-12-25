@@ -72,7 +72,7 @@ export default function AdminTeachersPage() {
   }
 
   return (
-    <div>
+    <div className="lux-page">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Admin</p>
       <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Teachers</h1>
 

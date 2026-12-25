@@ -25,7 +25,7 @@ export default function TeacherOverviewPage() {
   const published = courses?.filter((c) => c.published).length ?? 0;
 
   return (
-    <div className="space-y-7 sm:space-y-9">
+    <div className="lux-page space-y-7 sm:space-y-9">
       <HeroCard eyebrow="Teacher" greeting="Your Teaching Overview">
         <p className="text-sm text-cream/80">
           Manage your courses, track enrollment, and review student progress.
