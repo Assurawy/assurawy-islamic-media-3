@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getDictionary, type Lang } from "@/lib/i18n";
 
 const W: Record<string, Record<string, string>> = {
   "Student Dashboard": { ha: "Shafin Ɗalibi", ar: "لوحة الطالب" },
@@ -277,7 +278,12 @@ const W: Record<string, Record<string, string>> = {
   "Monospace": {"ha":"Rubutu mai daidaitaccen faɗi","ar":"خط أحادي المسافة"},
 };
 
+export function translateT(k: string, lang: Lang): string {
+  const dictionary = getDictionary(lang);
+  return W[k]?.[lang] ?? dictionary[k] ?? k;
+}
+
 export default function T({ k }: { k: string }) {
-  const { lang, t } = useLanguage();
-  return <>{W[k]?.[lang] ?? t(k)}</>;
+  const { lang } = useLanguage();
+  return <>{translateT(k, lang)}</>;
 }
