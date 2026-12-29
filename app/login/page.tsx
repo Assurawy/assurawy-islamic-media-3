@@ -196,7 +196,7 @@ router.refresh();
               {a("Signing in...")}
             </span>
           ) : (
-            {a("Sign In")}
+            a("Sign In")
           )}
         </button>
       </form>
