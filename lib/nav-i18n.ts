@@ -29,6 +29,14 @@ const NAV: Record<string, Partial<Record<Lang, string>>> = {
   "Teachers": { ha: "Malamai", ar: "المعلمون" },
   "Dashboard": { ha: "Shafin Gudanarwa", ar: "لوحة التحكم" },
   "Calendar": { ha: "Kalanda", ar: "التقويم" },
+  "Menu": { ha: "Menu", ar: "القائمة" },
+  "Close": { ha: "Rufe", ar: "إغلاق" },
+  "Admin": { ha: "Mai Gudanarwa", ar: "المسؤول" },
+  "Teacher": { ha: "Malami", ar: "المعلم" },
+  "Student": { ha: "Ɗalibi", ar: "الطالب" },
+  "portal": { ha: "dandali", ar: "بوابة" },
+  "Open admin navigation": { ha: "Buɗe menu na gudanarwa", ar: "فتح قائمة الإدارة" },
+  "Close menu": { ha: "Rufe menu", ar: "إغلاق القائمة" },
 };
 
 export function tn(label: string, lang: Lang): string {

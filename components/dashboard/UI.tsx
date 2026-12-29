@@ -12,7 +12,7 @@ export function StatCard({
   return (
     <div className="premium-card stat-card min-w-[9.5rem] shrink-0 rounded-2xl border border-deep/10 border-t-[3px] border-t-gold bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:min-w-0 sm:p-6">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-ink/55">{label}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-ink/55"><T k={label} /></p>
         {icon && (
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald/10 text-emerald">
             {icon}
@@ -20,7 +20,7 @@ export function StatCard({
         )}
       </div>
       <p className="mt-3 font-display text-3xl font-semibold tracking-tight text-deep sm:text-4xl">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink/45"><T k={hint} /></p>}
     </div>
   );
 }
@@ -70,9 +70,9 @@ export function SectionHeader({
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold"><T k={eyebrow} /></p>
         )}
-        <h2 className="font-display text-xl font-semibold text-deep">{title}</h2>
+        <h2 className="font-display text-xl font-semibold text-deep"><T k={title} /></h2>
       </div>
       {action && actionHref && (
         <a href={actionHref} className="focus-ring text-sm font-semibold text-emerald hover:text-deep">
@@ -143,7 +143,7 @@ export function HeroProgressBar({ percent, label }: { percent: number; label?: s
     <div>
       {label && (
         <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-cream/80">
-          <span>{label}</span>
+          <span><T k={label} /></span>
           <span>{clamped}%</span>
         </div>
       )}
