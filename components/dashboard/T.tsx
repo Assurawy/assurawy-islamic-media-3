@@ -237,6 +237,12 @@ const W: Record<string, Record<string, string>> = {
   "Payment not completed": { ha: "Ba a kammala biyan kuɗi ba", ar: "لم يكتمل الدفع" },
   "Could not mark lesson complete.": { ha: "Ba a iya yiwa darasin alamar kammalawa ba.", ar: "تعذّر تحديد الدرس كمكتمل." },
   "Could not submit quiz.": { ha: "Ba a iya aika jarabawar ba.", ar: "تعذّر إرسال الاختبار." },
+  "Could not load the Mushaf.": { ha: "Ba a iya ɗauko Mushafi ba.", ar: "تعذّر تحميل المصحف." },
+  "No courses assigned yet.": { ha: "Ba a sanya kwas ba tukuna.", ar: "لم يتم تعيين دورات بعد." },
+  "No other courses in this program yet.": { ha: "Babu wasu kwas a wannan shiri tukuna.", ar: "لا توجد دورات أخرى في هذا البرنامج بعد." },
+  "Could not delete level.": { ha: "Ba a iya goge matakin ba.", ar: "تعذّر حذف المستوى." },
+  "Could not assign course.": { ha: "Ba a iya sanya kwas ɗin ba.", ar: "تعذّر تعيين الدورة." },
+  "Loading…": { ha: "Ana lodawa…", ar: "جارٍ التحميل…" },
 };
 
 export default function T({ k }: { k: string }) {
