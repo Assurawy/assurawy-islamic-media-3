@@ -13,7 +13,9 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
   siteName: string; tagline: string; logoUrl: string; links: NavLink[];
 }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);\n  useEffect(() => { document.body.style.overflow = mobileOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [mobileOpen]);\n  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => { document.body.style.overflow = mobileOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [mobileOpen]);
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
   return (

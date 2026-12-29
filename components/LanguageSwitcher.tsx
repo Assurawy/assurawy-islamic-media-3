@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { SUPPORTED_LANGS, LANG_LABELS } from "@/lib/i18n";\nimport { Globe } from "lucide-react";
+import { SUPPORTED_LANGS, LANG_LABELS } from "@/lib/i18n";
+import { Globe } from "lucide-react";
 
 export default function LanguageSwitcher() {
   const { lang, setLanguage, changing } = useLanguage();
