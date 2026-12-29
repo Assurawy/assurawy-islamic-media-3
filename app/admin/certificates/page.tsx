@@ -1,5 +1,7 @@
 "use client";
 import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { ta } from "@/lib/auth-i18n";
 
 import { useEffect, useState } from "react";
 export const dynamic = 'force-dynamic';
@@ -12,6 +14,8 @@ type Certificate = {
 };
 
 export default function AdminCertificatesPage() {
+  const { lang } = useLanguage();
+  const a = (text: string) => ta(text, lang);
   const [certs, setCerts] = useState<Certificate[] | null>(null);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
@@ -50,12 +54,12 @@ export default function AdminCertificatesPage() {
         method: "DELETE",
       });
       if (!res.ok) {
-        alert("Failed to revoke certificate. Please try again.");
+        alert(a("Failed to revoke certificate. Please try again."));
         return;
       }
       await load(q);
     } catch (err) {
-      alert("An error occurred while revoking the certificate.");
+      alert(a("An error occurred while revoking the certificate."));
     } finally {
       setBusyId(null);
     }
@@ -84,19 +88,19 @@ export default function AdminCertificatesPage() {
       {/* Quick Stats Overview */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-deep/10 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-ink/50">Total Certificates</p>
+          <p className="text-xs font-medium text-ink/50"><T k="Total Certificates" /></p>
           <p className="mt-1 text-2xl font-bold text-deep">
             {certs ? certs.length : "—"}
           </p>
         </div>
         <div className="rounded-xl border border-deep/10 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-ink/50">Status</p>
+          <p className="text-xs font-medium text-ink/50"><T k="Status" /></p>
           <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Active System
           </span>
         </div>
         <div className="rounded-xl border border-deep/10 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-ink/50">Filtered Results</p>
+          <p className="text-xs font-medium text-ink/50"><T k="Filtered Results" /></p>
           <p className="mt-1 text-2xl font-bold text-deep">
             {q ? (certs ? certs.length : 0) : "All"}
           </p>
@@ -130,7 +134,7 @@ export default function AdminCertificatesPage() {
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by student name, email, course, or ID..."
+              placeholder={translateT("Search by student name, email, course, or ID...", lang)}
               className="w-full rounded-lg border border-deep/15 bg-slate-50/50 pl-10 pr-9 py-2.5 text-sm text-deep transition-colors placeholder:text-ink/40 focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/20"
             />
             {q && (
@@ -244,14 +248,14 @@ export default function AdminCertificatesPage() {
                               d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                             />
                           </svg>
-                          Download
+                          <T k="Download" />
                         </a>
                         <button
                           disabled={busyId === c.id}
                           onClick={() => revoke(c)}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50/50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
                         >
-                          {busyId === c.id ? "Revoking..." : "Revoke"}
+                          {busyId === c.id ? <T k="Revoking..." /> : <T k="Revoke" />}
                         </button>
                       </div>
                     </td>
@@ -265,7 +269,7 @@ export default function AdminCertificatesPage() {
                         📄
                       </div>
                       <p className="mt-3 text-sm font-semibold text-deep">
-                        No certificates found
+                        <T k="No certificates found" />
                       </p>
                       <p className="mt-1 text-xs text-ink/50">
                         Try adjusting your search terms or view all certificates.

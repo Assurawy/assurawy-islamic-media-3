@@ -264,6 +264,7 @@ const W: Record<string, Record<string, string>> = {
   "memorised progress": { ha: "ci gaban haddacewa", ar: "تقدم الحفظ" },
   "Alerts on this device, even when the app isn't open.": { ha: "Sanarwa a wannan na'ura ko da manhajar ba ta buɗe ba.", ar: "تنبيهات على هذا الجهاز حتى عندما لا يكون التطبيق مفتوحاً." },
   "e.g. Introduction to Tafseer": { ha: "Misali: Gabatarwa ga Tafsiri", ar: "مثال: مقدمة في التفسير" },
+  "Revoking...": { ha: "Ana soke…", ar: "جارٍ الإلغاء…" },
 };
 
 export default function T({ k }: { k: string }) {
