@@ -9,6 +9,9 @@ type Recitation = {
   surah: string;
   ayahRange: string;
   feedback: string | null;
+  riwayah: string;
+  reviewStatus: string;
+  notes: { id: string; body: string; audioSecond: number | null; createdAt: string; author?: { name: string } }[];
   submittedAt: string;
   student: { id: string; name: string; email: string };
 };
@@ -19,6 +22,8 @@ export default function TeacherRecitationsPage() {
   const [filter, setFilter] = useState<"pending" | "reviewed" | "all">("pending");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [audioSecond, setAudioSecond] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
 
   async function load() {
     setLoading(true);
@@ -36,13 +41,19 @@ export default function TeacherRecitationsPage() {
     const feedback = (drafts[id] || "").trim();
     if (!feedback) return;
     setSavingId(id);
-    await fetch(`/api/teacher/recitations/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ feedback }),
-    });
-    setSavingId(null);
-    load();
+    setError("");
+    try {
+      const rawSecond = audioSecond[id]?.trim();
+      const response = await fetch(`/api/teacher/recitations/${id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ feedback, audioSecond: rawSecond ? Number(rawSecond) : null }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Could not save feedback.");
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not save feedback.");
+    } finally { setSavingId(null); }
   }
 
   const filtered = recitations.filter((r) => {
@@ -70,6 +81,7 @@ export default function TeacherRecitationsPage() {
         ))}
       </div>
 
+      {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <div className="mt-6 space-y-4">
         {loading ? (
           <p className="text-sm text-ink/50">Loading…</p>
@@ -97,8 +109,10 @@ export default function TeacherRecitationsPage() {
                 </span>
               </div>
 
+              <p className="mt-1 text-xs text-ink/50">Riwayah: {r.riwayah || "Hafs an Asim"}</p>
               <audio src={r.audioUrl} controls className="mt-3 w-full" preload="metadata" />
 
+              {r.notes?.length > 0 && <div className="mt-3 space-y-2">{r.notes.map((note) => <div key={note.id} className="rounded-lg border border-deep/10 px-3 py-2 text-sm"><p className="font-semibold text-emerald">{note.author?.name || "Teacher"}{note.audioSecond !== null ? " · " + Math.floor(note.audioSecond / 60) + ":" + String(note.audioSecond % 60).padStart(2, "0") : ""}</p><p className="mt-1 text-ink/75">{note.body}</p></div>)}</div>}
               {r.feedback ? (
                 <p className="mt-3 rounded-lg bg-emerald/5 px-3 py-2 text-sm text-ink/80">
                   <span className="font-semibold text-emerald">Your feedback: </span>
@@ -106,6 +120,7 @@ export default function TeacherRecitationsPage() {
                 </p>
               ) : (
                 <div className="mt-3 space-y-2">
+                  <label className="block text-xs font-semibold text-deep">Audio timestamp in seconds (optional)<input type="number" min="0" max="7200" value={audioSecond[r.id] ?? ""} onChange={(e) => setAudioSecond((previous) => ({ ...previous, [r.id]: e.target.value }))} placeholder="e.g. 42" className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 px-3 text-sm" /></label>
                   <textarea
                     value={drafts[r.id] ?? ""}
                     onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })}

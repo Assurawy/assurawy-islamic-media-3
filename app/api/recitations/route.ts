@@ -12,6 +12,7 @@ export async function GET() {
   const recitations = await prisma.recitation.findMany({
     where: { studentId: session.sub },
     orderBy: { submittedAt: "desc" },
+    include: { notes: { orderBy: { createdAt: "asc" }, include: { author: { select: { name: true } } } } },
   });
 
   return NextResponse.json({ recitations });

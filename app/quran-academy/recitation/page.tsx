@@ -10,6 +10,9 @@ type Recitation = {
   surah: string;
   ayahRange: string;
   feedback: string | null;
+  riwayah: string;
+  reviewStatus: string;
+  notes: { id: string; body: string; audioSecond: number | null; createdAt: string; author?: { name: string } }[];
   submittedAt: string;
 };
 
@@ -178,6 +181,7 @@ export default function RecitationPage() {
                   {r.feedback ? "Reviewed" : "Pending review"}
                 </span>
               </div>
+              <p className="mt-1 text-xs text-ink/50">Riwayah: {r.riwayah || "Hafs an Asim"}</p>
               <audio src={r.audioUrl} controls className="mt-3 w-full" preload="metadata" />
               {r.feedback && (
                 <p className="mt-3 rounded-lg bg-emerald/5 px-3 py-2 text-sm text-ink/80">
