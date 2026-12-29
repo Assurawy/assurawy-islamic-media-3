@@ -44,7 +44,7 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <div className="hidden sm:block"><HeaderActions /></div>
+          <div className="shrink-0"><HeaderActions /></div>
           <button type="button" onClick={() => setMobileOpen((open) => !open)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen} aria-controls="mobile-site-navigation"
@@ -66,7 +66,6 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
                 {link.label}{active && <ArrowUpRight className="h-4 w-4 text-[#e7c98d]" />}
               </Link>;
             })}
-            <div className="mt-2 border-t border-[#e7e5e0] pt-3 sm:hidden"><HeaderActions /></div>
           </div>
         </nav>
         </>
