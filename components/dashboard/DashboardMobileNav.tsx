@@ -45,14 +45,14 @@ export default function DashboardMobileNav() {
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 sm:hidden"
       style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
     >
-      <nav className="flex w-full max-w-md items-stretch rounded-full border border-deep/10 bg-white/95 shadow-[0_10px_30px_-8px_rgba(14,59,46,0.25)] backdrop-blur-lg">
+      <nav className="dashboard-mobile-nav flex w-full max-w-md items-stretch rounded-full border border-deep/10 bg-white/95 shadow-[0_10px_30px_-8px_rgba(14,59,46,0.25)] backdrop-blur-lg">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/dashboard" ? pathname === "/dashboard" : pathname?.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
-              className="focus-ring relative flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-ink/40 transition-colors"
+              className="focus-ring relative flex min-w-0 flex-1 flex-col items-center font-semibold text-ink/40 transition-colors"
             >
               <span
                 className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${

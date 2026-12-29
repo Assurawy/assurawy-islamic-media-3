@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#064E3B",
+  themeColor: "#114B36",
 };
 
 import { getDictionary } from "@/lib/i18n";
@@ -89,7 +89,7 @@ export default async function RootLayout({
     console.error("Error loading layout settings:", error);
   }
 
-  const primaryColor = settings?.primaryColor || "#064E3B";
+  const primaryColor = "#114B36";
 
   // Language priority: explicit cookie choice (set by LanguageSwitcher) >
   // the logged-in user's saved preference > the admin's site-wide default.
@@ -132,7 +132,7 @@ export default async function RootLayout({
               <span className="inline-block w-1.5 h-1.5 rounded-full animate-pulse bg-primary" />
               <span>{t.slogan}</span>
             </p>
-            <p className="mx-auto md:mx-0 font-bold text-sm tracking-normal text-primary font-arabic">
+            <p className="mx-auto md:mx-0 px-2 font-bold text-sm tracking-normal text-primary font-arabic" style={{ paddingTop: "max(12px, env(safe-area-inset-top))", paddingBottom: "4px" }}>
               بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
             </p>
             <div className="hidden md:flex items-center gap-6 text-slate-500">
@@ -161,7 +161,7 @@ export default async function RootLayout({
         />
 
   {/* 3. MAIN CONTENT */}
-        <main className="flex-1 bg-cream text-deep">{children}</main>
+        <main className="site-main flex-1 bg-cream text-deep">{children}</main>
 
         {/* 4. LIGHT FOOTER */}
         <footer className="relative bg-white text-slate-600 border-t border-slate-200 mt-auto overflow-hidden">
@@ -181,7 +181,7 @@ export default async function RootLayout({
             </div>
 
             <div className="space-y-3">
-              <h4 className="font-serif text-sm font-bold tracking-wider text-primary">{t.navTitle}</h4>
+              <h4 className="font-serif text-sm font-bold tracking-wider text-[#1E2421]">{t.navTitle}</h4>
               <ul className="space-y-2.5 text-xs text-slate-500 font-medium">
                 <li><Link href="/quran-academy" className="hover:text-primary transition">{t.academy}</Link></li>
                 <li><Link href="/about" className="hover:text-primary transition">{t.mission}</Link></li>

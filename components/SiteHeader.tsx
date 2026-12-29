@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -13,14 +13,14 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
   siteName: string; tagline: string; logoUrl: string; links: NavLink[];
 }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);\n  useEffect(() => { document.body.style.overflow = mobileOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [mobileOpen]);\n  useEffect(() => { setMobileOpen(false); }, [pathname]);
   const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#e7e5e0]/80 bg-[#fffefa]/95 shadow-[0_8px_28px_-24px_rgba(16,45,39,.45)] backdrop-blur-xl">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:h-[5rem] sm:px-6 lg:px-8">
         <Link href="/" aria-label={siteName + " home"} className="group flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-[#102d27] p-[2px] shadow-sm transition duration-200 group-hover:-translate-y-0.5 sm:h-11 sm:w-11">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-[#114B36] p-[2px] shadow-sm transition duration-200 group-hover:-translate-y-0.5 sm:h-11 sm:w-11">
             <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-[12px] bg-white">
               <Image src={logoUrl} alt="" width={44} height={44} unoptimized className="h-full w-full object-contain" />
             </span>
@@ -53,7 +53,7 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
       </div>
 
       {mobileOpen && (
-        <nav id="mobile-site-navigation" aria-label="Mobile navigation" className="absolute inset-x-0 top-full z-50 border-t border-[#e7e5e0] bg-[#fffefa] px-4 pb-5 pt-3 shadow-[0_24px_35px_-25px_rgba(16,45,39,.5)] xl:hidden">
+        <nav id="mobile-site-navigation" aria-label="Mobile navigation" className="mobile-site-drawer absolute inset-x-0 top-full z-[70] border-t border-[#e7e5e0] bg-[#FAF7F0] px-4 pb-5 pt-3 shadow-[0_24px_35px_-25px_rgba(16,45,39,.5)] xl:hidden">
           <div className="mx-auto grid max-w-7xl gap-1">
             {links.map((link) => {
               const active = isActive(link.href);

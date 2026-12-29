@@ -129,7 +129,7 @@ export default function HeaderActions() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="text-xs font-bold text-slate-700 hover:text-[#C5A059] transition-colors px-3 py-2 rounded-xl hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-[#C59B3B]/60 bg-[#114B36] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0B3525]"
           >
             Sign In
           </Link>

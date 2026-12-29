@@ -1,6 +1,6 @@
 import T from "@/components/dashboard/T";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Award, GraduationCap, BookMarked, Mic, Bell } from "lucide-react";
+import { BookOpen, CheckCircle2, Award, GraduationCap, BookMarked, Mic, Bell, LockKeyhole } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import GamificationPanel from "@/components/dashboard/GamificationPanel";
@@ -362,7 +362,7 @@ export default async function DashboardPage() {
               </div>
             ))}
             {quizAttempts.length === 0 && (
-              <p className="px-6 py-4 text-sm text-ink/50">No quiz attempts yet.</p>
+              <div className="empty-state-card m-3"><p className="text-sm font-semibold text-[#1E2421]">No quiz attempts yet.</p><p className="mt-1 text-xs leading-5 text-[#5A635E]">Your next step in learning can begin with a course and its knowledge checks.</p><Link href="/courses" className="focus-ring mt-3 inline-flex min-h-10 items-center rounded-full bg-[#114B36] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3525]">Browse Courses</Link></div>
             )}
           </div>
         </div>
@@ -392,7 +392,7 @@ export default async function DashboardPage() {
               </div>
             ))}
             {certificates.length === 0 && (
-              <p className="text-sm text-ink/50">Complete a course to earn your first certificate.</p>
+              <div className="empty-state-card flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2EDE1] text-[#9A7422]"><LockKeyhole className="h-5 w-5" /></span><div><p className="text-sm font-semibold text-[#1E2421]">Your first certificate is waiting.</p><p className="mt-1 text-xs leading-5 text-[#5A635E]">Complete a course and its required lessons to unlock your achievement.</p><Link href="/programs" className="focus-ring mt-3 inline-flex min-h-10 items-center rounded-full border border-[#114B36]/25 px-4 py-2 text-xs font-semibold text-[#114B36] hover:bg-[#114B36]/5">Explore Programs</Link></div></div>
             )}
           </div>
         </div>
