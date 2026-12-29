@@ -113,30 +113,30 @@ export default function TeacherRecitationsPage() {
               <audio src={r.audioUrl} controls className="mt-3 w-full" preload="metadata" />
 
               {r.notes?.length > 0 && <div className="mt-3 space-y-2">{r.notes.map((note) => <div key={note.id} className="rounded-lg border border-deep/10 px-3 py-2 text-sm"><p className="font-semibold text-emerald">{note.author?.name || "Teacher"}{note.audioSecond !== null ? " · " + Math.floor(note.audioSecond / 60) + ":" + String(note.audioSecond % 60).padStart(2, "0") : ""}</p><p className="mt-1 text-ink/75">{note.body}</p></div>)}</div>}
-              {r.feedback ? (
+              {r.feedback && (
                 <p className="mt-3 rounded-lg bg-emerald/5 px-3 py-2 text-sm text-ink/80">
-                  <span className="font-semibold text-emerald">Your feedback: </span>
+                  <span className="font-semibold text-emerald">Latest feedback: </span>
                   {r.feedback}
                 </p>
-              ) : (
-                <div className="mt-3 space-y-2">
-                  <label className="block text-xs font-semibold text-deep">Audio timestamp in seconds (optional)<input type="number" min="0" max="7200" value={audioSecond[r.id] ?? ""} onChange={(e) => setAudioSecond((previous) => ({ ...previous, [r.id]: e.target.value }))} placeholder="e.g. 42" className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 px-3 text-sm" /></label>
-                  <textarea
-                    value={drafts[r.id] ?? ""}
-                    onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })}
-                    placeholder="Write tajweed feedback…"
-                    rows={2}
-                    className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
-                  />
-                  <button
-                    onClick={() => submitFeedback(r.id)}
-                    disabled={savingId === r.id || !(drafts[r.id] || "").trim()}
-                    className="focus-ring rounded-full bg-emerald px-5 py-2 text-xs font-semibold text-white hover:bg-deep disabled:opacity-60"
-                  >
-                    {savingId === r.id ? "Saving…" : "Submit Feedback"}
-                  </button>
-                </div>
               )}
+              <div className="mt-3 space-y-2 rounded-xl border border-deep/10 bg-cream/40 p-3">
+                <p className="text-xs font-semibold text-deep">{r.feedback ? "Add another timestamped note" : "Write your review"}</p>
+                <label className="block text-xs font-semibold text-deep">Audio timestamp in seconds (optional)<input type="number" min="0" max="7200" value={audioSecond[r.id] ?? ""} onChange={(e) => setAudioSecond((previous) => ({ ...previous, [r.id]: e.target.value }))} placeholder="e.g. 42" className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 px-3 text-sm" /></label>
+                <textarea
+                  value={drafts[r.id] ?? ""}
+                  onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })}
+                  placeholder="Write tajweed feedback…"
+                  rows={2}
+                  className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
+                />
+                <button
+                  onClick={() => submitFeedback(r.id)}
+                  disabled={savingId === r.id || !(drafts[r.id] || "").trim()}
+                  className="focus-ring rounded-full bg-emerald px-5 py-2 text-xs font-semibold text-white hover:bg-deep disabled:opacity-60"
+                >
+                  {savingId === r.id ? "Saving…" : "Save teacher note"}
+                </button>
+              </div>
             </div>
           ))
         )}
