@@ -197,6 +197,7 @@ const W: Record<string, Record<string, string>> = {
   "Confirm new password": { ha: "Tabbatar da sabuwar kalmar sirri", ar: "تأكيد كلمة المرور الجديدة" },
   "Updating…": { ha: "Ana sabuntawa…", ar: "جارٍ التحديث…" },
   "Reset password": { ha: "Sake saita kalmar sirri", ar: "إعادة تعيين كلمة المرور" },
+  "Message sent": { ha: "An aika saƙo. Za mu amsa cikin ranar aiki ɗaya.", ar: "تم إرسال الرسالة. سنرد خلال يوم عمل واحد." },
 };
 
 export default function T({ k }: { k: string }) {

@@ -10,7 +10,7 @@ export default function ContactPage() {
     <>
       <section className="bg-deep py-16 text-cream">
         <div className="lux-page mx-auto max-w-3xl px-5 text-center md:px-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold">Contact</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold"><T k="Contact" /></p>
           <h1 className="mt-3 font-display text-4xl font-semibold"><T k="Get in Touch" /></h1>
           <p className="mx-auto mt-4 max-w-xl text-cream/80">
             <T k="Questions about a course, registration or the platform? Send us a message." />
@@ -42,7 +42,7 @@ export default function ContactPage() {
         >
           {sent ? (
             <p className="text-sm font-medium text-emerald">
-              Message sent. We&apos;ll reply within one business day.
+              <T k="Message sent" />
             </p>
           ) : (
             <div className="space-y-4">
@@ -62,7 +62,7 @@ export default function ContactPage() {
                 type="submit"
                 className="focus-ring w-full rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep hover:bg-goldLight"
               >
-                Send Message
+                <T k="Send Message" />
               </button>
             </div>
           )}

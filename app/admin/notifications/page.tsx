@@ -115,7 +115,7 @@ export default function AdminNotificationsPage() {
   }
 
   async function cancelBroadcast(id: string) {
-    if (!confirm("Cancel this scheduled broadcast?")) return;
+    if (!confirm(t("Cancel this scheduled broadcast?"))) return;
     await fetch(`/api/admin/broadcasts/${id}`, { method: "DELETE" }).catch(() => {});
     loadBroadcasts();
   }
