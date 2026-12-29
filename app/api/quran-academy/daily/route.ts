@@ -18,10 +18,13 @@ export async function GET() {
     orderBy: { day: "desc" },
     take: 60,
   });
-  const currentStreak = logs.reduce((count, log, index) => {
-    if (log.completedAyahs < log.targetAyahs || (index > 0 && logs[index - 1].day.getTime() - log.day.getTime() !== 86400000)) return count;
-    return count + 1;
-  }, logs[0]?.completedAyahs >= logs[0]?.targetAyahs ? 0 : 0);
+  let currentStreak = 0;
+  for (let index = 0; index < logs.length; index += 1) {
+    const log = logs[index];
+    if (log.completedAyahs < log.targetAyahs) break;
+    if (index > 0 && logs[index - 1].day.getTime() - log.day.getTime() !== 86400000) break;
+    currentStreak += 1;
+  }
   return NextResponse.json({ logs, currentStreak });
 }
 
