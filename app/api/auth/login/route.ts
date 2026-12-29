@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, signSession, SESSION_COOKIE } from "@/lib/auth";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
-  const rate = checkRateLimit(`login:${clientIp(req)}`, { limit: 10, windowMs: 60_000 });
+  const rate = checkRateLimit(`login:ip:${clientIp(req)}`, { limit: 10, windowMs: 60_000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many login attempts. Please try again in a minute." },
@@ -13,12 +14,31 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null);
-  const { email, password } = body ?? {};
+  const email = typeof body?.email === "string" ? body.email.trim() : "";
+  const password = typeof body?.password === "string" ? body.password : "";
 
   if (!email || !password) {
     return NextResponse.json(
       { error: "Email and password are required." },
       { status: 400 }
+    );
+  }
+
+  if (email.length > 254 || password.length > 256) {
+    return NextResponse.json({ error: "Email or password is too long." }, { status: 400 });
+  }
+
+  // A second, account-scoped limit slows password guessing across changing IPs.
+  // The in-memory store is best-effort on serverless; a shared store needs owner approval.
+  const accountKey = createHash("sha256").update(email.toLowerCase()).digest("hex");
+  const accountRate = checkRateLimit(`login:account:${accountKey}`, {
+    limit: 5,
+    windowMs: 15 * 60_000,
+  });
+  if (!accountRate.allowed) {
+    return NextResponse.json(
+      { error: "Too many login attempts. Please try again later." },
+      { status: 429 }
     );
   }
 

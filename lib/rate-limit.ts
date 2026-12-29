@@ -1,13 +1,10 @@
 /**
  * Minimal in-memory rate limiter for auth endpoints (login/register).
  *
- * CAVEAT: this state lives in a single server process. It works fine on a
- * single long-running Node server (e.g. `next start` on one container/VM),
- * but on serverless platforms (Vercel) each invocation may hit a different
- * instance, so limits are not shared across them. For real production use
- * on serverless, swap this for a shared store — e.g. Upstash Redis with
- * `@upstash/ratelimit`, which is a drop-in replacement for the `check()`
- * function below.
+ * This is a process-local best-effort limiter. On serverless platforms such
+ * as Vercel, different instances do not share counters. Login therefore uses
+ * both IP and normalized-account keys, but a shared external store is still
+ * required for a globally consistent limit. Do not add one without approval.
  */
 
 type Bucket = { count: number; resetAt: number };
