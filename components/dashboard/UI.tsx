@@ -1,3 +1,5 @@
+import T from "@/components/dashboard/T";
+
 export function StatCard({
   label,
   value,
@@ -121,7 +123,7 @@ export function HeroCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70">{eyebrow}</p>}
+          {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70"><T k={eyebrow} /></p>}
           <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">{greeting}</h1>
         </div>
         {badge && <div className="shrink-0">{badge}</div>}

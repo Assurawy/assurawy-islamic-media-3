@@ -18,8 +18,8 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
   const [title, setTitle] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [slug, setSlug] = useState("");
-  const [description, set<T k="Description" />] = useState("");
-  const [level, set<T k="Level" />] = useState("Foundational");
+  const [description, setDescription] = useState("");
+  const [level, setLevel] = useState("Foundational");
   const [priceNaira, setPriceNaira] = useState("0");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +82,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Level</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep"><T k="Level" /></label>
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value)}
@@ -113,7 +113,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Description</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep"><T k="Description" /></label>
         <textarea
           required
           rows={4}
@@ -128,7 +128,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
         disabled={submitting}
         className="focus-ring inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-7 py-3 text-sm font-bold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "<T k="Creating…" />" : "<T k="Create Course" />"}
+        {submitting ? <T k="Creating…" /> : <T k="Create Course" />}
       </button>
       <p className="text-xs text-ink/45">
         <T k="New courses start unpublished — you can add modules and lessons before making it live." />
