@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = 'force-dynamic';
@@ -72,7 +73,7 @@ export default function AdminCertificatesPage() {
             </p>
           </div>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-deep">
-            Certificates Directory
+            <T k="Certificates Directory" />
           </h1>
           <p className="text-sm text-ink/60">
             Manage, search, download, and revoke issued course certificates.

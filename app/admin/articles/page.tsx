@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -76,7 +77,7 @@ export default function AdminArticlesPage() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Content</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Articles</h1>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Articles" /></h1>
         </div>
         <button
           onClick={() => setShowForm((s) => !s)}

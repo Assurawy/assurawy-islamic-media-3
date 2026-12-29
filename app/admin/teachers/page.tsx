@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = 'force-dynamic';
@@ -74,7 +75,7 @@ export default function AdminTeachersPage() {
   return (
     <div className="lux-page">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Admin</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Teachers</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Teachers" /></h1>
 
       <div className="mt-6 max-w-xl rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
         <h2 className="font-display text-lg font-semibold text-deep">Promote a Student to Teacher</h2>

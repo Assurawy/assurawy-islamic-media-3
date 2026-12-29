@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -85,7 +86,7 @@ export default function NotificationCenterPage() {
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Bell className="h-6 w-6 text-emerald" />
-          <h1 className="font-display text-2xl font-bold text-deep">Notifications</h1>
+          <h1 className="font-display text-2xl font-bold text-deep"><T k="Notifications" /></h1>
           {unreadCount > 0 && (
             <span className="rounded-full bg-gold/20 px-2 py-0.5 text-xs font-semibold text-gold">
               {unreadCount} unread

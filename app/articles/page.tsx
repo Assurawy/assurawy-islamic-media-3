@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import { ArticleCard } from "@/components/Cards";
 import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export default async function ArticlesPage() {
       <section className="bg-deep py-16 text-cream">
         <div className="lux-page mx-auto max-w-4xl px-5 text-center md:px-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Articles</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold">Islamic Articles</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold"><T k="Islamic Articles" /></h1>
           <p className="lux-page mx-auto mt-4 max-w-2xl text-cream/80">
             Short, sourced reflections on Fiqh, Seerah, Tafseer, Hadith and Tarbiyyah.
           </p>

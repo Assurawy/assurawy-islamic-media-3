@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -37,7 +38,7 @@ function ResetForm() {
 
   return <main className="luxury-auth-shell">
     <section className="luxury-auth-card p-8">
-      <h1 className="text-2xl font-bold text-deep">Choose a new password</h1>
+      <h1 className="text-2xl font-bold text-deep"><T k="Choose a new password" /></h1>
       {!token ? <p className="mt-4 text-sm text-red-700">This reset link is missing its token. Request a new one.</p> :
       <form onSubmit={submit} className="mt-6 space-y-4">
         <input type="password" required minLength={8} maxLength={256} value={password} onChange={e => setPassword(e.target.value)} placeholder="New password (at least 8 characters)" className="w-full rounded-xl border p-3" />

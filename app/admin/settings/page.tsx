@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useState, useEffect, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -182,7 +183,7 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
-          <h1 className="text-3xl font-bold text-emerald-700">Admin Settings</h1>
+          <h1 className="text-3xl font-bold text-emerald-700"><T k="Admin Settings" /></h1>
           <p className="text-sm text-gray-500 mt-1">
             Gudanar da Logo, Sunan Academy, Launuka, Font, Harshe, da Tsaron Assurawy LMS.
           </p>

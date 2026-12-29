@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -65,7 +66,7 @@ export default function TeacherRecitationsPage() {
   return (
     <div className="lux-page max-w-4xl">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Recitation Review</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Recitation Review" /></h1>
 
       <div className="mt-5 flex gap-2">
         {(["pending", "reviewed", "all"] as const).map((f) => (

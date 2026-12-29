@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -84,7 +85,7 @@ export default function AdminHalaqahsPage() {
 
   return (
     <div className="lux-page mx-auto max-w-6xl space-y-6">
-      <header><p className="text-xs font-semibold uppercase tracking-widest text-gold">Qur'an Academy · Administration</p><h1 className="mt-1 font-display text-3xl font-semibold text-deep">Halaqah Management</h1><p className="mt-2 max-w-2xl text-sm text-ink/60">Create learning circles, assign teachers and place students. Removing a placement never deletes a student's learning history.</p></header>
+      <header><p className="text-xs font-semibold uppercase tracking-widest text-gold">Qur'an Academy · Administration</p><h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Halaqah Management" /></h1><p className="mt-2 max-w-2xl text-sm text-ink/60">Create learning circles, assign teachers and place students. Removing a placement never deletes a student's learning history.</p></header>
       {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-xl bg-emerald/5 px-4 py-3 text-sm text-emerald">{notice}</p>}
       <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">

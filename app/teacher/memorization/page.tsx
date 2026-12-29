@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export default function TeacherMemorizationPage() {
   return (
     <div className="lux-page max-w-5xl">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy · Teacher tools</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Memorisation Review</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Memorisation Review" /></h1>
       <p className="mt-2 text-sm text-ink/55">Review student Sabaq, Sabqi and Manzil submissions and record the assessment outcome.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl2 border border-deep/10 bg-white p-4"><p className="text-xs text-ink/50">Total submissions</p><p className="mt-1 text-2xl font-semibold text-deep">{sessions.length}</p></div>

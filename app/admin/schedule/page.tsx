@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/dashboard/UI";
@@ -94,7 +95,7 @@ export default function AdminSchedulePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Admin</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Scheduling</h1>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Scheduling" /></h1>
           <p className="mt-2 max-w-2xl text-sm text-ink/60">
             Dated entries — course windows, level windows, live classes, deadlines, events. Not a weekly
             timetable.

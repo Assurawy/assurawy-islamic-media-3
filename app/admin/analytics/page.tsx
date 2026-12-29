@@ -1,3 +1,6 @@
+import T from "@/components/dashboard/T";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import StatsCard from "@/components/admin/StatsCard";
@@ -128,6 +131,7 @@ async function getAnalyticsData() {
 }
 
 export default async function AnalyticsPage() {
+  if ((await getSession())?.role !== "ADMIN") redirect("/login");
   const data = await getAnalyticsData();
 
   return (
@@ -135,7 +139,7 @@ export default async function AnalyticsPage() {
       {/* Header */}
       <div>
         <h1 className="font-display text-3xl font-semibold text-deep">
-          Analytics Dashboard
+          <T k="Analytics Dashboard" />
         </h1>
         <p className="mt-2 text-ink/55">
           Assurawy Islamic Media LMS Overview

@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import { UserPlus, Search, Mail, BookOpen, Award, Calendar, X, Trash2, ShieldCheck, ShieldOff } from "lucide-react";
@@ -120,7 +121,7 @@ export default function StudentsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
-          <h1 className="text-2xl font-bold leading-tight text-emerald-800 sm:text-3xl">Students Management</h1>
+          <h1 className="text-2xl font-bold leading-tight text-emerald-800 sm:text-3xl"><T k="Students Management" /></h1>
           <p className="text-sm text-gray-500 mt-1">
             View, search, and register students for Assurawy Islamic Media LMS.
           </p>

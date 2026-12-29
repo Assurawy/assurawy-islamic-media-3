@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useState } from "react";
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export default function ContactPage() {
       <section className="bg-deep py-16 text-cream">
         <div className="lux-page mx-auto max-w-3xl px-5 text-center md:px-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Contact</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold">Get in Touch</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold"><T k="Get in Touch" /></h1>
           <p className="mx-auto mt-4 max-w-xl text-cream/80">
             Questions about a course, registration or the platform? Send us a message.
           </p>

@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -155,7 +156,7 @@ export default function QuizBuilderPage() {
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">
         {quizId ? "Edit Quiz" : "New Quiz"}
       </p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Quiz Builder</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Quiz Builder" /></h1>
 
       <form onSubmit={handleSave} className="mt-6 max-w-3xl space-y-6">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

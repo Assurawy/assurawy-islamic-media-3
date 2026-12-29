@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default function ProgramEnrollmentsPage({ params }: { params: { id: strin
       <Link href={`/admin/programs/${params.id}`} className="text-sm font-semibold text-emerald hover:underline">
         ← Back to Program
       </Link>
-      <h1 className="mt-3 font-display text-3xl font-semibold text-deep">Enrolled Students</h1>
+      <h1 className="mt-3 font-display text-3xl font-semibold text-deep"><T k="Enrolled Students" /></h1>
 
       {stats && (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">

@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState, useCallback } from "react";
 import { Send, Clock, Users, X, Loader2 } from "lucide-react";
@@ -119,7 +120,7 @@ export default function AdminNotificationsPage() {
 
   return (
     <div className="lux-page max-w-3xl">
-      <h1 className="mb-1 font-display text-2xl font-bold text-deep">Notifications</h1>
+      <h1 className="mb-1 font-display text-2xl font-bold text-deep"><T k="Notifications" /></h1>
       <p className="mb-6 text-sm text-ink/50">Send or schedule a notification to students — in-app and push.</p>
 
       <form onSubmit={handleSend} className="mb-8 space-y-4 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card">
