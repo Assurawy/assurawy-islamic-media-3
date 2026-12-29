@@ -114,6 +114,9 @@ export default function QuranAcademyPage() {
             <Link href="/quran-academy/recitation" className="text-[#E7C98D] hover:underline">
               Submit Recitation →
             </Link>
+            <Link href="/quran-academy/mushaf" className="text-[#E7C98D] hover:underline">
+              Open Mushaf Reader →
+            </Link>
           </div>
         </div>
       </section>
