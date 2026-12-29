@@ -10,7 +10,6 @@ export default function HeaderActions() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [dashboardHref, setDashboardHref] = useState<string>("/dashboard");
-  const [logoUrl, setLogoUrl] = useState<string>("/logo.png");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -38,21 +37,9 @@ export default function HeaderActions() {
       }
     }
 
-    // 2. Samo Logo URL daga DB Settings
-    async function fetchSettings() {
-      try {
-        const res = await fetch("/api/settings");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.logoUrl) setLogoUrl(data.logoUrl);
-        }
-      } catch (e) {
-        console.error("Failed to fetch settings for header logo", e);
-      }
-    }
+
 
     checkAuth();
-    fetchSettings();
   }, []);
 
   useEffect(() => {
