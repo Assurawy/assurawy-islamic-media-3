@@ -53,6 +53,8 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
       </div>
 
       {mobileOpen && (
+        <>
+        <button type="button" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)} className="mobile-nav-scrim xl:hidden" />
         <nav id="mobile-site-navigation" aria-label="Mobile navigation" className="mobile-site-drawer absolute inset-x-0 top-full z-[70] border-t border-[#e7e5e0] bg-[#FAF7F0] px-4 pb-5 pt-3 shadow-[0_24px_35px_-25px_rgba(16,45,39,.5)] xl:hidden">
           <div className="mx-auto grid max-w-7xl gap-1">
             {links.map((link) => {
@@ -65,6 +67,7 @@ export default function SiteHeader({ siteName, tagline, logoUrl, links }: {
             <div className="mt-2 border-t border-[#e7e5e0] pt-3 sm:hidden"><HeaderActions /></div>
           </div>
         </nav>
+        </>
       )}
     </header>
   );
