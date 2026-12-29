@@ -6,6 +6,15 @@ export const dynamic = "force-dynamic";
 const TRACKS = ["SABAQ", "SABQI", "MANZIL"] as const;
 
 export async function GET() {
+  const reviewer = await requireRole(["TEACHER", "ADMIN"]).catch(() => null);
+  if (reviewer) {
+    const sessions = await prisma.memorizationSession.findMany({
+      orderBy: [{ status: "asc" }, { dueAt: "asc" }, { createdAt: "desc" }],
+      include: { student: { select: { id: true, name: true, email: true } } },
+    });
+    return NextResponse.json({ sessions });
+  }
+
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
   const sessions = await prisma.memorizationSession.findMany({
