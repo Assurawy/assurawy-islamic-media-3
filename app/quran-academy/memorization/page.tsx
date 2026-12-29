@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -165,7 +166,7 @@ export default function MemorizationTrackerPage() {
   return (
     <section className="lux-page mx-auto max-w-5xl px-5 py-10 md:px-8">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy · Student workspace</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold text-deep">Memorisation & Revision</h1>
+      <h1 className="mt-2 font-display text-3xl font-semibold text-deep"><T k="Memorisation & Revision" /></h1>
       <p className="mt-2 max-w-2xl text-sm text-ink/60">Keep your Hifdh progress, daily targets, new memorisation and revision notes together.</p>
 
       {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}

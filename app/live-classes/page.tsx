@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 
@@ -152,7 +153,7 @@ export default function LiveClassesPage() {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Live Classes</h1>
+          <h1 className="text-2xl font-bold text-gray-800"><T k="Live Classes" /></h1>
           <p className="text-sm text-gray-500">Gudanar da azuzuwan kai tsaye</p>
         </div>
         {isStaff && (
@@ -197,7 +198,7 @@ export default function LiveClassesPage() {
                   <option value="">-- Zaɓi Malami --</option>
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} ({t.email})
+                      {t.name}
                     </option>
                   ))}
                 </select>
