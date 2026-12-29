@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { CircleUserRound, LayoutDashboard, LogOut } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { ta } from "@/lib/auth-i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function HeaderActions() {
+  const { lang } = useLanguage();
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [dashboardHref, setDashboardHref] = useState<string>("/dashboard");
@@ -115,12 +118,12 @@ export default function HeaderActions() {
             href="/login"
             className="inline-flex items-center justify-center rounded-full border border-[#C59B3B]/60 bg-[#114B36] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0B3525]"
           >
-            Sign In
+            {ta("Sign In", lang)}
           </Link>
 
           <Link
             href="/register"
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A059] text-white font-bold text-xs shadow-md hover:opacity-95 transition-all hidden sm:block"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C59B3B] text-white font-bold text-xs shadow-md hover:opacity-95 transition-all hidden sm:block"
           >
             Get Started
           </Link>

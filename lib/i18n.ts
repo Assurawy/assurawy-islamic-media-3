@@ -84,7 +84,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     courses: "Bangarorin Karatu",
     programs: "Shirye-shirye",
     mission: "Manufar Mu",
-    contact: "Tuntubemu",
+    contact: "Tuntuɓe Mu",
     footerDesc: "Gini da bunkasa zukata da ilimukan Musulunci, Haddar Al-Qur'ani mai girma da Tajwidi.",
     navTitle: "Hanyoyin Shafi",
     academicTitle: "Bangarorin Ilimi",

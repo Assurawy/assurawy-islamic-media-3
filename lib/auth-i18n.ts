@@ -27,6 +27,7 @@ const AUTH: Record<string, Partial<Record<Lang, string>>> = {
   "Already have an account?": { ha: "Kana da asusu?", ar: "لديك حساب بالفعل؟" },
   "Log in": { ha: "Shiga", ar: "تسجيل الدخول" },
   "Something went wrong. Please try again.": { ha: "An samu matsala. Sake gwadawa.", ar: "حدث خطأ. حاول مرة أخرى." },
+  "The academy is under maintenance. Please try again later.": { ha: "Ana gyaran dandalin. Sake gwadawa anjima.", ar: "المنصة قيد الصيانة. حاول مرة أخرى لاحقاً." },
 };
 
 export const ta = (text: string, lang: Lang): string => AUTH[text]?.[lang] ?? text;
