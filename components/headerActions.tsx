@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { Menu, LayoutDashboard, LogOut } from "lucide-react";
+import { CircleUserRound, LayoutDashboard, LogOut } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function HeaderActions() {
@@ -95,13 +95,10 @@ export default function HeaderActions() {
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Account menu"
-            className="flex items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-slate-50 px-2.5 py-1.5 hover:bg-slate-100 transition-all shadow-sm"
+            aria-label="Open profile menu"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C59B3B]/50 bg-white p-0 hover:bg-[#FAF7F0] transition-all shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B3B]"
           >
-            <div className="relative flex h-7 w-7 items-center justify-center shrink-0 rounded-full border border-[#D4AF37] bg-white p-0.5 shadow-inner overflow-hidden">
-              <img src={logoUrl} alt="Logo" className="h-full w-full object-contain rounded-full" />
-            </div>
-            <Menu className="h-4 w-4 text-slate-700" />
+            <CircleUserRound className="h-5 w-5 text-[#114B36]" aria-hidden="true" />
           </button>
 
           {menuOpen && (
