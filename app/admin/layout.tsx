@@ -11,6 +11,7 @@ const adminNav: NavItem[] = [
   { href: "/admin/notifications", label: "Notifications", icon: "🔔" },
   { href: "/admin/students", label: "Students", icon: "🎓" },
   { href: "/admin/teachers", label: "Teachers", icon: "🧑‍🏫" },
+  { href: "/admin/halaqahs", label: "Halaqahs", icon: "📖" },
   { href: "/admin/certificates", label: "Certificates", icon: "📜" },
   { href: "/admin/articles", label: "Articles", icon: "📰" },
   { href: "/admin/announcements", label: "Announcements", icon: "📣" },
