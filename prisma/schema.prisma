@@ -636,6 +636,8 @@ model SiteSettings {
   emailNotifications Boolean @default(true)
   maintenanceMode   Boolean  @default(false)
   allowRegistration Boolean  @default(true)
+  activeCertificateTemplate String @default("classic-emerald")
+  certificateProgramTitle String?
   updatedAt         DateTime @updatedAt
 }
 

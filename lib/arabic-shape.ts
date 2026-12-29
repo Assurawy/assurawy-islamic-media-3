@@ -1,34 +1,14 @@
 /**
- * Minimal Arabic contextual-form shaper for use with pdf-lib.
+ * Arabic presentation-form shaping for pdf-lib.
  *
- * pdf-lib (and the fontkit engine it uses for embedded fonts) draws a
- * string as a plain left-to-right sequence of glyphs — it does not run
- * the Arabic joining algorithm and does not do bidi reordering. Drawn
- * as-is, Arabic text comes out with every letter in its isolated form,
- * in the wrong (LTR) order, which is illegible.
+ * pdf-lib does not apply OpenType Arabic shaping or the Unicode bidi
+ * algorithm. The certificate renderer therefore shapes Arabic glyphs,
+ * preserves combining-mark clusters, and reorders simple RTL/LTR runs.
+ * Arabic-only phrases and mixed Arabic/Latin names are supported; all
+ * other text is kept as independent LTR runs.
  *
- * shapeArabic() fixes this in two steps:
- *  1. Replace every Arabic base letter with the correct contextual
- *     presentation-form codepoint (isolated / initial / medial / final)
- *     from the Unicode "Arabic Presentation Forms-B" block, based on
- *     which neighbours it joins with. The lookup table below was
- *     generated directly from the Unicode Character Database
- *     (UnicodeData.txt decomposition field), not hand-typed, so the
- *     codepoints are exact.
- *  2. Reverse the whole run so it can be drawn with an ordinary
- *     left-to-right `drawText` call and still come out visually
- *     right-to-left.
- *
- * This only needs to run once, at PDF-generation time, on the fixed
- * template strings used on the certificate — not on arbitrary live
- * input — so a full bidi/shaping engine (Harfbuzz etc.) would be
- * overkill. It covers the 28 standard Arabic letters, hamza forms, and
- * the lam-alef ligature, which is everything Modern Standard Arabic
- * certificate text needs.
- *
- * The font used to draw the shaped output MUST include the Arabic
- * Presentation Forms-B block — DejaVu Sans (public/fonts/DejaVuSans.ttf,
- * embedded in lib/certificate-pdf.ts) does.
+ * DejaVu Sans is embedded by lib/certificate-pdf.ts and contains the
+ * Arabic Presentation Forms-B glyphs used by this helper.
  */
 
 // base codepoint -> [isolated, initial, medial, final] (0 = form not defined)
@@ -95,58 +75,102 @@ const canJoinPrev = (cp: number) => {
   return kind === "dual" || kind === "right";
 };
 
-/**
- * Reshapes a logical-order Arabic string into a string of presentation-
- * form codepoints in visual (left-to-right-drawable) order. Non-Arabic
- * characters (spaces, digits, Latin, punctuation) pass through
- * unchanged and keep their position in the reversed run, which is
- * correct for short, single-direction certificate lines.
- */
-export function shapeArabic(text: string): string {
-  const cps = Array.from(text).map((c) => c.codePointAt(0) as number);
-  const n = cps.length;
-  const out: number[] = [];
+const isArabicMark = (cp: number) =>
+  (cp >= 0x064b && cp <= 0x065f) || cp === 0x0670 ||
+  (cp >= 0x06d6 && cp <= 0x06ed);
 
-  let i = 0;
-  while (i < n) {
-    const cp = cps[i];
-    const kind = joiningKind(cp);
+const isArabicBase = (cp: number) => FORMS[cp] !== undefined ||
+  (cp >= 0x0750 && cp <= 0x077f) || (cp >= 0x08a0 && cp <= 0x08ff);
+const isLatinOrDigit = (cp: number) =>
+  (cp >= 0x0030 && cp <= 0x0039) ||
+  (cp >= 0x0041 && cp <= 0x005a) ||
+  (cp >= 0x0061 && cp <= 0x007a) ||
+  (cp >= 0x00c0 && cp <= 0x024f);
 
-    if (kind === "none") {
-      out.push(cp);
-      i += 1;
+function shapeArabicRun(run: string): string {
+  const cps = Array.from(run).map((character) => character.codePointAt(0) as number);
+  const clusters: number[][] = [];
+  let index = 0;
+
+  while (index < cps.length) {
+    const cp = cps[index];
+    if (isArabicMark(cp)) {
+      if (clusters.length) clusters[clusters.length - 1].push(cp);
+      else clusters.push([cp]);
+      index += 1;
       continue;
     }
 
-    const prevCp = i > 0 ? cps[i - 1] : null;
-    const joinsFromPrev = prevCp != null && canJoinNext(prevCp) && canJoinPrev(cp);
+    const previous = index > 0
+      ? (() => { let p = index - 1; while (p >= 0 && isArabicMark(cps[p])) p -= 1; return p >= 0 ? cps[p] : null; })()
+      : null;
+    let nextIndex = index + 1;
+    while (nextIndex < cps.length && isArabicMark(cps[nextIndex])) nextIndex += 1;
+    const next = nextIndex < cps.length ? cps[nextIndex] : null;
 
-    // Lam-alef ligature: consumes two input codepoints, produces one glyph.
-    if (cp === 0x644 && i + 1 < n) {
-      const lig = LAM_ALEF_LIGATURES[cps[i + 1]];
-      if (lig) {
-        out.push(joinsFromPrev ? lig[1] : lig[0]);
-        i += 2;
+    const joinsFromPrev = previous !== null && canJoinNext(previous) && canJoinPrev(cp);
+    const joinsToNext = next !== null && canJoinNext(cp) && canJoinPrev(next);
+
+    if (cp === 0x644 && nextIndex === index + 1 && next !== null) {
+      const ligature = LAM_ALEF_LIGATURES[next];
+      if (ligature) {
+        clusters.push([joinsFromPrev ? ligature[1] : ligature[0]]);
+        index = nextIndex + 1;
         continue;
       }
     }
 
-    const nextCp = i + 1 < n ? cps[i + 1] : null;
-    const joinsToNext = nextCp != null && canJoinNext(cp) && canJoinPrev(nextCp);
-
     const forms = FORMS[cp];
-    let formCp: number;
-    if (joinsFromPrev && joinsToNext && forms[2]) formCp = forms[2]; // medial
-    else if (joinsFromPrev && forms[3]) formCp = forms[3]; // final
-    else if (joinsToNext && forms[1]) formCp = forms[1]; // initial
-    else formCp = forms[0] || cp; // isolated
-
-    out.push(formCp);
-    i += 1;
+    let shaped = cp;
+    if (forms) {
+      if (joinsFromPrev && joinsToNext && forms[2]) shaped = forms[2];
+      else if (joinsFromPrev && forms[3]) shaped = forms[3];
+      else if (joinsToNext && forms[1]) shaped = forms[1];
+      else shaped = forms[0] || cp;
+    }
+    const cluster = [shaped];
+    for (let markIndex = index + 1; markIndex < nextIndex; markIndex += 1) {
+      cluster.push(cps[markIndex]);
+    }
+    clusters.push(cluster);
+    index = nextIndex;
   }
 
-  // A pure RTL run's visual (left-to-right-drawable) order is the
-  // reverse of its logical order.
-  out.reverse();
-  return out.map((cp) => String.fromCodePoint(cp)).join("");
+  return clusters.reverse().flat().map((cp) => String.fromCodePoint(cp)).join("");
+}
+
+/**
+ * Shapes Arabic and applies a conservative bidirectional run reorder for
+ * certificate text. Arabic glyph clusters are joined and reversed as a
+ * unit; Latin letters and digits retain their internal order. Certificate
+ * templates keep Arabic phrases separate wherever possible, but this also
+ * supports common mixed runs such as Arabic names followed by a year.
+ */
+export function shapeArabic(text: string): string {
+  const characters = Array.from(text);
+  const runs: Array<{ direction: "rtl" | "ltr"; value: string }> = [];
+  let direction: "rtl" | "ltr" | null = null;
+  let value = "";
+  let baseDirection: "rtl" | "ltr" | null = null;
+
+  for (const character of characters) {
+    const cp = character.codePointAt(0) as number;
+    const nextDirection = isArabicBase(cp) || isArabicMark(cp)
+      ? "rtl"
+      : isLatinOrDigit(cp) ? "ltr" : null;
+
+    if (nextDirection && !baseDirection) baseDirection = nextDirection;
+    if (nextDirection && direction && nextDirection !== direction) {
+      runs.push({ direction, value });
+      value = "";
+      direction = nextDirection;
+    } else if (nextDirection && !direction) {
+      direction = nextDirection;
+    }
+    value += character;
+  }
+  if (value) runs.push({ direction: direction || baseDirection || "ltr", value });
+
+  const ordered = baseDirection === "rtl" ? runs.reverse() : runs;
+  return ordered.map((run) => run.direction === "rtl" ? shapeArabicRun(run.value) : run.value).join("");
 }

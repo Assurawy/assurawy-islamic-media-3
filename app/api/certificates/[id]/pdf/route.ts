@@ -74,6 +74,22 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     // Fall through — certificate still generates without the score table.
   }
 
+  let siteSettings: {
+    activeCertificateTemplate: string;
+    certificateProgramTitle: string | null;
+    logoUrl: string;
+  } | null = null;
+  try {
+    siteSettings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: { activeCertificateTemplate: true, certificateProgramTitle: true, logoUrl: true },
+    });
+  } catch (settingsError) {
+    // Preview deployments may target a database that has not received the
+    // production-only additive migration yet. Keep legacy downloads usable.
+    console.warn("Certificate template settings unavailable; using defaults.", settingsError);
+  }
+
   let pdfBytes: Uint8Array;
   try {
     pdfBytes = await generateCertificatePdf({
@@ -82,13 +98,17 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       certificateNo: certificate.certificateNo,
       issuedAt: certificate.issuedAt,
       type: certificate.type as "COURSE" | "LEVEL" | "PROGRAM",
+      templateId: siteSettings?.activeCertificateTemplate || "classic-emerald",
+      programTitle: siteSettings?.certificateProgramTitle || certificate.courseTitle,
+      logoUrl: siteSettings?.logoUrl,
+      verifyUrl: `${new URL(_req.url).origin}/verify/${encodeURIComponent(certificate.certificateNo)}`,
       totalScore,
       maxScore,
       overallPercentage,
     });
   } catch (err) {
-    // Most likely cause: a name/title contains characters the standard PDF
-    // fonts can't encode (see the limitation noted in lib/certificate-pdf.ts).
+    // Keep PDF generation failures visible in server logs; embedded fonts cover
+    // Latin, Hausa and the Arabic presentation forms used by the renderer.
     console.error("CERTIFICATE PDF ERROR:", JSON.stringify(err, null, 2));
     return NextResponse.json(
       {

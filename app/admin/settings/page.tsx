@@ -3,6 +3,7 @@
 import { useState, useEffect, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Globe, ShieldCheck, Bell, Palette, CheckCircle2, AlertCircle, Upload, Loader2 } from "lucide-react";
+import CertificateTemplates from "@/components/admin/CertificateTemplates";
 export const dynamic = 'force-dynamic';
 export default function SettingsPage() {
   const router = useRouter();
@@ -214,6 +215,8 @@ export default function SettingsPage() {
           <span>{message.text}</span>
         </div>
       )}
+
+      <CertificateTemplates />
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Branding & Logo Upload */}

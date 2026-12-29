@@ -21,6 +21,8 @@ function toClientShape(settings: {
   emailNotifications: boolean;
   maintenanceMode: boolean;
   allowRegistration: boolean;
+  activeCertificateTemplate: string;
+  certificateProgramTitle: string | null;
 }) {
   const { defaultLanguage, ...rest } = settings;
   return { ...rest, defaultLang: defaultLanguage };
@@ -57,6 +59,24 @@ async function saveSettings(req: NextRequest) {
     const body = await req.json();
     const { defaultLang, ...rest } = body ?? {};
 
+    const validCertificateTemplates = [
+      "classic-emerald",
+      "royal-midnight",
+      "minimal-editorial",
+      "andalusian-arch",
+      "ivory-crest",
+      "obsidian-gold",
+    ];
+    if (rest.activeCertificateTemplate !== undefined &&
+        (typeof rest.activeCertificateTemplate !== "string" || !validCertificateTemplates.includes(rest.activeCertificateTemplate))) {
+      return NextResponse.json({ error: "Invalid certificate template." }, { status: 400 });
+    }
+    if (rest.certificateProgramTitle !== undefined &&
+        rest.certificateProgramTitle !== null &&
+        (typeof rest.certificateProgramTitle !== "string" || rest.certificateProgramTitle.length > 140)) {
+      return NextResponse.json({ error: "Certificate title must be 140 characters or fewer." }, { status: 400 });
+    }
+
     // Only pass through known SiteSettings columns — never spread arbitrary
     // client input straight into Prisma (an unknown key throws, and a
     // malicious/garbage key could otherwise reach the query).
@@ -72,6 +92,8 @@ async function saveSettings(req: NextRequest) {
       "emailNotifications",
       "maintenanceMode",
       "allowRegistration",
+      "activeCertificateTemplate",
+      "certificateProgramTitle",
     ] as const;
 
     const data: Record<string, unknown> = {};
