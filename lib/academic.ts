@@ -19,6 +19,7 @@
  *     → on COMPLETED: issues a program certificate
  */
 import { prisma } from "@/lib/prisma";
+import { generateCertificateNo } from "@/lib/certificate-number";
 import { notify } from "@/lib/notifications";
 
 // ===============================
@@ -142,7 +143,7 @@ async function issueCertificate(opts: {
   let certificateNo = "";
   const maxAttempts = 5;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    certificateNo = `${prefix}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    certificateNo = generateCertificateNo(prefix);
     try {
       await prisma.certificate.create({
         data: {

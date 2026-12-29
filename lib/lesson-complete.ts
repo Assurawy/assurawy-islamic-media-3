@@ -14,6 +14,7 @@
  * lib/lesson-lock.ts and the two route handlers above.
  */
 import { prisma } from "@/lib/prisma";
+import { generateCertificateNo } from "@/lib/certificate-number";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
 import { notify } from "@/lib/notifications";
 import { notifyCertificateIssued } from "@/lib/whatsapp";
@@ -104,9 +105,7 @@ export async function completeLessonForStudent(
       const maxAttempts = 5;
       let createdCert = false;
       for (let attempt = 0; attempt < maxAttempts && !createdCert; attempt++) {
-        certificateNo = `AIM-CERT-${new Date().getFullYear()}-${Math.floor(
-          1000 + Math.random() * 9000
-        )}`;
+        certificateNo = generateCertificateNo("AIM-CERT");
         try {
           await prisma.certificate.create({
             data: {
