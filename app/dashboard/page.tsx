@@ -166,7 +166,7 @@ export default async function DashboardPage() {
               </span>
             </div>
             <HeroProgressBar percent={primaryProgram.progressPercentage} />
-            <span className="mt-3 inline-block text-xs font-semibold text-gold">View My Journey →</span>
+            <span className="mt-3 inline-block text-xs font-semibold text-gold"><T k="View My Journey →" /></span>
           </Link>
         )}
       </HeroCard>
@@ -308,7 +308,7 @@ export default async function DashboardPage() {
         {standaloneCourses.length > 0 && (
           <div className="mt-6">
             {orderedProgramIds.length > 0 && (
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">Other Courses</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink/40"><T k="Other Courses" /></p>
             )}
             <div className="mt-3 space-y-4">
               {standaloneCourses.map((c) => (
@@ -362,7 +362,7 @@ export default async function DashboardPage() {
               </div>
             ))}
             {quizAttempts.length === 0 && (
-              <div className="empty-state-card m-3"><p className="text-sm font-semibold text-[#1E2421]">No quiz attempts yet.</p><p className="mt-1 text-xs leading-5 text-[#5A635E]">Your next step in learning can begin with a course and its knowledge checks.</p><Link href="/courses" className="focus-ring mt-3 inline-flex min-h-10 items-center rounded-full bg-[#114B36] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3525]">Browse Courses</Link></div>
+              <div className="empty-state-card m-3"><p className="text-sm font-semibold text-[#1E2421]"><T k="No quiz attempts yet." /></p><p className="mt-1 text-xs leading-5 text-[#5A635E]"><T k="Your next step in learning can begin with a course and its knowledge checks." /></p><Link href="/courses" className="focus-ring mt-3 inline-flex min-h-10 items-center rounded-full bg-[#114B36] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3525]"><T k="Browse Courses" /></Link></div>
             )}
           </div>
         </div>
@@ -392,7 +392,7 @@ export default async function DashboardPage() {
               </div>
             ))}
             {certificates.length === 0 && (
-              <div className="empty-state-card flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2EDE1] text-[#9A7422]"><LockKeyhole className="h-5 w-5" /></span><div><p className="text-sm font-semibold text-[#1E2421]">Your first certificate is waiting.</p><p className="mt-1 text-xs leading-5 text-[#5A635E]">Complete a course and its required lessons to unlock your achievement.</p><Link href="/programs" className="focus-ring mt-3 inline-flex min-h-10 items-center rounded-full border border-[#114B36]/25 px-4 py-2 text-xs font-semibold text-[#114B36] hover:bg-[#114B36]/5">Explore Programs</Link></div></div>
+              <div className="empty-state-card flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2EDE1] text-[#9A7422]"><LockKeyhole className="h-5 w-5" /></span><div><p className="text-sm font-semibold text-[#1E2421]"><T k="Your first certificate is waiting." /></p><p className="mt-1 text-xs leading-5 text-[#5A635E]"><T k="Complete a course and its required lessons to unlock your achievement." /></p><Link href="/programs" className="focus-ring mt-3 inline-flex min-h-10 items-center rounded-full border border-[#114B36]/25 px-4 py-2 text-xs font-semibold text-[#114B36] hover:bg-[#114B36]/5"><T k="Explore Programs" /></Link></div></div>
             )}
           </div>
         </div>

@@ -297,7 +297,7 @@ export default function StudentProfile() {
                 {/* Profile Info */}
                 <div className="flex-1 text-center sm:text-left space-y-2">
                   <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <h1 className="text-2xl font-bold">{user.name || "Assurawy Student"}</h1>
+                    <h1 className="text-2xl font-bold">{user.name || a("Assurawy Student")}</h1>
                     <div className="flex text-amber-400">
                       {[...Array(5)].map((_, i) => (
                         <Star key={i} className="w-4 h-4 fill-current" />
@@ -463,7 +463,7 @@ export default function StudentProfile() {
                 <div className="flex items-center gap-4">
                   <img
                     src={user.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200"}
-                    alt="Current Avatar"
+                    alt={a("Current Avatar")}
                     className="w-20 h-20 rounded-full object-cover border-2 border-red-500"
                   />
                   <div className="space-y-2">

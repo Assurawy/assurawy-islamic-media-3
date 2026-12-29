@@ -47,6 +47,13 @@ const AUTH: Record<string, Partial<Record<Lang, string>>> = {
   "Your password has been reset. Please sign in again.": { ha: "An sake saita kalmar sirrinka. Sake shiga.", ar: "تمت إعادة تعيين كلمة المرور. سجّل الدخول مرة أخرى." },
   "This reset link is invalid, expired, or already used.": { ha: "Wannan hanyar sake saitawa ba ta inganta ba, ta ƙare ko an riga an yi amfani da ita.", ar: "رابط إعادة التعيين غير صالح أو منتهي الصلاحية أو مستخدم بالفعل." },
   "Unable to reset password right now. Please try again.": { ha: "Ba a iya sake saita kalmar sirri yanzu. Sake gwadawa.", ar: "تعذّرت إعادة تعيين كلمة المرور الآن. حاول مرة أخرى." },
+  "Save Profile": { ha: "Ajiye Bayanan Profile", ar: "حفظ الملف الشخصي" },
+  "Save All Settings": { ha: "Ajiye Duk Saituna", ar: "حفظ جميع الإعدادات" },
+  "Saving…": { ha: "Ana adanawa…", ar: "جارٍ الحفظ…" },
+  "Saving photo…": { ha: "Ana ajiye hoto…", ar: "جارٍ حفظ الصورة…" },
+  "Date:": { ha: "Kwanan wata:", ar: "التاريخ:" },
+  "Score:": { ha: "Maki:", ar: "النتيجة:" },
+  "Current Avatar": { ha: "Hoton yanzu", ar: "الصورة الحالية" },
 };
 
 export const ta = (text: string, lang: Lang): string => AUTH[text]?.[lang] ?? text;
