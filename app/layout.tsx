@@ -125,27 +125,7 @@ export default async function RootLayout({
         <PushNotificationManager />
         <LanguageProvider initialLang={defaultLang}>
 
-        {/* 1. TOP ANNOUNCEMENT BAR */}
-        <div className="bg-gradient-to-r from-slate-100 via-amber-50 to-slate-100 border-b border-slate-200/80 text-[11px] font-medium tracking-wider">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2 flex items-center justify-between">
-            <p className="hidden md:flex items-center gap-2 text-slate-600">
-              <span className="inline-block w-1.5 h-1.5 rounded-full animate-pulse bg-primary" />
-              <span>{t.slogan}</span>
-            </p>
-            <p className="mx-auto md:mx-0 px-2 font-bold text-sm tracking-normal text-primary font-arabic" style={{ paddingTop: "max(12px, env(safe-area-inset-top))", paddingBottom: "4px" }}>
-              بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-            </p>
-            <div className="hidden md:flex items-center gap-6 text-slate-500">
-              <Link href="/dashboard" className="hover:text-primary transition-colors duration-200 font-medium">
-                {t.dashboard}
-              </Link>
-              <Link href="/contact" className="hover:text-primary transition-colors duration-200 font-medium">
-                {t.support}
-              </Link>
-            </div>
-          </div>
-        </div>
-
+        {/* Unified site navigation: brand, links, language and profile controls. */}
               <SiteHeader
           siteName={settings?.siteName || "Assurawy"}
           tagline={settings?.siteTagline || "Qur'an Academy"}
