@@ -42,9 +42,13 @@ export function checkRateLimit(
 
 /** Best-effort client identifier for rate limiting behind a proxy/CDN. */
 export function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") || "unknown";
+  // Prefer the proxy-provided single client IP. If unavailable, use the
+  // rightmost forwarded address so a caller-supplied leftmost value is ignored.
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",").at(-1)?.trim() || "unknown";
+  return "unknown";
 }
 
 /** Check an account bucket without consuming an attempt. */
