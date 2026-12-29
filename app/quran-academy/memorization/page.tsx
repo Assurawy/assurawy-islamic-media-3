@@ -8,7 +8,7 @@ type MemorizationSession = { id: string; juzNumber: number; surah: string; ayahS
 type DailyLog = { day: string; targetAyahs: number; completedAyahs: number };
 type MutashabihatEntry = { id: string; surah: string; ayahRange: string; note: string | null; weaknessLevel: number };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"); };
 
 export default function MemorizationTrackerPage() {
   const [juz, setJuz] = useState<JuzEntry[]>([]);
