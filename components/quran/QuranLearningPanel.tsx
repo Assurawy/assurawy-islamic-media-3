@@ -125,7 +125,7 @@ export default function QuranLearningPanel({ darkMode = false }: { darkMode?: bo
           <input type="number" min={1} max={30} value={goals.weeklyRevisionJuz} onChange={(event) => setGoals((value) => ({ ...value, weeklyRevisionJuz: Number(event.target.value) }))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-transparent px-3 text-sm" />
         </label>
         <button type="button" onClick={saveGoals} disabled={saving || goals.dailyMinutes < 5 || goals.dailyMinutes > 180 || goals.weeklyRevisionJuz < 1 || goals.weeklyRevisionJuz > 30} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#114B36] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
-          <Save className="h-4 w-4" />{saving ? "Saving…" : "<T k="Save goals" />"}
+          <Save className="h-4 w-4" />{saving ? <T k="Saving…" /> : <T k="Save goals" />}
         </button>
       </div>
 
