@@ -98,9 +98,8 @@ export async function completeLessonForStudent(
       },
     });
     if (!existingCert) {
-      // Retry on a rare certificateNo collision (the suffix has ~9000 possible
-      // values per year) instead of letting the unhandled P2002 error crash
-      // the request after points have already been awarded above.
+      // Retry on an extraordinarily unlikely 128-bit random identifier collision.
+      // The database unique constraint remains the final safety net after points are awarded.
       let certificateNo = "";
       const maxAttempts = 5;
       let createdCert = false;
