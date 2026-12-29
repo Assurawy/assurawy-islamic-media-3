@@ -250,7 +250,6 @@ const W: Record<string, Record<string, string>> = {
   "Browse Courses": { ha: "Duba Kwasakwasai", ar: "تصفح الدورات" },
   "Your first certificate is waiting.": { ha: "Takardar shaidarka ta farko tana jiranka.", ar: "شهادتك الأولى بانتظارك." },
   "Complete a course and its required lessons to unlock your achievement.": { ha: "Kammala kwas da darussan da ake buƙata don samun nasararka.", ar: "أكمل دورة ودروسها المطلوبة لفتح إنجازك." },
-  "Explore Programs": { ha: "Bincika Shirye-shirye", ar: "استكشف البرامج" },
   "Manage your account and preferences.": { ha: "Gudanar da asusunka da abubuwan da ka fi so.", ar: "أدر حسابك وتفضيلاتك." },
   "No certificates yet.": { ha: "Babu takardar shaida tukuna.", ar: "لا توجد شهادات بعد." },
   "Download": { ha: "Sauke", ar: "تنزيل" },
