@@ -75,7 +75,7 @@ export default function MushafReaderPage() {
         </div>
         {loadingVerses ? <div className="p-10 text-center text-sm text-ink/55">Loading Qur'an text…</div> : (
           <div className="min-h-[420px] px-5 py-8 sm:px-10 sm:py-12">
-            {chapter !== 1 && page === 1 && <p dir="rtl" className="mb-7 text-center font-serif text-3xl leading-loose text-[#174B37]">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>}
+            {chapter !== 1 && chapter !== 9 && page === 1 && <p dir="rtl" className="mb-7 text-center font-serif text-3xl leading-loose text-[#174B37]">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>}
             <div dir="rtl" lang="ar" className="text-right font-serif text-[1.7rem] leading-[2.3] text-[#173E31] sm:text-3xl sm:leading-[2.4]">
               {data.verses?.map((verse) => <span key={verse.id} className="mx-1">{verse.text_uthmani}<span className="mx-1 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-[#B79A60] px-1 align-middle text-xs text-[#8A6D36]">{verse.verse_number}</span></span>)}
             </div>
