@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -67,26 +68,26 @@ export default function QuranAcademyPage() {
     selectedLevel === "All" ? courses : courses.filter((c) => c.level === selectedLevel);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#064E3B]">
+    <div className="min-h-screen bg-[#FAF7F0] text-[#114B36]">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#064E3B] py-20 text-white">
+      <section className="relative overflow-hidden bg-[#114B36] py-20 text-white">
         {/* Background Decorative Pattern Overlay */}
-        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:16px_16px]" />
+        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#C59B3B_1px,transparent_1px)] [background-size:16px_16px]" />
 
         <div className="lux-page relative mx-auto max-w-6xl px-4 text-center">
-          <p className="font-display text-2xl text-[#C5A059] font-bold tracking-widest">
+          <p className="font-display text-2xl text-[#C59B3B] font-bold tracking-widest">
             بسم الله الرحمن الرحيم
           </p>
           <div className="flex justify-center items-center gap-3 my-3">
-            <div className="h-[1px] w-12 bg-[#C5A059]" />
-            <div className="w-10 h-10 rounded-full bg-[#064E3B] border-2 border-[#C5A059] flex items-center justify-center text-[#C5A059] font-bold text-lg shadow-md">
+            <div className="h-[1px] w-12 bg-[#C59B3B]" />
+            <div className="w-10 h-10 rounded-full bg-[#114B36] border-2 border-[#C59B3B] flex items-center justify-center text-[#C59B3B] font-bold text-lg shadow-md">
               ☪
             </div>
-            <div className="h-[1px] w-12 bg-[#C5A059]" />
+            <div className="h-[1px] w-12 bg-[#C59B3B]" />
           </div>
 
           <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-white">
-            Qur'an Academy & Classical Sciences
+            <T k="Qur'an Academy & Classical Sciences" />
           </h1>
           <p className="lux-page mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300 font-light leading-relaxed">
             Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.
@@ -95,13 +96,13 @@ export default function QuranAcademyPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               href="#courses"
-              className="rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C5A059] to-[#8F7137] px-7 py-3 text-sm font-semibold text-[#064E3B] shadow-lg transition hover:brightness-110 active:scale-95"
+              className="rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C59B3B] to-[#8F7137] px-7 py-3 text-sm font-semibold text-[#114B36] shadow-lg transition hover:brightness-110 active:scale-95"
             >
               Explore Courses
             </Link>
             <Link
               href="/register"
-              className="rounded-xl border border-[#C5A059]/50 bg-white/5 px-7 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
+              className="rounded-xl border border-[#C59B3B]/50 bg-white/5 px-7 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
             >
               Enroll Now
             </Link>
@@ -126,29 +127,29 @@ export default function QuranAcademyPage() {
       </div>
 
       {/* 2. ACADEMY STATS */}
-      <section className="border-b border-[#C5A059]/20 bg-white py-8 shadow-sm">
+      <section className="border-b border-[#C59B3B]/20 bg-white py-8 shadow-sm">
         <div className="lux-page mx-auto max-w-6xl px-4">
           <div className="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
-            <div className="border-r border-[#C5A059]/20 last:border-none">
-              <p className="font-display text-3xl font-bold text-[#064E3B]">
+            <div className="border-r border-[#C59B3B]/20 last:border-none">
+              <p className="font-display text-3xl font-bold text-[#114B36]">
                 {stats ? `${stats.students}+` : "…"}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Active Students</p>
             </div>
-            <div className="border-r border-[#C5A059]/20 last:border-none">
-              <p className="font-display text-3xl font-bold text-[#064E3B]">
+            <div className="border-r border-[#C59B3B]/20 last:border-none">
+              <p className="font-display text-3xl font-bold text-[#114B36]">
                 {stats ? `${stats.teachers}+` : "…"}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Certified Huffaz & Scholars</p>
             </div>
-            <div className="border-r border-[#C5A059]/20 last:border-none">
-              <p className="font-display text-3xl font-bold text-[#064E3B]">
+            <div className="border-r border-[#C59B3B]/20 last:border-none">
+              <p className="font-display text-3xl font-bold text-[#114B36]">
                 {stats ? `${stats.completionRate}%` : "…"}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Completion Rate</p>
             </div>
             <div>
-              <p className="font-display text-3xl font-bold text-[#064E3B]">Authentic</p>
+              <p className="font-display text-3xl font-bold text-[#114B36]">Authentic</p>
               <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Ijazah Certification</p>
             </div>
           </div>
@@ -158,10 +159,10 @@ export default function QuranAcademyPage() {
       {/* 3. COURSES SECTION */}
       <section id="courses" className="lux-page mx-auto max-w-6xl px-4 py-16">
         <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#C59B3B]">
             Academic Programs
           </p>
-          <h2 className="mt-1 font-display text-3xl font-bold text-[#064E3B]">
+          <h2 className="mt-1 font-display text-3xl font-bold text-[#114B36]">
             Featured Qur'an Courses
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-slate-600">
@@ -177,7 +178,7 @@ export default function QuranAcademyPage() {
               onClick={() => setSelectedLevel(lvl)}
               className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
                 selectedLevel === lvl
-                  ? "bg-[#064E3B] text-[#C5A059] shadow-md border border-[#C5A059]"
+                  ? "bg-[#114B36] text-[#C59B3B] shadow-md border border-[#C59B3B]"
                   : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
@@ -209,11 +210,11 @@ export default function QuranAcademyPage() {
           ) : filteredCourses.map((course) => (
             <div
               key={course.id}
-              className="premium-card relative flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-6 shadow-[0_4px_20px_-4px_rgba(6,78,59,0.08)] transition duration-200 hover:-translate-y-1 hover:border-[#C5A059]/60 hover:shadow-[0_16px_36px_-18px_rgba(6,78,59,0.24)]"
+              className="premium-card relative flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-6 shadow-[0_4px_20px_-4px_rgba(17,75,54,0.08)] transition duration-200 hover:-translate-y-1 hover:border-[#C59B3B]/60 hover:shadow-[0_16px_36px_-18px_rgba(17,75,54,0.24)]"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#064E3B]/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C5A059]">
+                  <span className="rounded-full bg-[#114B36]/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C59B3B]">
                     {course.level}
                   </span>
                   <span className="text-xs font-semibold text-slate-500">
@@ -221,10 +222,10 @@ export default function QuranAcademyPage() {
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-display text-xl font-bold text-[#064E3B]">
+                <h3 className="mt-4 font-display text-xl font-bold text-[#114B36]">
                   {course.title}
                 </h3>
-                <p className="mt-1 text-sm text-[#C5A059] font-semibold">
+                <p className="mt-1 text-sm text-[#C59B3B] font-semibold">
                   {course.instructor}
                 </p>
 
@@ -235,11 +236,11 @@ export default function QuranAcademyPage() {
 
               <div className="mt-6 border-t border-slate-100 pt-4 flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
-                  Level: <strong className="text-[#064E3B]">{course.level}</strong>
+                  Level: <strong className="text-[#114B36]">{course.level}</strong>
                 </span>
                 <Link
                   href={`/courses/${course.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#064E3B] hover:text-[#C5A059] transition"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#114B36] hover:text-[#C59B3B] transition"
                 >
                   Enroll Course →
                 </Link>
@@ -248,7 +249,7 @@ export default function QuranAcademyPage() {
           ))}
           {!loading && !error && filteredCourses.length === 0 && (
             <div className="premium-card col-span-2 rounded-2xl px-6 py-12 text-center">
-              <p className="font-display text-lg font-semibold text-[#064E3B]">No courses in this category yet</p>
+              <p className="font-display text-lg font-semibold text-[#114B36]">No courses in this category yet</p>
               <p className="mt-2 text-sm text-slate-500">Choose another level or check back soon for new learning opportunities.</p>
             </div>
           )}
@@ -256,40 +257,40 @@ export default function QuranAcademyPage() {
       </section>
 
       {/* 4. WHY CHOOSE US */}
-      <section className="bg-white py-16 border-t border-[#C5A059]/20">
+      <section className="bg-white py-16 border-t border-[#C59B3B]/20">
         <div className="lux-page mx-auto max-w-6xl px-4">
           <div className="text-center">
-            <h2 className="font-display text-3xl font-bold text-[#064E3B]">
+            <h2 className="font-display text-3xl font-bold text-[#114B36]">
               Why Learn With Our Academy?
             </h2>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-100 bg-[#FAF9F6] p-6 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#064E3B] text-[#C5A059] text-xl font-bold">
+            <div className="rounded-xl border border-slate-100 bg-[#FAF7F0] p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#114B36] text-[#C59B3B] text-xl font-bold">
                 📜
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#064E3B]">Verified Ijazah Certificates</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]">Verified Ijazah Certificates</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Receive verifiable official certificates upon successful completion of exams and recitation evaluations.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-[#FAF9F6] p-6 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#064E3B] text-[#C5A059] text-xl font-bold">
+            <div className="rounded-xl border border-slate-100 bg-[#FAF7F0] p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#114B36] text-[#C59B3B] text-xl font-bold">
                 👥
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#064E3B]">One-on-One Guidance</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]">One-on-One Guidance</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Direct interaction and live feedback from qualified male and female teachers.
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-[#FAF9F6] p-6 text-center shadow-sm">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#064E3B] text-[#C5A059] text-xl font-bold">
+            <div className="rounded-xl border border-slate-100 bg-[#FAF7F0] p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#114B36] text-[#C59B3B] text-xl font-bold">
                 📱
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#064E3B]">Flexible Online Portal</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]">Flexible Online Portal</h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Access your schedule, course materials, recorded audio lectures, and track your progress anywhere.
               </p>
@@ -299,7 +300,7 @@ export default function QuranAcademyPage() {
       </section>
 
       {/* 5. CALL TO ACTION FOOTER BANNER */}
-      <section className="bg-[#064E3B] py-14 text-center text-white relative overflow-hidden">
+      <section className="bg-[#114B36] py-14 text-center text-white relative overflow-hidden">
         <div className="lux-page relative mx-auto max-w-4xl px-4 space-y-4">
           <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
             Begin Your Qur'anic Journey Today
@@ -310,7 +311,7 @@ export default function QuranAcademyPage() {
           <div className="pt-2">
             <Link
               href="/register"
-              className="inline-block rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C5A059] to-[#8F7137] px-8 py-3 text-sm font-bold text-[#064E3B] shadow-lg transition hover:brightness-110 active:scale-95"
+              className="inline-block rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C59B3B] to-[#8F7137] px-8 py-3 text-sm font-bold text-[#114B36] shadow-lg transition hover:brightness-110 active:scale-95"
             >
               Start Free Registration
             </Link>
