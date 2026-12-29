@@ -1,11 +1,13 @@
 "use client";
 import T from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 function ResetForm() {
+  const { t } = useLanguage();
   const params = useSearchParams();
   const router = useRouter();
   const token = params.get("token") || "";
@@ -39,17 +41,17 @@ function ResetForm() {
   return <main className="luxury-auth-shell">
     <section className="luxury-auth-card p-8">
       <h1 className="text-2xl font-bold text-deep"><T k="Choose a new password" /></h1>
-      {!token ? <p className="mt-4 text-sm text-red-700">This reset link is missing its token. Request a new one.</p> :
+      {!token ? <p className="mt-4 text-sm text-red-700"><T k="This reset link is missing its token. Request a new one." /></p> :
       <form onSubmit={submit} className="mt-6 space-y-4">
-        <input type="password" required minLength={8} maxLength={256} value={password} onChange={e => setPassword(e.target.value)} placeholder="New password (at least 8 characters)" className="w-full rounded-xl border p-3" />
-        <input type="password" required minLength={8} maxLength={256} value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Confirm new password" className="w-full rounded-xl border p-3" />
-        <button disabled={loading} className="w-full rounded-xl bg-deep p-3 font-semibold text-white disabled:opacity-60">{loading ? "Updating…" : "Reset password"}</button>
+        <input type="password" required minLength={8} maxLength={256} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("New password (at least 8 characters)")} className="w-full rounded-xl border p-3" />
+        <input type="password" required minLength={8} maxLength={256} value={confirm} onChange={e => setConfirm(e.target.value)} placeholder={t("Confirm new password")} className="w-full rounded-xl border p-3" />
+        <button disabled={loading} className="w-full rounded-xl bg-deep p-3 font-semibold text-white disabled:opacity-60">{loading ? <T k="Updating…" /> : <T k="Reset password" />}</button>
       </form>}
-      {message && <p role="status" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm">{message}</p>}
+      {message && <p role="status" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm"><T k={message} /></p>}
     </section>
   </main>;
 }
 
 export default function ResetPasswordPage() {
-  return <Suspense fallback={<main className="p-8">Loading…</main>}><ResetForm /></Suspense>;
+  return <Suspense fallback={<main className="p-8"><T k="Loading…" /></main>}><ResetForm /></Suspense>;
 }
