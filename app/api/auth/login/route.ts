@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, signSession, SESSION_COOKIE } from "@/lib/auth";
-import { checkRateLimit, clientIp } from "@/lib/rate-limit";
+import { checkRateLimit, clientIp, isRateLimited } from "@/lib/rate-limit";
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   const rate = checkRateLimit(`login:ip:${clientIp(req)}`, { limit: 10, windowMs: 60_000 });
@@ -31,11 +31,8 @@ export async function POST(req: NextRequest) {
   // A second, account-scoped limit slows password guessing across changing IPs.
   // The in-memory store is best-effort on serverless; a shared store needs owner approval.
   const accountKey = createHash("sha256").update(email.toLowerCase()).digest("hex");
-  const accountRate = checkRateLimit(`login:account:${accountKey}`, {
-    limit: 5,
-    windowMs: 15 * 60_000,
-  });
-  if (!accountRate.allowed) {
+  const accountRateKey = `login:account:${accountKey}`;
+  if (isRateLimited(accountRateKey, 5)) {
     return NextResponse.json(
       { error: "Too many login attempts. Please try again later." },
       { status: 429 }
@@ -44,6 +41,7 @@ export async function POST(req: NextRequest) {
 
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    checkRateLimit(accountRateKey, { limit: 5, windowMs: 15 * 60_000 });
     return NextResponse.json(
       { error: "Invalid email or password." },
       { status: 401 }

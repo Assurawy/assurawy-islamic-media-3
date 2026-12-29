@@ -10,12 +10,20 @@
 type Bucket = { count: number; resetAt: number };
 
 const buckets = new Map<string, Bucket>();
+let callsSinceCleanup = 0;
 
 export function checkRateLimit(
   key: string,
   { limit, windowMs }: { limit: number; windowMs: number }
 ): { allowed: boolean; remaining: number; resetAt: number } {
   const now = Date.now();
+  callsSinceCleanup += 1;
+  if (callsSinceCleanup >= 256) {
+    callsSinceCleanup = 0;
+    for (const [bucketKey, bucket] of buckets) {
+      if (bucket.resetAt <= now) buckets.delete(bucketKey);
+    }
+  }
   const existing = buckets.get(key);
 
   if (!existing || existing.resetAt < now) {
@@ -37,4 +45,10 @@ export function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip") || "unknown";
+}
+
+/** Check an account bucket without consuming an attempt. */
+export function isRateLimited(key: string, limit: number): boolean {
+  const bucket = buckets.get(key);
+  return Boolean(bucket && bucket.resetAt > Date.now() && bucket.count >= limit);
 }
