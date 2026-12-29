@@ -19,17 +19,24 @@ export async function GET() {
     take: 60,
   });
   let currentStreak = 0;
-  for (let index = 0; index < logs.length; index += 1) {
-    const log = logs[index];
-    if (log.completedAyahs < log.targetAyahs) break;
-    if (index > 0 && logs[index - 1].day.getTime() - log.day.getTime() !== 86400000) break;
-    currentStreak += 1;
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const latestDay = logs[0]?.day.getTime();
+  const expectedLatestDay = today.getTime();
+  const latestIsTodayOrYesterday = latestDay === expectedLatestDay || latestDay === expectedLatestDay - 86400000;
+  if (latestIsTodayOrYesterday) {
+    for (let index = 0; index < logs.length; index += 1) {
+      const log = logs[index];
+      if (log.completedAyahs < log.targetAyahs) break;
+      if (index > 0 && logs[index - 1].day.getTime() - log.day.getTime() !== 86400000) break;
+      currentStreak += 1;
+    }
   }
   return NextResponse.json({ logs, currentStreak });
 }
 
 export async function PUT(req: NextRequest) {
-  const session = await requireRole(["STUDENT"]).catch(() => null);
+  const session = await requireRole(["STUDENT"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
   const day = dayKey(body.day);

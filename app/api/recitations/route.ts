@@ -12,13 +12,14 @@ export async function GET() {
   const recitations = await prisma.recitation.findMany({
     where: { studentId: session.sub },
     orderBy: { submittedAt: "desc" },
+    include: { notes: { orderBy: { createdAt: "asc" }, include: { author: { select: { name: true } } } } },
   });
 
   return NextResponse.json({ recitations });
 }
 
 export async function POST(req: NextRequest) {
-  const session = await requireRole(["STUDENT"]).catch(() => null);
+  const session = await requireRole(["STUDENT"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
   const { audioUrl, surah, ayahRange, riwayah } = await req.json().catch(() => ({}));

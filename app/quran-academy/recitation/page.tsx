@@ -10,6 +10,9 @@ type Recitation = {
   surah: string;
   ayahRange: string;
   feedback: string | null;
+  riwayah: string;
+  reviewStatus: string;
+  notes: { id: string; body: string; audioSecond: number | null; createdAt: string; author?: { name: string } }[];
   submittedAt: string;
 };
 
@@ -19,6 +22,7 @@ export default function RecitationPage() {
 
   const [surah, setSurah] = useState("");
   const [ayahRange, setAyahRange] = useState("");
+  const [riwayah, setRiwayah] = useState("Hafs an Asim");
   const [audioUrl, setAudioUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -63,7 +67,7 @@ export default function RecitationPage() {
     const res = await fetch("/api/recitations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ audioUrl, surah, ayahRange }),
+      body: JSON.stringify({ audioUrl, surah, ayahRange, riwayah }),
     });
     const data = await res.json().catch(() => ({}));
     setSubmitting(false);
@@ -73,6 +77,7 @@ export default function RecitationPage() {
     }
     setSurah("");
     setAyahRange("");
+    setRiwayah("Hafs an Asim");
     setAudioUrl("");
     load();
   }
@@ -117,6 +122,12 @@ export default function RecitationPage() {
           </div>
         </div>
 
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Riwayah</label>
+          <select value={riwayah} onChange={(e) => setRiwayah(e.target.value)} className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm">
+            <option>Hafs an Asim</option><option>Warsh an Nafi</option><option>Qalun an Nafi</option><option>Other / not specified</option>
+          </select>
+        </div>
         <div>
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">
             Recitation Audio
@@ -178,6 +189,7 @@ export default function RecitationPage() {
                   {r.feedback ? "Reviewed" : "Pending review"}
                 </span>
               </div>
+              <p className="mt-1 text-xs text-ink/50">Riwayah: {r.riwayah || "Hafs an Asim"}</p>
               <audio src={r.audioUrl} controls className="mt-3 w-full" preload="metadata" />
               {r.feedback && (
                 <p className="mt-3 rounded-lg bg-emerald/5 px-3 py-2 text-sm text-ink/80">
@@ -185,6 +197,7 @@ export default function RecitationPage() {
                   {r.feedback}
                 </p>
               )}
+              {r.notes?.length > 0 && <div className="mt-3 space-y-2">{r.notes.map((note) => <div key={note.id} className="rounded-lg border border-deep/10 px-3 py-2 text-sm"><p className="font-semibold text-emerald">{note.author?.name || "Teacher"}{note.audioSecond !== null ? " · " + Math.floor(note.audioSecond / 60) + ":" + String(note.audioSecond % 60).padStart(2, "0") : ""}</p><p className="mt-1 text-ink/75">{note.body}</p><p className="mt-1 text-[11px] text-ink/40">{new Date(note.createdAt).toLocaleString()}</p></div>)}</div>}
               <p className="mt-2 text-xs text-ink/40">
                 Submitted {new Date(r.submittedAt).toLocaleDateString()}
               </p>

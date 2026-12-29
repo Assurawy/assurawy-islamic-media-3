@@ -5,17 +5,17 @@ import { requireRole } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await requireRole(["TEACHER", "ADMIN"]).catch(() => null);
+  const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
   const { feedback, audioSecond } = await req.json().catch(() => ({}));
-  if (!feedback || !feedback.trim()) {
+  if (typeof feedback !== "string" || !feedback.trim()) {
     return NextResponse.json({ error: "Feedback text is required." }, { status: 400 });
   }
 
   const existing = await prisma.recitation.findUnique({ where: { id: params.id }, select: { id: true } });
   if (!existing) return NextResponse.json({ error: "Recitation not found." }, { status: 404 });
-  const seconds = audioSecond === undefined ? null : Number(audioSecond);
+  const seconds = audioSecond === undefined || audioSecond === null || audioSecond === "" ? null : Number(audioSecond);
   if (seconds !== null && (!Number.isInteger(seconds) || seconds < 0 || seconds > 7200)) {
     return NextResponse.json({ error: "audioSecond must be between 0 and 7200." }, { status: 400 });
   }
