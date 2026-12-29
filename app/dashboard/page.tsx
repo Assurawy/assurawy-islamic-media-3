@@ -220,7 +220,7 @@ export default async function DashboardPage() {
               </p>
             </div>
           </div>
-          <span className="text-sm font-semibold text-emerald">View My Journey →</span>
+          <span className="text-sm font-semibold text-emerald"><T k="View My Journey →" /></span>
         </Link>
       )}
 

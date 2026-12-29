@@ -350,7 +350,7 @@ export default function StudentProfile() {
                 <button
                   type="submit"
                   disabled={loadingProfile}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#114B36] text-white rounded-xl text-sm font-semibold hover:bg-[#0B3525] transition shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#114B36] text-white rounded-xl text-sm font-semibold hover:bg-[#0B3525] transition shadow-lg shadow-[#114B36]/20"
                 >
                   <Save className="w-4 h-4" />
                   {loadingProfile ? a("Saving…") : a("Save Profile")}
@@ -383,7 +383,7 @@ export default function StudentProfile() {
                         </div>
                         <a
                           href={cert.downloadUrl}
-                          className="flex items-center gap-1 text-xs font-medium text-[#114B36] dark:text-[#C59B3B] bg-red-50 dark:bg-[#114B36]/20/60 p-2 rounded-lg"
+                          className="flex items-center gap-1 text-xs font-medium text-[#114B36] dark:text-[#C59B3B] bg-[#FAF7F0] dark:bg-[#114B36]/20 p-2 rounded-lg"
                         >
                           <Download className="w-4 h-4" />
                           <span>{a("Download")}</span>
@@ -548,7 +548,7 @@ export default function StudentProfile() {
                   type="button"
                   onClick={handleSaveSettings}
                   disabled={loadingSettings}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#114B36] text-white rounded-xl text-sm font-semibold hover:bg-[#0B3525] transition shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#114B36] text-white rounded-xl text-sm font-semibold hover:bg-[#0B3525] transition shadow-lg shadow-[#114B36]/20"
                 >
                   <Save className="w-4 h-4" />
                   {loadingSettings ? a("Saving…") : a("Save All Settings")}
@@ -594,7 +594,7 @@ export default function StudentProfile() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Confirm {a("New Password")}</label>
+                    <label className="block text-xs font-medium mb-1">{a("Confirm New Password")}</label>
                     <input
                       type="password"
                       required
@@ -611,7 +611,7 @@ export default function StudentProfile() {
                   <div className="sm:col-span-3 flex justify-end pt-2">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 bg-[#114B36] text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#0B3525] transition shadow-md shadow-red-600/20"
+                      className="inline-flex items-center gap-2 bg-[#114B36] text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#0B3525] transition shadow-md shadow-[#114B36]/20"
                     >
                       <ShieldCheck className="w-4 h-4" />
                       Canza Password

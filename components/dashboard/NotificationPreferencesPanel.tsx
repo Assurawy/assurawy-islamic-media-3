@@ -71,16 +71,16 @@ export default function NotificationPreferencesPanel({ darkMode = false }: { dar
         ) : (
           <Bell className="h-5 w-5 text-gold" />
         )}
-        <h3 className="font-display text-lg font-bold">Notifications</h3>
+        <h3 className="font-display text-lg font-bold"><T k="Notifications" /></h3>
       </div>
 
       {!prefs ? (
-        <p className="text-sm text-slate-400">Loading...</p>
+        <p className="text-sm text-slate-400"><T k="Loading..." /></p>
       ) : (
         <>
           <label className="flex cursor-pointer items-center justify-between">
             <div>
-              <span className="text-sm font-semibold">Push notifications</span>
+              <span className="text-sm font-semibold"><T k="Push notifications" /></span>
               <p className="text-xs text-slate-400"><T k={"Alerts on this device, even when the app isn't open."} /></p>
             </div>
             <input
@@ -92,7 +92,7 @@ export default function NotificationPreferencesPanel({ darkMode = false }: { dar
           </label>
 
           <label className="flex cursor-pointer items-center justify-between">
-            <span className="text-sm">Email notifications</span>
+            <span className="text-sm"><T k="Email notifications" /></span>
             <input
               type="checkbox"
               checked={prefs.emailEnabled}
@@ -102,11 +102,11 @@ export default function NotificationPreferencesPanel({ darkMode = false }: { dar
           </label>
 
           <div className="border-t border-deep/10 pt-3 dark:border-slate-700">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">By category</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400"><T k="By category" /></p>
             <div className="space-y-2.5">
               {CATEGORY_LABELS.map(({ key, label }) => (
                 <label key={key} className="flex cursor-pointer items-center justify-between">
-                  <span className="text-sm">{label}</span>
+                  <span className="text-sm"><T k={label} /></span>
                   <input
                     type="checkbox"
                     checked={Boolean(prefs[key])}
@@ -118,7 +118,7 @@ export default function NotificationPreferencesPanel({ darkMode = false }: { dar
             </div>
           </div>
 
-          {saving && <p className="text-xs text-emerald">Saving...</p>}
+          {saving && <p className="text-xs text-emerald"><T k="Saving..." /></p>}
         </>
       )}
     </div>
