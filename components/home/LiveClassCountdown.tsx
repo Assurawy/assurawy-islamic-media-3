@@ -57,7 +57,7 @@ export default function LiveClassCountdown({
       ) : (
         <p className="mt-3 text-sm leading-6 text-emerald-50/70">The next session will appear here as soon as it is scheduled.</p>
       )}
-      <Link href="/live-classes" className="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#064E3B] transition hover:bg-[#F4EBD8]">View live class schedule <span aria-hidden="true" className="ml-2">→</span></Link>
+      <Link href="/live-classes" className="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#114B36] transition hover:bg-[#F4EBD8]">View live class schedule <span aria-hidden="true" className="ml-2">→</span></Link>
     </aside>
   );
 }

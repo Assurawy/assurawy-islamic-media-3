@@ -41,7 +41,7 @@ export default function Logo({ className = "" }: { className?: string }) {
         <span className="font-serif text-lg font-bold tracking-wide text-slate-900 dark:text-white leading-tight">
           {siteName}
         </span>
-        <span className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold">
+        <span className="text-[10px] uppercase tracking-widest text-[#C59B3B] font-bold">
           {siteTagline}
         </span>
       </div>
