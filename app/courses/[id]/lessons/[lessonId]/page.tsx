@@ -1,5 +1,7 @@
 "use client";
 
+import T from "@/components/dashboard/T";
+
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -211,7 +213,7 @@ export default function LessonPlayerPage() {
 
       {lesson.audioUrl && (
         <div className="premium-card mt-6 rounded-2xl p-4 shadow-sm sm:p-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gold">🎙️ Lesson Recording</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gold">🎙️ <T k="Lesson Recording" /></p>
           <audio
             src={lesson.audioUrl}
             controls
@@ -240,7 +242,7 @@ export default function LessonPlayerPage() {
 
       {lesson.attachments.length > 0 && (
         <div className="mt-6">
-          <h2 className="font-display text-lg font-semibold text-deep">Attachments</h2>
+          <h2 className="font-display text-lg font-semibold text-deep"><T k="Attachments" /></h2>
           <div className="mt-2 space-y-3">
             {lesson.attachments.map((a) => (
               <AttachmentViewer key={a.id} fileName={a.fileName} fileUrl={a.fileUrl} />
@@ -278,7 +280,7 @@ export default function LessonPlayerPage() {
             >
               <span aria-hidden>←</span>
               <span className="min-w-0">
-                <span className="block text-xs text-ink/45">Previous</span>
+                <span className="block text-xs text-ink/45"><T k="Previous" /></span>
                 <span className="block truncate font-semibold text-deep">{previousLesson.title}</span>
               </span>
             </Link>
@@ -292,7 +294,7 @@ export default function LessonPlayerPage() {
                 title="Complete this lesson first to unlock the next one"
               >
                 <span className="min-w-0">
-                  <span className="block text-xs text-ink/40">Next Lesson</span>
+                  <span className="block text-xs text-ink/40"><T k="Next Lesson" /></span>
                   <span className="block truncate font-semibold">{nextLesson.title}</span>
                 </span>
                 <span aria-hidden>🔒</span>

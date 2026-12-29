@@ -1,5 +1,7 @@
 "use client";
 
+import T from "@/components/dashboard/T";
+
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { StatCard, ProgressBar } from "@/components/dashboard/UI";
@@ -29,7 +31,7 @@ export default function CourseAnalyticsPage() {
   const load = useCallback(async () => {
     const res = await fetch(`/api/courses/${id}/analytics`);
     if (!res.ok) {
-      setError("Could not load analytics for this course.");
+      setError("<T k="Could not load analytics for this course." />");
       return;
     }
     setData(await res.json());
@@ -39,12 +41,12 @@ export default function CourseAnalyticsPage() {
     load();
   }, [load]);
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!data) return <p className="text-sm text-ink/50">Loading...</p>;
+  if (error) return <p className="text-sm text-red-600"><T k={error} /></p>;
+  if (!data) return <p className="text-sm text-ink/50"><T k="Loading..." /></p>;
 
   return (
     <div className="lux-page">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gold">Analytics</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gold"><T k="Analytics" /></p>
       <h1 className="mt-1 font-display text-3xl font-semibold text-deep">{data.course.title}</h1>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-3">
