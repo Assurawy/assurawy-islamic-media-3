@@ -54,6 +54,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "This account has been deactivated. Contact an administrator." }, { status: 403 });
   }
 
+  if (user.role !== "ADMIN") {
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: { maintenanceMode: true },
+    });
+    if (settings?.maintenanceMode) {
+      return NextResponse.json({ error: "The academy is under maintenance. Please try again later." }, { status: 503 });
+    }
+  }
+
   const token = await signSession({
     sub: user.id,
     name: user.name,
@@ -70,7 +80,8 @@ export async function POST(req: NextRequest) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    // Unticked "Remember this device": the cookie ends with the browser session.
+    ...(body?.remember === false ? {} : { maxAge: 60 * 60 * 24 * 7 }),
   });
   return res;
 }

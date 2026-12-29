@@ -77,10 +77,10 @@ export default function QuranLearningPanel({ darkMode = false }: { darkMode?: bo
   if (authorized === false) {
     return (
       <div className={`rounded-2xl border p-6 shadow-sm ${surface}`}>
-        <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Your personal learning space</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-[#C59B3B]">Your personal learning space</p>
         <h2 className="mt-2 font-display text-xl font-bold">Set a Qur'an goal and track your Hifdh</h2>
         <p className="mt-2 text-sm opacity-70">Sign in with a student account to save daily recitation targets and view your memorisation progress.</p>
-        <Link href="/login" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#064E3B] px-4 py-2 text-sm font-semibold text-white">Student sign in</Link>
+        <Link href="/login" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#114B36] px-4 py-2 text-sm font-semibold text-white">Student sign in</Link>
       </div>
     );
   }
@@ -89,26 +89,26 @@ export default function QuranLearningPanel({ darkMode = false }: { darkMode?: bo
     <section className={`rounded-2xl border p-5 shadow-sm sm:p-6 ${surface}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Student Qur'an workspace</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#C59B3B]">Student Qur'an workspace</p>
           <h2 className="mt-1 font-display text-2xl font-bold">Build a consistent Hifdh routine</h2>
           <p className="mt-1 text-sm opacity-65">Your goals are saved to your student account and shared across your devices.</p>
         </div>
-        <span className="rounded-full bg-[#064E3B]/10 px-3 py-1.5 text-xs font-bold text-[#064E3B]">{overall}% memorised progress</span>
+        <span className="rounded-full bg-[#114B36]/10 px-3 py-1.5 text-xs font-bold text-[#114B36]">{overall}% memorised progress</span>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-[#064E3B]/5 p-4">
-          <BookOpen className="h-5 w-5 text-[#064E3B]" />
+        <div className="rounded-xl bg-[#114B36]/5 p-4">
+          <BookOpen className="h-5 w-5 text-[#114B36]" />
           <p className="mt-2 text-2xl font-bold">{completedJuz}/30</p>
           <p className="text-xs opacity-65">Juz fully memorised</p>
         </div>
-        <div className="rounded-xl bg-[#064E3B]/5 p-4">
-          <Clock3 className="h-5 w-5 text-[#064E3B]" />
+        <div className="rounded-xl bg-[#114B36]/5 p-4">
+          <Clock3 className="h-5 w-5 text-[#114B36]" />
           <p className="mt-2 text-2xl font-bold">{goals.dailyMinutes} min</p>
           <p className="text-xs opacity-65">Daily recitation target</p>
         </div>
-        <div className="rounded-xl bg-[#064E3B]/5 p-4">
-          <BookmarkCheck className="h-5 w-5 text-[#064E3B]" />
+        <div className="rounded-xl bg-[#114B36]/5 p-4">
+          <BookmarkCheck className="h-5 w-5 text-[#114B36]" />
           <p className="mt-2 text-2xl font-bold">{goals.weeklyRevisionJuz} Juz</p>
           <p className="text-xs opacity-65">Weekly revision target</p>
         </div>
@@ -123,7 +123,7 @@ export default function QuranLearningPanel({ darkMode = false }: { darkMode?: bo
           Juz to revise each week
           <input type="number" min={1} max={30} value={goals.weeklyRevisionJuz} onChange={(event) => setGoals((value) => ({ ...value, weeklyRevisionJuz: Number(event.target.value) }))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-transparent px-3 text-sm" />
         </label>
-        <button type="button" onClick={saveGoals} disabled={saving || goals.dailyMinutes < 5 || goals.dailyMinutes > 180 || goals.weeklyRevisionJuz < 1 || goals.weeklyRevisionJuz > 30} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="button" onClick={saveGoals} disabled={saving || goals.dailyMinutes < 5 || goals.dailyMinutes > 180 || goals.weeklyRevisionJuz < 1 || goals.weeklyRevisionJuz > 30} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#114B36] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
           <Save className="h-4 w-4" />{saving ? "Saving…" : "Save goals"}
         </button>
       </div>

@@ -26,7 +26,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   let overallPercentage: number | undefined;
 
   try {
-    const course = await prisma.course.findFirst({
+    const matches = await prisma.course.findMany({
+      take: 2,
       where: { title: certificate.courseTitle },
       select: {
         modules: {
@@ -38,6 +39,11 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
         },
       },
     });
+
+    // Two courses can share a title; show no results rather than the wrong ones.
+
+    const course = matches.length === 1 ? matches[0] : null;
+
 
     const quizIds = (course?.modules ?? [])
       .flatMap((m) => m.lessons)

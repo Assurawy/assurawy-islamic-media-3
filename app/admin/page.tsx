@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -83,9 +84,9 @@ export default function AdminOverviewPage() {
         <span className="inline-block rounded-full border border-gold/30 bg-gold/15 px-3 py-1 text-xs font-bold uppercase tracking-widest text-gold">
           Admin Portal
         </span>
-        <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">Platform Overview</h1>
+        <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl"><T k="Platform Overview" /></h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-cream/75 sm:text-base">
-          Monitor academy stats, manage courses, teachers, and student certifications.
+          <T k="Monitor academy stats, manage courses, teachers, and student certifications." />
         </p>
       </div>
 

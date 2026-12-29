@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import React, { useEffect, useState } from 'react';
 import { Bell, User, Settings, X } from 'lucide-react';
@@ -74,13 +75,13 @@ export default function HeroHeader() {
         {/* Bangaren Hagu */}
         <div className="space-y-1">
           <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-deep">
-            <span>👋</span> Assalamu Alaikum{firstName ? `, ${firstName}` : ""}
+            <span>👋</span> <T k="Assalamu Alaikum" />{firstName ? `, ${firstName}` : ""}
           </h1>
           <p className="text-sm font-medium text-ink/60">
-            Welcome back to Assurawy Islamic Media
+            <T k="Welcome back to Assurawy Islamic Media" />
           </p>
           <p className="text-xs font-semibold text-emerald">
-            Today is {today}
+            <T k="Today is" /> {today}
           </p>
         </div>
 
