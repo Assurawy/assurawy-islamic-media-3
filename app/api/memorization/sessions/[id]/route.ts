@@ -16,7 +16,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!existing) return NextResponse.json({ error: "Session not found." }, { status: 404 });
   if (reviewer.role !== "ADMIN") {
     const assignment = await prisma.halaqahMembership.findFirst({
-      where: { studentId: existing.studentId, halaqah: { teacherId: reviewer.sub } },
+      where: { studentId: existing.studentId, halaqah: { is: { teacherId: reviewer.sub } } },
       select: { id: true },
     });
     if (!assignment) return NextResponse.json({ error: "Not assigned to this student Halaqah." }, { status: 403 });

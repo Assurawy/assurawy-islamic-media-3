@@ -9,7 +9,7 @@ export async function GET() {
   const reviewer = await requireRole(["TEACHER", "ADMIN"]);
   if (reviewer) {
     const studentIds = reviewer.role === "ADMIN" ? undefined : (await prisma.halaqahMembership.findMany({
-      where: { halaqah: { teacherId: reviewer.sub } },
+      where: { halaqah: { is: { teacherId: reviewer.sub } } },
       select: { studentId: true },
     })).map((membership) => membership.studentId);
     const sessions = await prisma.memorizationSession.findMany({
