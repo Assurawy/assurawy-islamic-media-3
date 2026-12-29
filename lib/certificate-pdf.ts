@@ -186,8 +186,12 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
 
   page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: theme.background });
   if (templateId === "classic-emerald") {
-    for (let x = 26; x < w; x += 38) for (let y = 24; y < h; y += 38) {
-      page.drawCircle({ x, y, size: 4.5, borderColor: theme.secondary, borderWidth: 0.35, opacity: 0.10 });
+    // Restrained eight-point geometric rosettes create a watermark, not visual noise.
+    for (let x = 58; x < w - 45; x += 58) for (let y = 72; y < h - 55; y += 58) {
+      page.drawLine({ start: { x: x - 4, y }, end: { x: x + 4, y }, thickness: 0.45, color: theme.secondary, opacity: 0.10 });
+      page.drawLine({ start: { x, y: y - 4 }, end: { x, y: y + 4 }, thickness: 0.45, color: theme.secondary, opacity: 0.10 });
+      page.drawLine({ start: { x: x - 3, y: y - 3 }, end: { x: x + 3, y: y + 3 }, thickness: 0.35, color: theme.secondary, opacity: 0.08 });
+      page.drawLine({ start: { x: x - 3, y: y + 3 }, end: { x: x + 3, y: y - 3 }, thickness: 0.35, color: theme.secondary, opacity: 0.08 });
     }
   }
   if (templateId === "obsidian-gold") {
@@ -204,42 +208,42 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   const maxTextWidth = contentRight - contentLeft - 48;
 
   if (templateId !== "obsidian-gold") {
-    centered(page, shapeArabic("بسم الله الرحمن الرحيم"), center, h - 55, body, 14, theme.secondary);
-    centered(page, "In the name of Allah, the Most Gracious, the Most Merciful", center, h - 70, body, 7.5, C.muted);
-    if (logo) page.drawImage(logo, { x: center - 25, y: h - 145, width: 50, height: 50 });
-    centered(page, shapeArabic("أكاديمية القرآن الكريم"), center, h - 95, body, 12, theme.ink);
-    centered(page, "ASSURAWY ISLAMIC MEDIA", center, h - 166, display, 19, theme.accent);
-    centered(page, "Qur'an Academy  •  Designing Da'wah with Excellence", center, h - 182, body, 8.5, theme.secondary);
+    centered(page, shapeArabic("بسم الله الرحمن الرحيم"), center, h - 48, body, 15, theme.secondary);
+    centered(page, "In the name of Allah, the Most Gracious, the Most Merciful", center, h - 64, body, 8, C.muted);
+    if (logo) page.drawImage(logo, { x: center - 27, y: h - 132, width: 54, height: 54 });
+    centered(page, shapeArabic("أكاديمية القرآن الكريم"), center, h - 145, body, 13, theme.ink);
+    centered(page, "ASSURAWY ISLAMIC MEDIA", center, h - 170, display, 21, theme.accent);
+    centered(page, "QUR'AN ACADEMY  •  DESIGNING DA'WAH WITH EXCELLENCE", center, h - 186, body, 8, theme.secondary);
   } else {
     centered(page, shapeArabic("بسم الله الرحمن الرحيم"), center, h - 62, body, 13, theme.secondary);
     centered(page, "CERTIFICATE OF ACHIEVEMENT", center, h - 94, display, 9, theme.ink);
   }
 
-  const dividerY = h - 198;
+  const dividerY = h - 202;
   page.drawLine({ start: { x: center - 125, y: dividerY }, end: { x: center - 9, y: dividerY }, thickness: 1, color: theme.secondary });
   page.drawCircle({ x: center, y: dividerY, size: 3.5, color: theme.secondary });
   page.drawLine({ start: { x: center + 9, y: dividerY }, end: { x: center + 125, y: dividerY }, thickness: 1, color: theme.secondary });
 
-  centered(page, shapeArabic(data.arabicTitle || title.ar), center, h - 224, body, 17, theme.ink);
+  centered(page, shapeArabic(data.arabicTitle || title.ar), center, h - 229, body, 18, theme.ink);
   const certificateTitle = data.certificateTitle || title.en;
-  centered(page, shapeArabic(certificateTitle), center, h - 248, displayFontFor(certificateTitle), templateId === "minimal-editorial" ? 17 : 19, theme.ink);
-  centered(page, "is hereby proudly presented to", center, h - 267, body, 9.5, C.muted);
+  centered(page, shapeArabic(certificateTitle), center, h - 254, displayFontFor(certificateTitle), templateId === "minimal-editorial" ? 18 : 21, theme.ink);
+  centered(page, "is hereby proudly presented to", center, h - 275, body, 10, C.muted);
 
   const name = data.studentName.trim();
   const renderedName = shapeArabic(name);
   const nameFont = displayFontFor(name);
-  let nameSize = 27;
+  let nameSize = 32;
   while (nameFont.widthOfTextAtSize(renderedName, nameSize) > maxTextWidth && nameSize > 16) nameSize -= 1;
-  centered(page, renderedName, center, h - 305, nameFont, nameSize, theme.accent);
-  page.drawLine({ start: { x: center - Math.min(220, maxTextWidth/2), y: h - 314 }, end: { x: center + Math.min(220, maxTextWidth/2), y: h - 314 }, thickness: 1.1, color: theme.secondary });
+  centered(page, renderedName, center, h - 315, nameFont, nameSize, theme.accent);
+  page.drawLine({ start: { x: center - Math.min(220, maxTextWidth/2), y: h - 326 }, end: { x: center + Math.min(220, maxTextWidth/2), y: h - 326 }, thickness: 1.1, color: theme.secondary });
 
-  centered(page, title.lead, center, h - 337, body, 10, theme.ink);
+  centered(page, title.lead, center, h - 350, body, 10, theme.ink);
   const program = data.programTitle?.trim() || data.courseTitle;
   let programSize = 15;
   while (display.widthOfTextAtSize(program, programSize) > maxTextWidth && programSize > 10) programSize -= 0.5;
-  centered(page, shapeArabic(program), center, h - 360, displayFontFor(program), programSize, theme.accent);
+  centered(page, shapeArabic(program), center, h - 374, displayFontFor(program), programSize + 0.5, theme.accent);
 
-  let y = h - 380;
+  let y = h - 394;
   for (const line of wrapText(data.congratulatoryMessage || DEFAULT_WISH, body, 8, Math.min(maxTextWidth, 520)).slice(0, 2)) {
     centered(page, shapeArabic(line), center, y, body, 8, C.muted);
     y -= 12;
@@ -256,7 +260,7 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   centered(page, `Issued on ${date}`, center, 104, body, 8, theme.secondary);
   centered(page, shapeArabic("بارك الله فيك ونفع بك الإسلام والمسلمين"), center, 88, body, 10, theme.ink);
 
-  const sigY = 63;
+  const sigY = 68;
   const left = contentLeft + 28, right = contentRight - 28;
   const sigCenterLeft = left + 95, sigCenterRight = right - 95;
   page.drawLine({ start: { x: sigCenterLeft - 78, y: sigY }, end: { x: sigCenterLeft + 78, y: sigY }, thickness: 0.8, color: theme.accent });
@@ -281,7 +285,7 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   }
 
   const verifyUrl = data.verifyUrl || `https://assurawy.org/verify/${encodeURIComponent(data.certificateNo)}`;
-  const footerY = 37;
+  const footerY = 35;
   page.drawLine({ start: { x: contentLeft + 20, y: 51 }, end: { x: contentRight - 20, y: 51 }, thickness: 0.55, color: theme.secondary });
   page.drawText(`Certificate No: ${data.certificateNo}`, { x: contentLeft + 22, y: footerY, font: body, size: 7, color: theme.ink });
   const verifyText = `Verify: ${verifyUrl}`;

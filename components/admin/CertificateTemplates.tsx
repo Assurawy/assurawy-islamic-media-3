@@ -83,12 +83,14 @@ export default function CertificateTemplates() {
                   {template.style === "classic" && <div className="absolute inset-1 border border-[#b28a37]/60" />}
                   {template.style === "andalusian" && <div className="absolute left-1/2 top-1 h-5 w-16 -translate-x-1/2 rounded-t-full border border-b-0 border-[#b28a37]" />}
                   {template.style === "ivory" && <div className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#b28a37]/30" />}
-                  <span className="relative text-[6px] font-semibold tracking-[0.2em]">ASSURAWY ISLAMIC MEDIA</span>
-                  <span className="relative mt-2 text-[7px] font-semibold tracking-wide">CERTIFICATE OF COMPLETION</span>
-                  <span className="relative mt-2 max-w-full truncate font-serif text-[12px] font-bold">SAUDAT BASHIR SULAIMAN</span>
+                  <span className="relative text-[6px] font-semibold tracking-[0.22em]">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+                  <span className="relative mt-1 text-[6px] font-bold tracking-[0.16em]">ASSURAWY ISLAMIC MEDIA</span>
+                  <span className="relative mt-1 text-[7px] font-serif font-bold tracking-wide">CERTIFICATE OF COMPLETION</span>
+                  <span className="relative mt-2 max-w-full truncate font-serif text-[13px] font-bold tracking-wide">SAUDAT BASHIR SULAIMAN</span>
                   <span className="relative mt-1 text-[6px]">Diploma in Islamic Education</span>
-                  <span className="relative mt-3 h-px w-2/3 bg-[#b28a37]" />
+                  <span className="relative mt-2 h-px w-3/4 bg-[#b28a37]" />
                   <span className="relative mt-2 text-[5px] opacity-70">ACADEMIC AFFAIRS  •  DIRECTOR</span>
+                  <span className="relative mt-1 text-[5px] opacity-60">CERTIFICATE ID  •  VERIFY ONLINE</span>
                 </div>
               </div>
               <div className="space-y-2 p-3">
