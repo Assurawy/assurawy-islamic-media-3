@@ -31,7 +31,7 @@ export default function CourseAnalyticsPage() {
   const load = useCallback(async () => {
     const res = await fetch(`/api/courses/${id}/analytics`);
     if (!res.ok) {
-      setError("<T k="Could not load analytics for this course." />");
+      setError("Could not load analytics for this course.");
       return;
     }
     setData(await res.json());

@@ -197,7 +197,7 @@ export default function LessonPlayerPage() {
           {flash}
         </div>
       )}
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-4 text-sm text-red-600"><T k={error} /></p>}
 
       {lesson.videoUrl && (
         <div className="mt-6 aspect-video overflow-hidden rounded-2xl border border-[#102d27]/10 bg-[#071a17] shadow-[0_22px_55px_-30px_rgba(16,45,39,.65)]">
