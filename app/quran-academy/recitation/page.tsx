@@ -9,6 +9,9 @@ type Recitation = {
   audioUrl: string;
   surah: string;
   ayahRange: string;
+  riwayah: string;
+  reviewStatus: string;
+  notes: { id: string; body: string; audioSecond: number | null; createdAt: string; author?: { name: string } }[];
   feedback: string | null;
   riwayah: string;
   reviewStatus: string;
@@ -22,6 +25,7 @@ export default function RecitationPage() {
 
   const [surah, setSurah] = useState("");
   const [ayahRange, setAyahRange] = useState("");
+  const [riwayah, setRiwayah] = useState("Hafs an Asim");
   const [audioUrl, setAudioUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -66,7 +70,7 @@ export default function RecitationPage() {
     const res = await fetch("/api/recitations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ audioUrl, surah, ayahRange }),
+      body: JSON.stringify({ audioUrl, surah, ayahRange, riwayah }),
     });
     const data = await res.json().catch(() => ({}));
     setSubmitting(false);
@@ -76,6 +80,7 @@ export default function RecitationPage() {
     }
     setSurah("");
     setAyahRange("");
+    setRiwayah("Hafs an Asim");
     setAudioUrl("");
     load();
   }
@@ -120,6 +125,12 @@ export default function RecitationPage() {
           </div>
         </div>
 
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Riwayah</label>
+          <select value={riwayah} onChange={(e) => setRiwayah(e.target.value)} className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm">
+            <option>Hafs an Asim</option><option>Warsh an Nafi</option><option>Qalun an Nafi</option><option>Other / not specified</option>
+          </select>
+        </div>
         <div>
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">
             Recitation Audio
@@ -181,6 +192,7 @@ export default function RecitationPage() {
                   {r.feedback ? "Reviewed" : "Pending review"}
                 </span>
               </div>
+              <p className="mt-1 text-xs text-ink/50">Riwayah: {r.riwayah || "Hafs an Asim"}</p>
               <p className="mt-1 text-xs text-ink/50">Riwayah: {r.riwayah || "Hafs an Asim"}</p>
               <audio src={r.audioUrl} controls className="mt-3 w-full" preload="metadata" />
               {r.feedback && (
