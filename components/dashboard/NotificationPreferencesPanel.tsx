@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
+import T from "@/components/dashboard/T";
 
 type Preferences = {
   pushEnabled: boolean;
