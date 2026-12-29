@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function slugify(input: string) {
   return input
@@ -15,6 +16,7 @@ function slugify(input: string) {
 
 export default function CourseForm({ redirectPrefix }: { redirectPrefix: string }) {
   const router = useRouter();
+  const { lang } = useLanguage();
   const [title, setTitle] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [slug, setSlug] = useState("");
@@ -60,7 +62,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
             setTitle(e.target.value);
             if (!slugTouched) setSlug(slugify(e.target.value));
           }}
-          placeholder="e.g. Introduction to Tafseer"
+          placeholder={translateT("e.g. Introduction to Tafseer", lang)}
           className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/50 px-4 py-3 text-sm transition focus:border-gold focus:bg-white"
         />
       </div>

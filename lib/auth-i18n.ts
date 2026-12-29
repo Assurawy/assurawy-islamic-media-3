@@ -66,6 +66,8 @@ const AUTH: Record<string, Partial<Record<Lang, string>>> = {
   "Save All Settings": { ha: "Ajiye Duk Saituna", ar: "حفظ جميع الإعدادات" },
   "Saving…": { ha: "Ana adanawa…", ar: "جارٍ الحفظ…" },
   "Settings saved successfully.": { ha: "An adana saituna cikin nasara.", ar: "تم حفظ الإعدادات بنجاح." },
+  "Failed to revoke certificate. Please try again.": { ha: "An kasa soke takardar shaidar. Sake gwadawa.", ar: "تعذّر إلغاء الشهادة. حاول مرة أخرى." },
+  "An error occurred while revoking the certificate.": { ha: "An samu kuskure yayin soke takardar shaidar.", ar: "حدث خطأ أثناء إلغاء الشهادة." },
 };
 
 export const ta = (text: string, lang: Lang): string => AUTH[text]?.[lang] ?? text;

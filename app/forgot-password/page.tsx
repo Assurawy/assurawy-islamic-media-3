@@ -2,11 +2,11 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function ForgotPasswordPage() {
-  const { t } = useLanguage();
+  const { lang } = useLanguage();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
       <h1 className="text-2xl font-bold text-deep"><T k="Forgot password?" /></h1>
       <p className="mt-2 text-sm text-gray-600"><T k="Enter your account email. If it matches an active account, we will send a secure reset link." /></p>
       <form onSubmit={submit} className="mt-6 space-y-4">
-        <input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder={t("Email address")} className="w-full rounded-xl border p-3" />
+        <input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder={translateT("Email address", lang)} className="w-full rounded-xl border p-3" />
         <button disabled={loading} className="w-full rounded-xl bg-deep p-3 font-semibold text-white disabled:opacity-60">{loading ? <T k="Sending…" /> : <T k="Send reset link" />}</button>
       </form>
       {message && <p role="status" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm"><T k={message} /></p>}

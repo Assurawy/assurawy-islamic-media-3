@@ -263,6 +263,7 @@ const W: Record<string, Record<string, string>> = {
   "Choose your preferred language": { ha: "Zaɓi harshen da ka fi so", ar: "اختر لغتك المفضلة" },
   "memorised progress": { ha: "ci gaban haddacewa", ar: "تقدم الحفظ" },
   "Alerts on this device, even when the app isn't open.": { ha: "Sanarwa a wannan na'ura ko da manhajar ba ta buɗe ba.", ar: "تنبيهات على هذا الجهاز حتى عندما لا يكون التطبيق مفتوحاً." },
+  "e.g. Introduction to Tafseer": { ha: "Misali: Gabatarwa ga Tafsiri", ar: "مثال: مقدمة في التفسير" },
 };
 
 export default function T({ k }: { k: string }) {

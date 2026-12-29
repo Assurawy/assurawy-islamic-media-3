@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ type Person = { id: string; name: string; email: string };
 type Halaqah = { id: string; name: string; teacher: Person; members: { id: string; student: Person; placedAt: string }[]; _count: { members: number } };
 
 export default function AdminHalaqahsPage() {
+  const { lang } = useLanguage();
   const [halaqahs, setHalaqahs] = useState<Halaqah[]>([]);
   const [teachers, setTeachers] = useState<Person[]>([]);
   const [students, setStudents] = useState<Person[]>([]);
@@ -91,7 +93,7 @@ export default function AdminHalaqahsPage() {
       <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
         <form onSubmit={createHalaqah} className="rounded-2xl border border-deep/10 bg-white p-5 shadow-card">
           <h2 className="font-display text-lg font-semibold text-deep">Create a Halaqah</h2>
-          <label className="mt-4 block text-xs font-semibold text-deep">Halaqah name<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Morning Hifdh Circle" className="mt-1 min-h-11 w-full rounded-xl border border-deep/15 px-3 text-sm" /></label>
+          <label className="mt-4 block text-xs font-semibold text-deep">Halaqah name<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder={translateT("e.g. Morning Hifdh Circle", lang)} className="mt-1 min-h-11 w-full rounded-xl border border-deep/15 px-3 text-sm" /></label>
           <label className="mt-3 block text-xs font-semibold text-deep">Teacher<select required value={teacherId} onChange={(e) => setTeacherId(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-deep/15 px-3 text-sm"><option value="">Select teacher</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name} · {teacher.email}</option>)}</select></label>
           <button disabled={busy || !name.trim() || !teacherId} className="mt-4 min-h-11 rounded-xl bg-deep px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Create Halaqah"}</button>
         </form>

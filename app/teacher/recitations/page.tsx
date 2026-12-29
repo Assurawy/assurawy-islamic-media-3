@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ type Recitation = {
 };
 
 export default function TeacherRecitationsPage() {
+  const { lang } = useLanguage();
   const [recitations, setRecitations] = useState<Recitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"pending" | "reviewed" | "all">("pending");
@@ -122,11 +124,11 @@ export default function TeacherRecitationsPage() {
               )}
               <div className="mt-3 space-y-2 rounded-xl border border-deep/10 bg-cream/40 p-3">
                 <p className="text-xs font-semibold text-deep">{r.feedback ? "Add another timestamped note" : "Write your review"}</p>
-                <label className="block text-xs font-semibold text-deep">Audio timestamp in seconds (optional)<input type="number" min="0" max="7200" value={audioSecond[r.id] ?? ""} onChange={(e) => setAudioSecond((previous) => ({ ...previous, [r.id]: e.target.value }))} placeholder="e.g. 42" className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 px-3 text-sm" /></label>
+                <label className="block text-xs font-semibold text-deep">Audio timestamp in seconds (optional)<input type="number" min="0" max="7200" value={audioSecond[r.id] ?? ""} onChange={(e) => setAudioSecond((previous) => ({ ...previous, [r.id]: e.target.value }))} placeholder={translateT("e.g. 42", lang)} className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 px-3 text-sm" /></label>
                 <textarea
                   value={drafts[r.id] ?? ""}
                   onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })}
-                  placeholder="Write tajweed feedback…"
+                  placeholder={translateT("Write tajweed feedback…", lang)}
                   rows={2}
                   className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
                 />

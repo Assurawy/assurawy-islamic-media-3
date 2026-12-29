@@ -1,5 +1,5 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 export const dynamic = 'force-dynamic';
