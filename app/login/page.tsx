@@ -188,7 +188,7 @@ router.refresh();
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 flex min-h-12 w-full shrink-0 touch-manipulation items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <span className="inline-flex items-center gap-2">
@@ -196,7 +196,7 @@ router.refresh();
               {a("Signing in...")}
             </span>
           ) : (
-            "Sign In"
+            {a("Sign In")}
           )}
         </button>
       </form>
