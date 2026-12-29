@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const existing = await prisma.recitation.findUnique({ where: { id: params.id }, select: { id: true } });
   if (!existing) return NextResponse.json({ error: "Recitation not found." }, { status: 404 });
-  const seconds = audioSecond === undefined ? null : Number(audioSecond);
+  const seconds = audioSecond === undefined || audioSecond === null || audioSecond === "" ? null : Number(audioSecond);
   if (seconds !== null && (!Number.isInteger(seconds) || seconds < 0 || seconds > 7200)) {
     return NextResponse.json({ error: "audioSecond must be between 0 and 7200." }, { status: 400 });
   }

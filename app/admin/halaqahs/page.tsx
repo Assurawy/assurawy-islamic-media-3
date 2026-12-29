@@ -80,7 +80,6 @@ export default function AdminHalaqahsPage() {
   }
 
   const current = halaqahs.find((item) => item.id === activeHalaqah);
-  const assigned = new Set(halaqahs.flatMap((item) => item.members.map((member) => member.student.id)));
   const availableStudents = students.filter((student) => !current?.members.some((member) => member.student.id === student.id));
 
   return (
