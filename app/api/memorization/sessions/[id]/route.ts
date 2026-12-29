@@ -1,0 +1,22 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+
+export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+  const reviewer = await requireRole(["TEACHER", "ADMIN"]).catch(() => null);
+  if (!reviewer) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  const body = await req.json().catch(() => ({}));
+  const status = body.status;
+  if (!["VERIFIED", "NEEDS_REVISION"].includes(status)) {
+    return NextResponse.json({ error: "Invalid review status." }, { status: 400 });
+  }
+  const existing = await prisma.memorizationSession.findUnique({ where: { id: params.id } });
+  if (!existing) return NextResponse.json({ error: "Session not found." }, { status: 404 });
+  const updated = await prisma.memorizationSession.update({
+    where: { id: params.id },
+    data: { status, reviewedById: reviewer.sub, reviewedAt: new Date() },
+  });
+  return NextResponse.json({ session: updated });
+}

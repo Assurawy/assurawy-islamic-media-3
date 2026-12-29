@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const session = await requireRole(["STUDENT"]).catch(() => null);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { audioUrl, surah, ayahRange } = await req.json().catch(() => ({}));
+  const { audioUrl, surah, ayahRange, riwayah } = await req.json().catch(() => ({}));
   if (!audioUrl || !surah || !ayahRange) {
     return NextResponse.json(
       { error: "audioUrl, surah, and ayahRange are all required." },
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   const recitation = await prisma.recitation.create({
-    data: { studentId: session.sub, audioUrl, surah, ayahRange },
+    data: { studentId: session.sub, audioUrl, surah, ayahRange, riwayah: typeof riwayah === "string" && riwayah.trim() ? riwayah.trim().slice(0, 80) : "Hafs an Asim" },
   });
 
   return NextResponse.json({ recitation }, { status: 201 });
