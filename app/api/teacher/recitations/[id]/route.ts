@@ -5,11 +5,11 @@ import { requireRole } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const session = await requireRole(["TEACHER", "ADMIN"]).catch(() => null);
+  const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
   const { feedback, audioSecond } = await req.json().catch(() => ({}));
-  if (!feedback || !feedback.trim()) {
+  if (typeof feedback !== "string" || !feedback.trim()) {
     return NextResponse.json({ error: "Feedback text is required." }, { status: 400 });
   }
 
