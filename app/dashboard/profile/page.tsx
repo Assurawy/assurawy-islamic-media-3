@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { ta } from "@/lib/auth-i18n";
+import type { Lang } from "@/lib/i18n";
 import { useSearchParams } from "next/navigation";
 import NotificationPreferencesPanel from "@/components/dashboard/NotificationPreferencesPanel";
 import QuranLearningPanel from "@/components/quran/QuranLearningPanel";
@@ -38,6 +41,8 @@ interface QuizScore {
 }
 
 export default function StudentProfile() {
+  const { lang, setLanguage } = useLanguage();
+  const a = (text: string) => ta(text, lang);
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
 
@@ -68,7 +73,7 @@ export default function StudentProfile() {
   // Settings States
   const [settings, setSettings] = useState({
     darkMode: false,
-    language: "ha",
+    language: lang,
     notifications: {
       emailAlerts: true,
       quizReminders: true,
@@ -103,6 +108,7 @@ export default function StudentProfile() {
           if (data.settings) setSettings((prev) => ({
             ...prev,
             ...data.settings,
+            language: lang,
             passwords: { current: "", new: "", confirm: "" },
           }));
         }
@@ -111,7 +117,7 @@ export default function StudentProfile() {
       }
     }
     fetchUserData();
-  }, []);
+  }, [lang]);
 
   // Handle Image Upload & Auto Save
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -133,7 +139,7 @@ export default function StudentProfile() {
         });
 
         if (res.ok) {
-          alert("An yi nasarar ajiye sabon hoton ka!");
+          alert(a("Profile photo saved successfully."));
         }
       } catch (err) {
         console.error("Error uploading image:", err);
@@ -158,12 +164,12 @@ export default function StudentProfile() {
       });
 
       if (res.ok) {
-        alert("An yi nasarar ajiye bayanan profile dinka!");
+        alert(a("Profile information saved successfully."));
       } else {
-        alert("An adana bayanan a shafin ka!");
+        alert(a("Error saving profile details."));
       }
     } catch (error) {
-      alert("Error wajen aikawa da bayanai!");
+      alert(a("Error saving profile details."));
     } finally {
       setLoadingProfile(false);
     }
@@ -182,12 +188,12 @@ export default function StudentProfile() {
       });
 
       if (res.ok) {
-        alert("An yi nasarar ajiye duk sauran saitunan ka!");
+        alert(a("All other settings saved successfully."));
       } else {
-        alert("An adana saitunan!");
+        alert(a("Error saving settings."));
       }
     } catch (error) {
-      alert("An samu kuskure wajen ajiye saituna!");
+      alert(a("Error saving settings."));
     } finally {
       setLoadingSettings(false);
     }
@@ -197,15 +203,15 @@ export default function StudentProfile() {
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings.passwords.current) {
-      alert("Da fatan za a shigar da kalmar sirri ta yanzu!");
+      alert(a("Please enter your current password."));
       return;
     }
     if (settings.passwords.new.length < 8) {
-      alert("Sabuwar kalmar sirri dole ta kasance akalla haruffa 8!");
+      alert(a("New password must be at least 8 characters."));
       return;
     }
     if (settings.passwords.new !== settings.passwords.confirm) {
-      alert("Tabbatar da sabuwar kalmar sirri ta yi daidai!");
+      alert(a("New passwords do not match."));
       return;
     }
 
@@ -220,13 +226,13 @@ export default function StudentProfile() {
       });
 
       if (res.ok) {
-        alert("An yi nasarar canza kalmar sirri!");
+        alert(a("Password changed successfully."));
       } else {
         const data = await res.json().catch(() => ({}));
-        alert(data.error || "An kasa canza kalmar sirri!");
+        alert(a(data.error || "Unable to change password."));
       }
     } catch (err) {
-      alert("Error wajen canza password!");
+      alert(a("Error changing password."));
     }
 
     setSettings({
@@ -245,23 +251,23 @@ export default function StudentProfile() {
             onClick={() => setActiveTab("profile")}
             className={`flex min-h-11 shrink-0 items-center gap-2 rounded-t-xl border-b-2 px-4 pb-3 pt-2 font-semibold text-sm transition-all ${
               activeTab === "profile"
-                ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                ? "border-[#C59B3B] text-[#114B36] dark:text-[#C59B3B]"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
             }`}
           >
             <User className="w-4 h-4" />
-            Profile Page
+            {a("Profile")}
           </button>
           <button
             onClick={() => setActiveTab("settings")}
             className={`flex items-center gap-2 pb-4 px-4 font-semibold text-sm border-b-2 transition-all ${
               activeTab === "settings"
-                ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                ? "border-[#C59B3B] text-[#114B36] dark:text-[#C59B3B]"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
             }`}
           >
             <Settings className="w-4 h-4" />
-            Settings Page
+            {a("Settings")}
           </button>
         </div>
 
@@ -280,8 +286,8 @@ export default function StudentProfile() {
                       className="h-28 w-28 rounded-full border-4 border-gold/70 object-cover shadow-lg shadow-deep/10"
                     />
                     <label 
-                      className="absolute bottom-0 right-0 bg-emerald-600 text-white p-2.5 rounded-full hover:bg-emerald-700 transition cursor-pointer shadow-md"
-                      title="Canza Hoto"
+                      className="absolute bottom-0 right-0 bg-[#114B36] text-white p-2.5 rounded-full hover:bg-[#0B3525] transition cursor-pointer shadow-md"
+                      title={a("Change Photo")}
                     >
                       <Camera className="w-4 h-4" />
                       <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
@@ -289,7 +295,7 @@ export default function StudentProfile() {
                   </div>
                   {imageUploading && (
                     <span className="text-xs text-amber-600 animate-pulse flex items-center gap-1">
-                      <Upload className="w-3 h-3" /> Ana ajiye hoto...
+                      <Upload className="w-3 h-3" /> {a("Saving photo…")}
                     </span>
                   )}
                 </div>
@@ -311,30 +317,30 @@ export default function StudentProfile() {
               {/* Form Input fields */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-700">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Cikakken Suna (Full Name)</label>
+                  <label className="block text-xs font-medium mb-1">{a("Full Name")}</label>
                   <input
                     type="text"
                     value={user.name}
                     onChange={(e) => setUser({ ...user, name: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Email Address</label>
+                  <label className="block text-xs font-medium mb-1">{a("Email Address")}</label>
                   <input
                     type="email"
                     value={user.email}
                     onChange={(e) => setUser({ ...user, email: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium mb-1">Bio (Bayanin kanka)</label>
+                  <label className="block text-xs font-medium mb-1">{a("Bio")}</label>
                   <textarea
                     value={user.bio}
                     onChange={(e) => setUser({ ...user, bio: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="w-full px-3 py-2 border rounded-lg text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                   />
                 </div>
               </div>
@@ -344,10 +350,10 @@ export default function StudentProfile() {
                 <button
                   type="submit"
                   disabled={loadingProfile}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 transition shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#114B36] text-white rounded-xl text-sm font-semibold hover:bg-[#0B3525] transition shadow-lg shadow-red-600/20"
                 >
                   <Save className="w-4 h-4" />
-                  {loadingProfile ? "Ana adana..." : "Ajiye Bayanan Profile (Save Profile)"}
+                  {loadingProfile ? a("Saving…") : a("Save Profile")}
                 </button>
               </div>
             </form>
@@ -359,12 +365,12 @@ export default function StudentProfile() {
                   <div className="p-2 bg-amber-50 dark:bg-amber-950 rounded-lg text-amber-600 dark:text-amber-400">
                     <Award className="w-5 h-5" />
                   </div>
-                  <h2 className="text-lg font-bold">Shaidun Karatu (Certificates)</h2>
+                  <h2 className="text-lg font-bold">{a("Certificates")}</h2>
                 </div>
 
                 <div className="space-y-4">
                   {certificates.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">Babu shaida a yanzu.</p>
+                    <p className="text-xs text-slate-400 italic">{a("No certificates yet.")}</p>
                   ) : (
                     certificates.map((cert) => (
                       <div
@@ -373,14 +379,14 @@ export default function StudentProfile() {
                       >
                         <div>
                           <h4 className="font-semibold text-sm">{cert.title}</h4>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Kwanan wata: {cert.date}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{a("Date:")} {cert.date}</p>
                         </div>
                         <a
                           href={cert.downloadUrl}
-                          className="flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 p-2 rounded-lg"
+                          className="flex items-center gap-1 text-xs font-medium text-[#114B36] dark:text-[#C59B3B] bg-red-50 dark:bg-[#114B36]/20/60 p-2 rounded-lg"
                         >
                           <Download className="w-4 h-4" />
-                          <span>Sauke</span>
+                          <span>{a("Download")}</span>
                         </a>
                       </div>
                     ))
@@ -393,12 +399,12 @@ export default function StudentProfile() {
                   <div className="p-2 bg-blue-50 dark:bg-blue-950 rounded-lg text-blue-600 dark:text-blue-400">
                     <BarChart2 className="w-5 h-5" />
                   </div>
-                  <h2 className="text-lg font-bold">Sakamakon Jarrabawa (Quiz Scores)</h2>
+                  <h2 className="text-lg font-bold">{a("Quiz Scores")}</h2>
                 </div>
 
                 <div className="space-y-4">
                   {quizScores.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">Babu jarrabawa a yanzu.</p>
+                    <p className="text-xs text-slate-400 italic">{a("No quiz attempts yet.")}</p>
                   ) : (
                     quizScores.map((quiz) => (
                       <div
@@ -407,19 +413,19 @@ export default function StudentProfile() {
                       >
                         <div className="flex justify-between items-center">
                           <h4 className="font-semibold text-sm">{quiz.courseName}</h4>
-                          <span className="text-xs font-semibold px-2.5 py-1 bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 rounded-full flex items-center gap-1">
+                          <span className="text-xs font-semibold px-2.5 py-1 bg-[#FAF7F0] dark:bg-[#114B36]/20 text-[#114B36] dark:text-[#C59B3B] rounded-full flex items-center gap-1">
                             <CheckCircle className="w-3 h-3" /> {quiz.status}
                           </span>
                         </div>
                         
                         <div className="space-y-1">
                           <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                            <span>Maki: {quiz.score} / {quiz.totalQuestions}</span>
+                            <span>{a("Score:")} {quiz.score} / {quiz.totalQuestions}</span>
                             <span>{Math.round((quiz.score / quiz.totalQuestions) * 100)}%</span>
                           </div>
                           <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                             <div
-                              className="bg-red-500 h-full rounded-full"
+                              className="bg-[#C59B3B] h-full rounded-full"
                               style={{ width: `${(quiz.score / quiz.totalQuestions) * 100}%` }}
                             ></div>
                           </div>
@@ -439,10 +445,10 @@ export default function StudentProfile() {
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-2xl font-bold flex items-center gap-2">
-                  <Settings className="w-6 h-6 text-red-600" />
-                  Saituna (Settings)
+                  <Settings className="w-6 h-6 text-[#114B36]" />
+                  {a("Settings")}
                 </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Gudanar da akanta dakkuma irin tsarin da kake so.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{a("Manage your account and preferences.")}</p>
               </div>
               <div className="flex text-amber-400">
                 {[...Array(5)].map((_, i) => (
@@ -456,23 +462,23 @@ export default function StudentProfile() {
               {/* 1. Change Photo */}
               <div className={`rounded-2xl shadow-sm border p-6 space-y-4 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-slate-100"}`}>
                 <div className="flex items-center gap-2 border-b pb-3 dark:border-slate-700">
-                  <Camera className="w-5 h-5 text-red-600" />
-                  <h3 className="font-bold text-lg">Canza Hoto (Change Photo)</h3>
+                  <Camera className="w-5 h-5 text-[#114B36]" />
+                  <h3 className="font-bold text-lg">{a("Change Photo")}</h3>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <img
                     src={user.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200"}
                     alt={a("Current Avatar")}
-                    className="w-20 h-20 rounded-full object-cover border-2 border-red-500"
+                    className="w-20 h-20 rounded-full object-cover border-2 border-[#C59B3B]"
                   />
                   <div className="space-y-2">
-                    <label className="inline-flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-xl text-xs font-medium cursor-pointer hover:bg-red-700 transition">
+                    <label className="inline-flex items-center gap-2 bg-[#114B36] text-white px-4 py-2 rounded-xl text-xs font-medium cursor-pointer hover:bg-[#0B3525] transition">
                       <Camera className="w-4 h-4" />
-                      <span>Zabi Sabon Hoto</span>
+                      <span>{a("Choose New Photo")}</span>
                       <input type="file" onChange={handleImageUpload} className="hidden" accept="image/*" />
                     </label>
-                    <p className="text-xs text-slate-400">PNG, JPG ko WEBP (Max 2MB)</p>
+                    <p className="text-xs text-slate-400">{a("PNG, JPG or WEBP (Max 2MB).")}</p>
                   </div>
                 </div>
               </div>
@@ -480,20 +486,20 @@ export default function StudentProfile() {
               {/* 2. Appearance & Dark Mode */}
               <div className={`rounded-2xl shadow-sm border p-6 space-y-4 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-slate-100"}`}>
                 <div className="flex items-center gap-2 border-b pb-3 dark:border-slate-700">
-                  {settings.darkMode ? <Moon className="w-5 h-5 text-purple-400" /> : <Sun className="w-5 h-5 text-amber-500" />}
-                  <h3 className="font-bold text-lg">Yanayi (Dark Mode)</h3>
+                  {settings.darkMode ? <Moon className="w-5 h-5 text-[#C59B3B]" /> : <Sun className="w-5 h-5 text-amber-500" />}
+                  <h3 className="font-bold text-lg">{a("Appearance")}</h3>
                 </div>
 
                 <div className="flex items-center justify-between py-2">
                   <div>
-                    <p className="font-medium text-sm">Dark Theme</p>
-                    <p className="text-xs text-slate-400">Canza launin shafi zuwa na dare</p>
+                    <p className="font-medium text-sm">{a("Dark Theme")}</p>
+                    <p className="text-xs text-slate-400">{a("Switch the page to a dark theme.")}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSettings({ ...settings, darkMode: !settings.darkMode })}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      settings.darkMode ? "bg-red-600" : "bg-slate-300"
+                      settings.darkMode ? "bg-[#114B36]" : "bg-slate-300"
                     }`}
                   >
                     <span
@@ -509,15 +515,15 @@ export default function StudentProfile() {
               <div className={`rounded-2xl shadow-sm border p-6 space-y-4 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-slate-100"}`}>
                 <div className="flex items-center gap-2 border-b pb-3 dark:border-slate-700">
                   <Globe className="w-5 h-5 text-blue-500" />
-                  <h3 className="font-bold text-lg">Harshe (Language)</h3>
+                  <h3 className="font-bold text-lg">{a("Language")}</h3>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-medium text-slate-400">Zabi Harshen Dake So</label>
+                  <label className="block text-xs font-medium text-slate-400">{a("Choose your preferred language")}</label>
                   <select
                     value={settings.language}
-                    onChange={(e) => setSettings({ ...settings, language: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    onChange={(e) => { const next = e.target.value as Lang; setSettings({ ...settings, language: next }); setLanguage(next); }}
+                    className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                   >
                     <option value="ha">Hausa</option>
                     <option value="en">English</option>
@@ -542,23 +548,23 @@ export default function StudentProfile() {
                   type="button"
                   onClick={handleSaveSettings}
                   disabled={loadingSettings}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 transition shadow-lg shadow-red-600/20"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#114B36] text-white rounded-xl text-sm font-semibold hover:bg-[#0B3525] transition shadow-lg shadow-red-600/20"
                 >
                   <Save className="w-4 h-4" />
-                  {loadingSettings ? "Ana adana..." : "Ajiye Saitunan (Save All Settings)"}
+                  {loadingSettings ? a("Saving…") : a("Save All Settings")}
                 </button>
               </div>
 
               {/* 5. Change Password */}
               <div className={`md:col-span-2 rounded-2xl shadow-sm border p-6 space-y-4 ${settings.darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-slate-100"}`}>
                 <div className="flex items-center gap-2 border-b pb-3 dark:border-slate-700">
-                  <Lock className="w-5 h-5 text-red-600" />
-                  <h3 className="font-bold text-lg">Canza Kalmar Sirri (Change Password)</h3>
+                  <Lock className="w-5 h-5 text-[#114B36]" />
+                  <h3 className="font-bold text-lg">{a("Change Password")}</h3>
                 </div>
 
                 <form onSubmit={handlePasswordChange} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-medium mb-1">Current Password</label>
+                    <label className="block text-xs font-medium mb-1">{a("Current Password")}</label>
                     <input
                       type="password"
                       required
@@ -569,11 +575,11 @@ export default function StudentProfile() {
                           passwords: { ...settings.passwords, current: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                      className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">New Password</label>
+                    <label className="block text-xs font-medium mb-1">{a("New Password")}</label>
                     <input
                       type="password"
                       required
@@ -584,11 +590,11 @@ export default function StudentProfile() {
                           passwords: { ...settings.passwords, new: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                      className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Confirm New Password</label>
+                    <label className="block text-xs font-medium mb-1">Confirm {a("New Password")}</label>
                     <input
                       type="password"
                       required
@@ -599,13 +605,13 @@ export default function StudentProfile() {
                           passwords: { ...settings.passwords, confirm: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                      className="w-full px-3 py-2 border rounded-xl text-sm dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-[#C59B3B]"
                     />
                   </div>
                   <div className="sm:col-span-3 flex justify-end pt-2">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 bg-red-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-red-700 transition shadow-md shadow-red-600/20"
+                      className="inline-flex items-center gap-2 bg-[#114B36] text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#0B3525] transition shadow-md shadow-red-600/20"
                     >
                       <ShieldCheck className="w-4 h-4" />
                       Canza Password

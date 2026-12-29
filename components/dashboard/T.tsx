@@ -262,6 +262,8 @@ const W: Record<string, Record<string, string>> = {
   "Dark Theme": { ha: "Yanayin Duhu", ar: "الوضع الداكن" },
   "Switch the page to a dark theme.": { ha: "Canza shafin zuwa yanayin duhu.", ar: "حوّل الصفحة إلى الوضع الداكن." },
   "Choose your preferred language": { ha: "Zaɓi harshen da ka fi so", ar: "اختر لغتك المفضلة" },
+  "memorised progress": { ha: "ci gaban haddacewa", ar: "تقدم الحفظ" },
+  "Alerts on this device, even when the app isn't open.": { ha: "Sanarwa a wannan na'ura ko da manhajar ba ta buɗe ba.", ar: "تنبيهات على هذا الجهاز حتى عندما لا يكون التطبيق مفتوحاً." },
 };
 
 export default function T({ k }: { k: string }) {

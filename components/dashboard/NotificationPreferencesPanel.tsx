@@ -81,7 +81,7 @@ export default function NotificationPreferencesPanel({ darkMode = false }: { dar
           <label className="flex cursor-pointer items-center justify-between">
             <div>
               <span className="text-sm font-semibold">Push notifications</span>
-              <p className="text-xs text-slate-400">Alerts on this device, even when the app isn't open.</p>
+              <p className="text-xs text-slate-400"><T k={"Alerts on this device, even when the app isn't open."} /></p>
             </div>
             <input
               type="checkbox"
