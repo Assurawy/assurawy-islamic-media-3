@@ -270,6 +270,11 @@ const W: Record<string, Record<string, string>> = {
   "Type": {"ha":"Nau'i","ar":"النوع"},
   "Program": {"ha":"Shiri","ar":"البرنامج"},
   "Level 1 Orientation": {"ha":"Gabatarwar Mataki na 1","ar":"التعريف بالمستوى الأول"},
+  "Manage branding, platform details, language and security settings for Assurawy LMS.": {"ha":"Gudanar da alama, bayanan manhaja, harshe da saitunan tsaro na Assurawy LMS.","ar":"إدارة هوية المنصة وتفاصيلها ولغتها وإعدادات الأمان في Assurawy LMS."},
+  "Logo URL or /logo.png": {"ha":"Mahadar tambari ko /logo.png","ar":"رابط الشعار أو /logo.png"},
+  "Amiri / Classical Serif (Islamic)": {"ha":"Amiri / Rubutun gargajiya (Musulunci)","ar":"Amiri / خط كلاسيكي إسلامي"},
+  "Inter / Modern Sans-Serif": {"ha":"Inter / Rubutu na zamani","ar":"Inter / خط حديث"},
+  "Monospace": {"ha":"Rubutu mai daidaitaccen faɗi","ar":"خط أحادي المسافة"},
 };
 
 export default function T({ k }: { k: string }) {
