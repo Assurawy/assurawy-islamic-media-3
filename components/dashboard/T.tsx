@@ -267,6 +267,9 @@ const W: Record<string, Record<string, string>> = {
   "Revoking...": { ha: "Ana soke…", ar: "جارٍ الإلغاء…" },
   "Add Student": {"ha":"Ƙara Ɗalibi","ar":"إضافة طالب"},
   "Delete": {"ha":"Goge","ar":"حذف"},
+  "Type": {"ha":"Nau'i","ar":"النوع"},
+  "Program": {"ha":"Shiri","ar":"البرنامج"},
+  "Level 1 Orientation": {"ha":"Gabatarwar Mataki na 1","ar":"التعريف بالمستوى الأول"},
 };
 
 export default function T({ k }: { k: string }) {
