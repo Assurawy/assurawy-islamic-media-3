@@ -11,6 +11,8 @@ export async function GET(req: NextRequest) {
   try {
     const params = new URLSearchParams({
       fields: "text_uthmani,page_number,juz_number,chapter_id",
+      mushaf: "2",
+      per_page: "50",
     });
     const data = await fetchQuranContent("/verses/by_page/" + pageNumber, params);
     return NextResponse.json(data, { headers: { "Cache-Control": "private, max-age=300" } });
