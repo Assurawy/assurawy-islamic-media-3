@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import { prisma } from "@/lib/prisma";
 export const metadata = { title: "Teachers — Assurawy Islamic Media" };
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function TeachersPage() {
       <section className="bg-deep py-16 text-cream">
         <div className="lux-page mx-auto max-w-4xl px-5 text-center md:px-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Teachers</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold">Meet Our Instructors</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold"><T k="Meet Our Instructors" /></h1>
           <p className="lux-page mx-auto mt-4 max-w-2xl text-cream/80">
             Qualified teachers with verified ijazat, guiding every course and every student.
           </p>

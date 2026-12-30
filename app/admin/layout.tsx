@@ -1,6 +1,7 @@
 import Sidebar, { NavItem } from "@/components/dashboard/Sidebar";
 import IslamicPattern from "@/components/IslamicPattern";
-import { getSession } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/session";
 export const dynamic = 'force-dynamic';
 const adminNav: NavItem[] = [
   { href: "/admin", label: "Overview", icon: "📊" },
@@ -18,7 +19,8 @@ const adminNav: NavItem[] = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
+  const session = await requireRole(["ADMIN"]);
+  if (!session) redirect("/login");
 
   return (
     <div className="flex min-h-screen bg-cream lg:flex-row flex-col">

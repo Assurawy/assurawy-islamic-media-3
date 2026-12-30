@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -110,7 +111,7 @@ export default function EditLiveClassPage() {
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">
         Live Class Management
       </p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Edit Live Class</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Edit Live Class" /></h1>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

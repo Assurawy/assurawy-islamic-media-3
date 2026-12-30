@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 // POST - the editor's "Publish" button. Flips every block on this lesson
 // to published in one go, so students never see a partially-published set
 // (some blocks visible, others not) mid-edit.
-export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });

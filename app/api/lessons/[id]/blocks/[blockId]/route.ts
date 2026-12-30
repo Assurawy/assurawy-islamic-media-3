@@ -20,7 +20,11 @@ async function assertOwnedBlock(lessonId: string, blockId: string, session: Sess
 // block resets it to draft so a change to already-published content goes
 // through the same preview-then-publish flow as new content, rather than
 // silently changing what students see mid-lesson.
-export async function PATCH(req: NextRequest, { params }: { params: { id: string; blockId: string } }) {
+export async function PATCH(
+  req: NextRequest,
+  props: { params: Promise<{ id: string; blockId: string }> }
+) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -46,7 +50,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 // DELETE - remove a block entirely.
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string; blockId: string } }) {
+export async function DELETE(
+  _req: NextRequest,
+  props: { params: Promise<{ id: string; blockId: string }> }
+) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });

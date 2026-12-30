@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function slugify(input: string) {
   return input
@@ -14,6 +16,7 @@ function slugify(input: string) {
 
 export default function CourseForm({ redirectPrefix }: { redirectPrefix: string }) {
   const router = useRouter();
+  const { lang } = useLanguage();
   const [title, setTitle] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [slug, setSlug] = useState("");
@@ -48,10 +51,10 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
 
   return (
     <form onSubmit={handleSubmit} className="max-w-2xl space-y-6 rounded-3xl border border-gold/20 bg-white p-5 shadow-xl shadow-deep/5 sm:p-8">
-      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><T k={error} /></p>}
 
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Course Title</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep"><T k="Course Title" /></label>
         <input
           required
           value={title}
@@ -59,14 +62,14 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
             setTitle(e.target.value);
             if (!slugTouched) setSlug(slugify(e.target.value));
           }}
-          placeholder="e.g. Introduction to Tafseer"
+          placeholder={translateT("e.g. Introduction to Tafseer", lang)}
           className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/50 px-4 py-3 text-sm transition focus:border-gold focus:bg-white"
         />
       </div>
 
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">
-          URL Slug
+          <T k="URL Slug" />
         </label>
         <input
           required
@@ -77,11 +80,11 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
           }}
           className="focus-ring min-h-12 w-full rounded-xl border border-deep/10 bg-cream/50 px-4 py-3 font-mono text-sm transition focus:border-gold focus:bg-white"
         />
-        <p className="mt-1 text-xs text-ink/45">Used in the course URL — must be unique.</p>
+        <p className="mt-1 text-xs text-ink/45"><T k="Used in the course URL — must be unique." /></p>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Level</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep"><T k="Level" /></label>
         <select
           value={level}
           onChange={(e) => setLevel(e.target.value)}
@@ -96,7 +99,7 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
 
       <div>
         <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">
-          Price (₦ Naira — leave as 0 for a free course)
+          <T k="Price (₦ Naira — leave as 0 for a free course)" />
         </label>
         <input
           type="number"
@@ -107,12 +110,12 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
           className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
         />
         <p className="mt-1 text-xs text-ink/45">
-          Paid courses are charged via Paystack at checkout.
+          <T k="Paid courses are charged via Paystack at checkout." />
         </p>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep">Description</label>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-deep"><T k="Description" /></label>
         <textarea
           required
           rows={4}
@@ -127,10 +130,10 @@ export default function CourseForm({ redirectPrefix }: { redirectPrefix: string 
         disabled={submitting}
         className="focus-ring inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-deep to-emerald px-7 py-3 text-sm font-bold text-white shadow-lg shadow-deep/15 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "Creating…" : "Create Course"}
+        {submitting ? <T k="Creating…" /> : <T k="Create Course" />}
       </button>
       <p className="text-xs text-ink/45">
-        New courses start unpublished — you can add modules and lessons before making it live.
+        <T k="New courses start unpublished — you can add modules and lessons before making it live." />
       </p>
     </form>
   );

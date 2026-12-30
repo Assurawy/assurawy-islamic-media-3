@@ -24,6 +24,7 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +43,7 @@ function LoginForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, remember }),
       });
 
       const data = await res.json();
@@ -148,7 +149,7 @@ router.refresh();
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-semibold text-[#C5A059] hover:underline"
+              className="text-xs font-semibold text-[#C59B3B] hover:underline"
             >
               {a("Forgot password?")}
             </Link>
@@ -176,6 +177,8 @@ router.refresh();
         <div className="flex items-center gap-2 pt-1">
           <input
             id="remember"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
             type="checkbox"
             className="h-4 w-4 rounded border-deep/20 text-[#D4AF37] focus:ring-[#D4AF37]"
           />
@@ -207,7 +210,7 @@ router.refresh();
           {a("Don't have an account?")}{" "}
           <Link
             href="/register"
-            className="font-semibold text-[#C5A059] hover:underline"
+            className="font-semibold text-[#C59B3B] hover:underline"
           >
             {a("Create an account")}
           </Link>

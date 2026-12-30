@@ -1,4 +1,6 @@
 "use client";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState, useCallback } from "react";
 import { Send, Clock, Users, X, Loader2 } from "lucide-react";
@@ -31,6 +33,7 @@ const TARGET_LABELS: Record<string, string> = {
 };
 
 export default function AdminNotificationsPage() {
+  const { lang } = useLanguage();
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -112,36 +115,36 @@ export default function AdminNotificationsPage() {
   }
 
   async function cancelBroadcast(id: string) {
-    if (!confirm("Cancel this scheduled broadcast?")) return;
+    if (!confirm(translateT("Cancel this scheduled broadcast?", lang))) return;
     await fetch(`/api/admin/broadcasts/${id}`, { method: "DELETE" }).catch(() => {});
     loadBroadcasts();
   }
 
   return (
     <div className="lux-page max-w-3xl">
-      <h1 className="mb-1 font-display text-2xl font-bold text-deep">Notifications</h1>
-      <p className="mb-6 text-sm text-ink/50">Send or schedule a notification to students — in-app and push.</p>
+      <h1 className="mb-1 font-display text-2xl font-bold text-deep"><T k="Notifications" /></h1>
+      <p className="mb-6 text-sm text-ink/50"><T k="Send or schedule a notification to students — in-app and push." /></p>
 
       <form onSubmit={handleSend} className="mb-8 space-y-4 rounded-xl2 border border-deep/10 bg-white p-5 shadow-card">
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Title</label>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50"><T k="Title" /></label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
-            placeholder="e.g. New Ramadan course now open"
+            placeholder={translateT("e.g. New Ramadan course now open", lang)}
             maxLength={120}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Message</label>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50"><T k="Message" /></label>
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={3}
             className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
-            placeholder="What should students see?"
+            placeholder={translateT("What should students see?", lang)}
             maxLength={500}
           />
         </div>
@@ -173,7 +176,7 @@ export default function AdminNotificationsPage() {
             >
               {Object.entries(TARGET_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  <T k={label} />
                 </option>
               ))}
             </select>
@@ -181,13 +184,13 @@ export default function AdminNotificationsPage() {
 
           {targetType === "COURSE" && (
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Course</label>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50"><T k="Course" /></label>
               <select
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
                 className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
               >
-                <option value="">Select a course...</option>
+                <option value="">{translateT("Select a course...", lang)}</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.title}
@@ -199,13 +202,13 @@ export default function AdminNotificationsPage() {
 
           {targetType === "USER" && (
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">Student</label>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50"><T k="Student" /></label>
               <select
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
                 className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
               >
-                <option value="">Select a student...</option>
+                <option value="">{translateT("Select a student...", lang)}</option>
                 {students.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.email})
@@ -218,13 +221,13 @@ export default function AdminNotificationsPage() {
           {targetType === "LIVE_CLASS" && (
             <div>
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/50">
-                Live class ID
+                <T k="Live class ID" />
               </label>
               <input
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
                 className="w-full rounded-lg border border-deep/15 px-3 py-2 text-sm focus:border-emerald focus:outline-none"
-                placeholder="Paste the live class ID"
+                placeholder={translateT("Paste the live class ID", lang)}
               />
             </div>
           )}
@@ -237,7 +240,7 @@ export default function AdminNotificationsPage() {
             onChange={(e) => setScheduleEnabled(e.target.checked)}
             className="h-4 w-4 accent-emerald rounded"
           />
-          <Clock className="h-4 w-4" /> Schedule for later
+          <Clock className="h-4 w-4" /> <T k="Schedule for later" />
         </label>
         {scheduleEnabled && (
           <input
@@ -248,7 +251,7 @@ export default function AdminNotificationsPage() {
           />
         )}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600"><T k={error} /></p>}
 
         <button
           type="submit"
@@ -256,17 +259,17 @@ export default function AdminNotificationsPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-emerald px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald/90 disabled:opacity-60"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          {scheduleEnabled ? "Schedule" : "Send now"}
+          {scheduleEnabled ? <T k="Schedule" /> : <T k="Send now" />}
         </button>
       </form>
 
-      <h2 className="mb-3 font-display text-lg font-bold text-deep">History</h2>
+      <h2 className="mb-3 font-display text-lg font-bold text-deep"><T k="History" /></h2>
       {loading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-emerald" />
         </div>
       ) : broadcasts.length === 0 ? (
-        <p className="text-sm text-ink/50">No broadcasts sent yet.</p>
+        <p className="text-sm text-ink/50"><T k="No broadcasts sent yet." /></p>
       ) : (
         <div className="space-y-2">
           {broadcasts.map((b) => (
@@ -276,16 +279,16 @@ export default function AdminNotificationsPage() {
                   <p className="text-sm font-semibold text-deep">{b.title}</p>
                   <p className="mt-0.5 truncate text-sm text-ink/60">{b.message}</p>
                   <p className="mt-1 text-[11px] text-ink/40">
-                    {TARGET_LABELS[b.targetType] ?? b.targetType} · by {b.createdByName} ·{" "}
+                    <T k={TARGET_LABELS[b.targetType] ?? b.targetType} /> · {translateT("by", lang)} {b.createdByName} ·{" "}
                     {b.sentAt
-                      ? `sent ${new Date(b.sentAt).toLocaleString()}`
-                      : `scheduled for ${b.scheduledAt ? new Date(b.scheduledAt).toLocaleString() : "?"}`}
+                      ? `${translateT("sent", lang)} ${new Date(b.sentAt).toLocaleString(lang)}`
+                      : `${translateT("scheduled for", lang)} ${b.scheduledAt ? new Date(b.scheduledAt).toLocaleString(lang) : "?"}`}
                   </p>
                 </div>
                 {!b.sentAt && (
                   <button
                     onClick={() => cancelBroadcast(b.id)}
-                    title="Cancel"
+                    title={translateT("Cancel", lang)}
                     className="shrink-0 rounded-lg p-1.5 text-red-500 hover:bg-red-50"
                   >
                     <X className="h-4 w-4" />
@@ -295,13 +298,13 @@ export default function AdminNotificationsPage() {
               {b.sentAt && (
                 <div className="mt-2 flex gap-4 text-xs text-ink/50">
                   <span>
-                    Delivered <strong className="text-deep">{b.delivered}</strong>
+                    <T k="Delivered" /> <strong className="text-deep">{b.delivered}</strong>
                   </span>
                   <span>
-                    Opened <strong className="text-deep">{b.opened}</strong>
+                    <T k="Opened" /> <strong className="text-deep">{b.opened}</strong>
                   </span>
                   <span>
-                    Engagement <strong className="text-deep">{b.engagementRate}%</strong>
+                    <T k="Engagement" /> <strong className="text-deep">{b.engagementRate}%</strong>
                   </span>
                 </div>
               )}

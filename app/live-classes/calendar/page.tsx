@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import { prisma } from "@/lib/prisma";
 import LiveClassCalendar from "@/components/LiveClassCalendar";
 
@@ -25,8 +26,8 @@ export default async function LiveClassCalendarPage() {
   return (
     <div className="lux-page max-w-6xl mx-auto p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Jadawalin Kalanda (Live Calendar)</h1>
-        <p className="text-sm text-gray-500">Duba kwanaki da lokutan da aka tsara gudanar da azuzuwa</p>
+        <h1 className="text-2xl font-bold text-gray-800"><T k="Live class calendar" /></h1>
+        <p className="text-sm text-gray-500"><T k="View dates and times for scheduled classes" /></p>
       </div>
 
       <LiveClassCalendar liveClasses={formattedClasses} />

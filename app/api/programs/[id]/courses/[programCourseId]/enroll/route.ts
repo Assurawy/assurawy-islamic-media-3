@@ -14,7 +14,8 @@ type Params = { id: string; programCourseId: string };
 // a student cannot enroll here until every prerequisite ProgramCourse is
 // complete, unless an admin has removed the prerequisite link entirely
 // (the spec's "unless Admin explicitly overrides it").
-export async function POST(_req: NextRequest, { params }: { params: Params }) {
+export async function POST(_req: NextRequest, props: { params: Promise<Params> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please log in to enroll." }, { status: 401 });

@@ -1,4 +1,6 @@
 "use client";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -35,6 +37,7 @@ const CATEGORY_ICON: Record<string, string> = {
 };
 
 export default function NotificationCenterPage() {
+  const { lang } = useLanguage();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -85,7 +88,7 @@ export default function NotificationCenterPage() {
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Bell className="h-6 w-6 text-emerald" />
-          <h1 className="font-display text-2xl font-bold text-deep">Notifications</h1>
+          <h1 className="font-display text-2xl font-bold text-deep"><T k="Notifications" /></h1>
           {unreadCount > 0 && (
             <span className="rounded-full bg-gold/20 px-2 py-0.5 text-xs font-semibold text-gold">
               {unreadCount} unread
@@ -156,7 +159,7 @@ export default function NotificationCenterPage() {
                         e.preventDefault();
                         markRead(n.id);
                       }}
-                      title="Mark as read"
+                      title={translateT("Mark as read", lang)}
                       className="rounded-lg p-1.5 text-emerald hover:bg-emerald/10"
                     >
                       <Check className="h-4 w-4" />
@@ -167,7 +170,7 @@ export default function NotificationCenterPage() {
                       e.preventDefault();
                       remove(n.id);
                     }}
-                    title="Delete"
+                    title={translateT("Delete", lang)}
                     className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"
                   >
                     <Trash2 className="h-4 w-4" />

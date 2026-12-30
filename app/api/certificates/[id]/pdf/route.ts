@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 // (student name, course, date, certificate number, quiz results), so no
 // auth is required — consistent with certificates being shareable,
 // verifiable documents.
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const certificate = await prisma.certificate.findUnique({
     where: { certificateNo: params.id },
     include: { student: { select: { name: true } } },
@@ -26,7 +27,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   let overallPercentage: number | undefined;
 
   try {
-    const course = await prisma.course.findFirst({
+    const matches = await prisma.course.findMany({
+      take: 2,
       where: { title: certificate.courseTitle },
       select: {
         modules: {
@@ -38,6 +40,11 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
         },
       },
     });
+
+    // Two courses can share a title; show no results rather than the wrong ones.
+
+    const course = matches.length === 1 ? matches[0] : null;
+
 
     const quizIds = (course?.modules ?? [])
       .flatMap((m) => m.lessons)

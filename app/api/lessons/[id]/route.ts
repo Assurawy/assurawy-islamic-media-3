@@ -4,7 +4,7 @@ import { requireRole, getSession } from "@/lib/session";
 import { getOwnedCourseByLesson } from "@/lib/course-access";
 import { isLessonLocked } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 /**
  * Returns full lesson content — video, text, attachments, and the quiz
@@ -13,7 +13,8 @@ type Params = { params: { id: string } };
  * the student lesson-player page calls; before this fix it didn't exist,
  * so an enrolled student had no way to actually view a lesson's content.
  */
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, props: Params) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
@@ -122,7 +123,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   });
 }
 
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, props: Params) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
@@ -156,7 +158,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
  *    owns the course still can't force it — only an admin can choose to
  *    discard student completion history this way.
  */
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, props: Params) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 

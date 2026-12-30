@@ -93,7 +93,8 @@ export default async function RootLayout({
 
   // Language priority: explicit cookie choice (set by LanguageSwitcher) >
   // the logged-in user's saved preference > the admin's site-wide default.
-  const cookieLang = cookies().get("lang")?.value;
+  const cookieStore = await cookies();
+  const cookieLang = cookieStore.get("lang")?.value;
   let resolvedLang: string | undefined = isSupportedLang(cookieLang) ? cookieLang : undefined;
 
   if (!resolvedLang) {

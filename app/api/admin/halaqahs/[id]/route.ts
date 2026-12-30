@@ -4,7 +4,8 @@ import { requireRole } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requireRole(["ADMIN"]);
   if (!admin) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   const body = await req.json().catch(() => ({}));

@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +17,8 @@ const STATUS_BADGE: Record<string, { tone: "emerald" | "gold" | "red"; label: st
   COMPLETED: { tone: "emerald", label: "🎓 Completed" },
 };
 
-export default async function RoadmapPage({ searchParams }: { searchParams: { program?: string } }) {
+export default async function RoadmapPage(props: { searchParams: Promise<{ program?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await getSession();
   if (!session) redirect("/login?next=/dashboard/roadmap");
 
@@ -31,7 +33,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: { pr
       <section className="lux-page mx-auto max-w-2xl px-5 py-16 text-center md:px-8">
         <p className="text-5xl">🎓</p>
         <h1 className="mt-4 font-display text-2xl font-semibold text-deep">
-          Your Academic Journey starts here
+          <T k="Your Academic Journey starts here" />
         </h1>
         <p className="mt-2 text-sm text-ink/60">
           Enroll in a structured program to see your level-by-level roadmap, progress, and expected

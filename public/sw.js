@@ -56,6 +56,14 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // Clear user-specific offline content when an account logs out or changes.
+  // Static build assets remain cached because they contain no account data.
+  if (request.method === "POST" && url.origin === self.location.origin) {
+    if (url.pathname === "/api/auth/logout" || url.pathname === "/api/auth/login") {
+      event.waitUntil(Promise.all([caches.delete(PAGES_CACHE), caches.delete(MEDIA_CACHE)]));
+    }
+  }
+
   // Never intercept API calls — always hit the network directly.
   if (url.pathname.startsWith("/api/")) return;
 

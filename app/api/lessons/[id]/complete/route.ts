@@ -5,7 +5,8 @@ import { completeLessonForStudent } from "@/lib/lesson-complete";
 import { isLessonLocked } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
 
-export async function POST(_req: Request, { params }: { params: { id: string } }) {
+export async function POST(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });

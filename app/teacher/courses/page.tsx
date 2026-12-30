@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -45,7 +46,7 @@ export default function TeacherCoursesPage() {
         <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[.2em] text-gold">Teacher workspace</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">My Courses</h1>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl"><T k="My Courses" /></h1>
           <p className="mt-2 text-sm text-cream/70">Create, organise and track your learning programmes.</p>
         </div>
         <Link

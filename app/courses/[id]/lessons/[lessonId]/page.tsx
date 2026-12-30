@@ -1,10 +1,12 @@
 "use client";
 
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
+
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import QuizTimer from "@/components/QuizTimer";
-import { useLanguage } from "@/contexts/LanguageContext";
 import BlockRenderer, { type ContentBlock } from "@/components/lessons/BlockRenderer";
 import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
 import BookmarkButton from "@/components/lessons/BookmarkButton";
@@ -39,8 +41,9 @@ type LeaderboardEntry = {
 };
 
 export default function LessonPlayerPage() {
+  const { lang, t } = useLanguage();
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
-  const { t } = useLanguage();
+
 
   const [lesson, setLesson] = useState<LessonData | null>(null);
   const [courseTitle, setCourseTitle] = useState("");
@@ -195,7 +198,7 @@ export default function LessonPlayerPage() {
           {flash}
         </div>
       )}
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-4 text-sm text-red-600"><T k={error} /></p>}
 
       {lesson.videoUrl && (
         <div className="mt-6 aspect-video overflow-hidden rounded-2xl border border-[#102d27]/10 bg-[#071a17] shadow-[0_22px_55px_-30px_rgba(16,45,39,.65)]">
@@ -211,7 +214,7 @@ export default function LessonPlayerPage() {
 
       {lesson.audioUrl && (
         <div className="premium-card mt-6 rounded-2xl p-4 shadow-sm sm:p-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gold">🎙️ Lesson Recording</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gold">🎙️ <T k="Lesson Recording" /></p>
           <audio
             src={lesson.audioUrl}
             controls
@@ -240,7 +243,7 @@ export default function LessonPlayerPage() {
 
       {lesson.attachments.length > 0 && (
         <div className="mt-6">
-          <h2 className="font-display text-lg font-semibold text-deep">Attachments</h2>
+          <h2 className="font-display text-lg font-semibold text-deep"><T k="Attachments" /></h2>
           <div className="mt-2 space-y-3">
             {lesson.attachments.map((a) => (
               <AttachmentViewer key={a.id} fileName={a.fileName} fileUrl={a.fileUrl} />
@@ -278,7 +281,7 @@ export default function LessonPlayerPage() {
             >
               <span aria-hidden>←</span>
               <span className="min-w-0">
-                <span className="block text-xs text-ink/45">Previous</span>
+                <span className="block text-xs text-ink/45"><T k="Previous" /></span>
                 <span className="block truncate font-semibold text-deep">{previousLesson.title}</span>
               </span>
             </Link>
@@ -289,10 +292,10 @@ export default function LessonPlayerPage() {
             nextLesson.locked ? (
               <span
                 className="flex min-w-0 flex-1 cursor-not-allowed items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-cream px-4 py-3 text-right text-sm text-ink/40"
-                title="Complete this lesson first to unlock the next one"
+                title={translateT("Complete this lesson first to unlock the next one", lang)}
               >
                 <span className="min-w-0">
-                  <span className="block text-xs text-ink/40">Next Lesson</span>
+                  <span className="block text-xs text-ink/40"><T k="Next Lesson" /></span>
                   <span className="block truncate font-semibold">{nextLesson.title}</span>
                 </span>
                 <span aria-hidden>🔒</span>
@@ -430,7 +433,7 @@ export default function LessonPlayerPage() {
                       value={answers[q.id] ?? ""}
                       onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
                       className="focus-ring mt-2 w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
-                      placeholder="Your answer"
+                      placeholder={translateT("Your answer", lang)}
                     />
                   )}
                 </div>

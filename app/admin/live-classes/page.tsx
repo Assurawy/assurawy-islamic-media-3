@@ -1,8 +1,12 @@
+import T from "@/components/dashboard/T";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import LiveClassActions from "./LiveClassActions";
 export const dynamic = 'force-dynamic';
 export default async function LiveClassesPage() {
+  if ((await getSession())?.role !== "ADMIN") redirect("/login");
   const liveClasses = await prisma.liveClass.findMany({
     orderBy: {
       scheduledAt: "desc",
@@ -27,7 +31,7 @@ export default async function LiveClassesPage() {
             </span>
 
             <h1 className="text-3xl font-bold mt-2">
-              Manage Live Classes
+              <T k="Manage Live Classes" />
             </h1>
 
             <p className="text-slate-300 mt-2 text-sm">
