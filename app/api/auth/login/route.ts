@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, signSession, SESSION_COOKIE } from "@/lib/auth";
-import { checkRateLimit, clientIp, isRateLimited } from "@/lib/rate-limit";
+import { checkRateLimit, clientIp, isRateLimited, resetRateLimit } from "@/lib/rate-limit";
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   const rate = checkRateLimit(`login:ip:${clientIp(req)}`, { limit: 10, windowMs: 60_000 });
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null);
-  const email = typeof body?.email === "string" ? body.email.trim() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
 
   if (!email || !password) {
@@ -61,6 +61,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "The academy is under maintenance. Please try again later." }, { status: 503 });
     }
   }
+
+  resetRateLimit(accountRateKey);
 
   const token = await signSession({
     sub: user.id,

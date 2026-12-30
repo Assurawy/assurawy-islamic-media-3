@@ -176,7 +176,7 @@ export function Badge({ children, tone = "emerald" }: { children: React.ReactNod
   };
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tones[tone]}`}>
-      {children}
+      {typeof children === "string" ? <T k={children} /> : children}
     </span>
   );
 }

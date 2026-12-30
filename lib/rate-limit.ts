@@ -51,6 +51,11 @@ export function clientIp(req: Request): string {
   return "unknown";
 }
 
+/** Clear a bucket after a successful account authentication. */
+export function resetRateLimit(key: string): void {
+  buckets.delete(key);
+}
+
 /** Check an account bucket without consuming an attempt. */
 export function isRateLimited(key: string, limit: number): boolean {
   const bucket = buckets.get(key);
