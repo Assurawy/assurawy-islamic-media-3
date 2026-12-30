@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { Lang } from "@/lib/i18n";
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { Badge } from "@/components/dashboard/UI";
@@ -47,7 +49,7 @@ import LessonBlockEditor from "@/components/lesson-editor/LessonBlockEditor";
  *  - Any other failure -> show whatever the server said.
  * Returns nothing; calls onChange() itself on any successful delete.
  */
-async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: () => void) {
+async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: () => void, lang: Lang) {
   const res = await fetch(url, { method: "DELETE" });
   if (res.ok) {
     onChange();
@@ -58,24 +60,22 @@ async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: 
 
   if (res.status === 409 && data.progressCount) {
     if (!isAdmin) {
-      alert(data.error || "This has student progress recorded and can't be deleted.");
+      alert(translateT(data.error || "This has student progress recorded and cannot be deleted.", lang));
       return;
     }
-    const proceed = confirm(
-      `${data.error}\n\nAs an admin you can force this through, but it permanently erases that student progress. Continue?`
-    );
+    const proceed = confirm(translateT(data.error || "This has student progress recorded and cannot be deleted.", lang) + "\n\n" + translateT("This action permanently erases student progress. Continue?", lang));
     if (!proceed) return;
     const forceRes = await fetch(`${url}${url.includes("?") ? "&" : "?"}force=1`, { method: "DELETE" });
     if (forceRes.ok) {
       onChange();
     } else {
       const forceData = await forceRes.json().catch(() => ({}));
-      alert(forceData.error || "Force delete failed.");
+      alert(translateT(forceData.error || "Force delete failed.", lang));
     }
     return;
   }
 
-  alert(data.error || "Delete failed.");
+  alert(translateT(data.error || "Delete failed.", lang));
 }
 
 export default function CourseManagePage() {
@@ -286,12 +286,13 @@ function ModuleCard({
   onChange: () => void;
   isAdmin: boolean;
 }) {
+  const { lang } = useLanguage();
   const [addingLesson, setAddingLesson] = useState(false);
   const [autoExpandId, setAutoExpandId] = useState<string | null>(null);
 
   async function deleteModule() {
-    if (!confirm(`Delete module "${m.title}" and all its lessons?`)) return;
-    await deleteWithProgressGuard(`/api/modules/${m.id}`, isAdmin, onChange);
+    if (!confirm(translateT("Delete module {name} and all its lessons?", lang).replace("{name}", m.title))) return;
+    await deleteWithProgressGuard(`/api/modules/${m.id}`, isAdmin, onChange, lang);
   }
 
   const sortedLessons = [...m.lessons].sort((a, b) => a.order - b.order);
@@ -386,6 +387,7 @@ function LessonRow({
   onMoveDown?: () => void;
   isAdmin: boolean;
 }) {
+  const { lang } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -398,8 +400,8 @@ function LessonRow({
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   async function deleteLesson() {
-    if (!confirm(`Delete lesson "${l.title}"?`)) return;
-    await deleteWithProgressGuard(`/api/lessons/${l.id}`, isAdmin, onChange);
+    if (!confirm(translateT("Delete lesson {name}?", lang).replace("{name}", l.title))) return;
+    await deleteWithProgressGuard(`/api/lessons/${l.id}`, isAdmin, onChange, lang);
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {

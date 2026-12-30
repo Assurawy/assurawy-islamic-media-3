@@ -122,6 +122,11 @@ export const translations: Record<Lang, Record<string, string>> = {
     lessons: "Darussa",
     certificates: "Takardun Shaida",
     messages: "Sakonni",
+    "This has student progress recorded and cannot be deleted.": "An riga an adana ci gaban ɗalibi, ba za a iya gogewa ba.",
+    "This action permanently erases student progress. Continue?": "Wannan aikin zai goge ci gaban ɗalibi har abada. A ci gaba?",
+    "Force delete failed.": "An kasa tilasta gogewa.",
+    "Delete failed.": "Gogewa ta kasa.",
+
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -938,6 +943,11 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Expected completion:": "الإكمال المتوقع:",
     "Could not load program enrollments.": "تعذّر تحميل تسجيلات البرنامج.",
     "Add Lesson": "إضافة درس",
+    "This has student progress recorded and cannot be deleted.": "تم تسجيل تقدم الطالب، ولا يمكن الحذف.",
+    "This action permanently erases student progress. Continue?": "سيؤدي هذا الإجراء إلى حذف تقدم الطالب نهائياً. هل تريد المتابعة؟",
+    "Force delete failed.": "فشل الحذف الإجباري.",
+    "Delete failed.": "فشل الحذف.",
+
   },
 };
 
