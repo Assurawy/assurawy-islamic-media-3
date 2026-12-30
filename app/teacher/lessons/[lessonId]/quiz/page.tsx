@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -23,6 +24,7 @@ const blankQuestion = (): Question => ({
 });
 
 export default function QuizBuilderPage() {
+  const { lang } = useLanguage();
   const { lessonId } = useParams<{ lessonId: string }>();
   const router = useRouter();
 
@@ -176,7 +178,7 @@ export default function QuizBuilderPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Taharah — Chapter Quiz"
+                placeholder={translateT("e.g. Taharah — Chapter Quiz", lang)}
                 className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
               />
             </div>
@@ -205,7 +207,7 @@ export default function QuizBuilderPage() {
                 onChange={(e) =>
                   setTimeLimitMinutes(e.target.value === "" ? "" : Number(e.target.value))
                 }
-                placeholder="No limit"
+                placeholder={translateT("No limit", lang)}
                 className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
               />
               <p className="mt-1 text-xs text-ink/45">Leave blank for no time limit.</p>
@@ -246,7 +248,7 @@ export default function QuizBuilderPage() {
                 required
                 value={q.prompt}
                 onChange={(e) => updateQuestion(i, { prompt: e.target.value })}
-                placeholder="Question prompt"
+                placeholder={translateT("Question prompt", lang)}
                 rows={2}
                 className="focus-ring mt-3 w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
               />
@@ -309,7 +311,7 @@ export default function QuizBuilderPage() {
                     required
                     value={q.correctAnswer}
                     onChange={(e) => updateQuestion(i, { correctAnswer: e.target.value })}
-                    placeholder="Graded as a case-insensitive exact match"
+                    placeholder={translateT("Graded as a case-insensitive exact match", lang)}
                     className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
                   />
                 </div>

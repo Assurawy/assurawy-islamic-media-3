@@ -510,7 +510,7 @@ function LessonRow({
             <button
               onClick={onMoveUp}
               disabled={!onMoveUp}
-              title="Move earlier"
+              title={translateT("Move earlier", lang)}
               className="focus-ring rounded-full border border-deep/15 px-2 py-1 text-xs text-deep hover:border-gold disabled:cursor-not-allowed disabled:opacity-30"
             >
               ↑
@@ -518,7 +518,7 @@ function LessonRow({
             <button
               onClick={onMoveDown}
               disabled={!onMoveDown}
-              title="Move later"
+              title={translateT("Move later", lang)}
               className="focus-ring rounded-full border border-deep/15 px-2 py-1 text-xs text-deep hover:border-gold disabled:cursor-not-allowed disabled:opacity-30"
             >
               ↓
@@ -819,7 +819,7 @@ function AddLessonForm({
             <input
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="…or paste a hosted video link instead"
+              placeholder={translateT("…or paste a hosted video link instead", lang)}
               className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
             />
             {uploadError && <p role="alert" className="text-xs text-red-600"><T k={uploadError} /></p>}

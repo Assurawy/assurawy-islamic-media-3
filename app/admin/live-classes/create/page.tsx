@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,6 +10,7 @@ type Teacher = { id: string; name: string; email: string };
 type Course = { id: string; title: string; teacher: { id: string; name: string } };
 
 export default function CreateLiveClassPage() {
+  const { lang } = useLanguage();
   const router = useRouter();
 
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -94,7 +96,7 @@ export default function CreateLiveClassPage() {
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Tafseer Live — Surah Al-Baqarah"
+            placeholder={translateT("e.g. Tafseer Live — Surah Al-Baqarah", lang)}
             className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
           />
         </div>

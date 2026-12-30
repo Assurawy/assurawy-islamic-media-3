@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 
@@ -22,6 +23,7 @@ interface LiveClass {
 }
 
 export default function LiveClassesPage() {
+  const { lang } = useLanguage();
   const [liveClasses, setLiveClasses] = useState<LiveClass[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
@@ -183,7 +185,7 @@ export default function LiveClassesPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Misali: Siyar da Darasin Fiqhu"
+                  placeholder={translateT("e.g. Fiqh lesson", lang)}
                 />
               </div>
 
@@ -235,7 +237,7 @@ export default function LiveClassesPage() {
                   value={meetingUrl}
                   onChange={(e) => setMeetingUrl(e.target.value)}
                   className="w-full border rounded-lg p-2"
-                  placeholder="https://zoom.us/j/... ko https://meet.google.com/..."
+                  placeholder={translateT("Zoom or Google Meet link", lang)}
                 />
               </div>
 

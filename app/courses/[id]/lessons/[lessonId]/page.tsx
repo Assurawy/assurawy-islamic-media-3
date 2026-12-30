@@ -1,6 +1,7 @@
 "use client";
 
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -41,6 +42,7 @@ type LeaderboardEntry = {
 };
 
 export default function LessonPlayerPage() {
+  const { lang } = useLanguage();
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
   const { t } = useLanguage();
 
@@ -291,7 +293,7 @@ export default function LessonPlayerPage() {
             nextLesson.locked ? (
               <span
                 className="flex min-w-0 flex-1 cursor-not-allowed items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-cream px-4 py-3 text-right text-sm text-ink/40"
-                title="Complete this lesson first to unlock the next one"
+                title={translateT("Complete this lesson first to unlock the next one", lang)}
               >
                 <span className="min-w-0">
                   <span className="block text-xs text-ink/40"><T k="Next Lesson" /></span>
@@ -432,7 +434,7 @@ export default function LessonPlayerPage() {
                       value={answers[q.id] ?? ""}
                       onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
                       className="focus-ring mt-2 w-full rounded-lg border border-deep/15 px-3 py-2 text-sm"
-                      placeholder="Your answer"
+                      placeholder={translateT("Your answer", lang)}
                     />
                   )}
                 </div>

@@ -138,6 +138,9 @@ export const translations: Record<Lang, Record<string, string>> = {
     "Our Vision": "Burimmu",
     "No notifications yet.": "Babu sanarwa tukuna.",
     "Admin Profile": "Bayanan Admin",
+    "e.g. Al-Baqarah": "Misali: Al-Baqarah",
+    "e.g. 12–16": "Misali: 12–16",
+    "e.g. Taharah — Chapter Quiz": "Misali: Tahara — Jarabawar Babi",
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -970,6 +973,9 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Our Vision": "رؤيتنا",
     "No notifications yet.": "لا توجد إشعارات بعد.",
     "Admin Profile": "الملف الشخصي للمسؤول",
+    "e.g. Al-Baqarah": "مثال: البقرة",
+    "e.g. 12–16": "مثال: 12–16",
+    "e.g. Taharah — Chapter Quiz": "مثال: الطهارة — اختبار الفصل",
   },
 };
 

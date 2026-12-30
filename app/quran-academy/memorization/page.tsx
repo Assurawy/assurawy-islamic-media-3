@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ type MutashabihatEntry = { id: string; surah: string; ayahRange: string; note: s
 const today = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"); };
 
 export default function MemorizationTrackerPage() {
+  const { lang } = useLanguage();
   const [juz, setJuz] = useState<JuzEntry[]>([]);
   const [overall, setOverall] = useState(0);
   const [sessions, setSessions] = useState<MemorizationSession[]>([]);
@@ -211,7 +213,7 @@ export default function MemorizationTrackerPage() {
             <label className="text-xs font-semibold text-deep">Juz<select className={inputClass} value={sessionForm.juzNumber} onChange={(event) => setSessionForm({ ...sessionForm, juzNumber: event.target.value })}>{Array.from({ length: 30 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label>
             <label className="text-xs font-semibold text-deep">Track<select className={inputClass} value={sessionForm.track} onChange={(event) => setSessionForm({ ...sessionForm, track: event.target.value })}><option value="SABAQ">Sabaq · New</option><option value="SABQI">Sabqi · Recent revision</option><option value="MANZIL">Manzil · Older revision</option></select></label>
           </div>
-          <label className="block text-xs font-semibold text-deep">Surah<input required className={inputClass} value={sessionForm.surah} onChange={(event) => setSessionForm({ ...sessionForm, surah: event.target.value })} placeholder="e.g. Al-Baqarah" /></label>
+          <label className="block text-xs font-semibold text-deep"><T k="Surah" /><input required className={inputClass} value={sessionForm.surah} onChange={(event) => setSessionForm({ ...sessionForm, surah: event.target.value })} placeholder={translateT("e.g. Al-Baqarah", lang)} /></label>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-xs font-semibold text-deep">Ayah from<input required type="number" min="1" className={inputClass} value={sessionForm.ayahStart} onChange={(event) => setSessionForm({ ...sessionForm, ayahStart: event.target.value })} /></label>
             <label className="text-xs font-semibold text-deep">Ayah to<input required type="number" min="1" className={inputClass} value={sessionForm.ayahEnd} onChange={(event) => setSessionForm({ ...sessionForm, ayahEnd: event.target.value })} /></label>
@@ -237,7 +239,7 @@ export default function MemorizationTrackerPage() {
         <form onSubmit={submitMutashabihat} className={cardClass + " space-y-3"}>
           <div><p className="text-xs font-semibold uppercase tracking-wide text-gold">Revision focus</p><h2 className="mt-1 font-display text-xl font-semibold text-deep">Mutashabihat notes</h2><p className="mt-1 text-sm text-ink/55">Save similar ayahs or passages that need extra attention.</p></div>
           <label className="block text-xs font-semibold text-deep">Surah<input required className={inputClass} value={mutashabihatForm.surah} onChange={(event) => setMutashabihatForm({ ...mutashabihatForm, surah: event.target.value })} /></label>
-          <label className="block text-xs font-semibold text-deep">Ayah range<input required className={inputClass} value={mutashabihatForm.ayahRange} onChange={(event) => setMutashabihatForm({ ...mutashabihatForm, ayahRange: event.target.value })} placeholder="e.g. 12–16" /></label>
+          <label className="block text-xs font-semibold text-deep"><T k="Ayah range" /><input required className={inputClass} value={mutashabihatForm.ayahRange} onChange={(event) => setMutashabihatForm({ ...mutashabihatForm, ayahRange: event.target.value })} placeholder={translateT("e.g. 12–16", lang)} /></label>
           <label className="block text-xs font-semibold text-deep">What should you remember?<textarea rows={2} className={inputClass} value={mutashabihatForm.note} onChange={(event) => setMutashabihatForm({ ...mutashabihatForm, note: event.target.value })} /></label>
           <label className="block text-xs font-semibold text-deep">Difficulty<select className={inputClass} value={mutashabihatForm.weaknessLevel} onChange={(event) => setMutashabihatForm({ ...mutashabihatForm, weaknessLevel: event.target.value })}><option value="1">1 · Easy</option><option value="2">2 · Mild</option><option value="3">3 · Moderate</option><option value="4">4 · Difficult</option><option value="5">5 · Needs focus</option></select></label>
           <button disabled={saving || !mutashabihatForm.surah.trim() || !mutashabihatForm.ayahRange.trim()} className="min-h-11 rounded-xl bg-emerald px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Save revision note"}</button>

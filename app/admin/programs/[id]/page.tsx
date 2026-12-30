@@ -1,6 +1,7 @@
 "use client";
 
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -58,6 +59,7 @@ const STATUS_TONE: Record<string, "gold" | "emerald" | "neutral"> = {
 };
 
 export default function ProgramBuilderPage({ params }: { params: { id: string } }) {
+  const { lang } = useLanguage();
   const programId = params.id;
   const [program, setProgram] = useState<ProgramDetail | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
@@ -266,7 +268,7 @@ export default function ProgramBuilderPage({ params }: { params: { id: string } 
         <input
           value={newLevelName}
           onChange={(e) => setNewLevelName(e.target.value)}
-          placeholder="e.g. Level 1, or Foundation"
+          placeholder={translateT("e.g. Level 1, or Foundation", lang)}
           className="focus-ring w-full max-w-xs rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
         />
         <button

@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -36,6 +37,7 @@ const CATEGORY_ICON: Record<string, string> = {
 };
 
 export default function NotificationCenterPage() {
+  const { lang } = useLanguage();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -157,7 +159,7 @@ export default function NotificationCenterPage() {
                         e.preventDefault();
                         markRead(n.id);
                       }}
-                      title="Mark as read"
+                      title={translateT("Mark as read", lang)}
                       className="rounded-lg p-1.5 text-emerald hover:bg-emerald/10"
                     >
                       <Check className="h-4 w-4" />
@@ -168,7 +170,7 @@ export default function NotificationCenterPage() {
                       e.preventDefault();
                       remove(n.id);
                     }}
-                    title="Delete"
+                    title={translateT("Delete", lang)}
                     className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"
                   >
                     <Trash2 className="h-4 w-4" />
