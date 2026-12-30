@@ -383,6 +383,7 @@ const W: Record<string, Record<string, string>> = {
   "No students enrolled yet.": {"ha":"Babu ɗaliban da suka yi rajista tukuna.","ar":"لا يوجد طلاب مسجلون بعد."},
   "Expected completion:": {"ha":"Ana sa ran kammalawa:","ar":"الإكمال المتوقع:"},
   "Could not load program enrollments.": {"ha":"Ba a iya ɗauko rajistar shirin ba.","ar":"تعذّر تحميل تسجيلات البرنامج."},
+  "Add Lesson": {"ha":"Ƙara Darasi","ar":"إضافة درس"},
 };
 
 export function translateT(k: string, lang: Lang): string {

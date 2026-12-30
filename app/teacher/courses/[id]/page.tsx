@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import T from "@/components/dashboard/T";
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { Badge } from "@/components/dashboard/UI";
@@ -146,8 +147,8 @@ export default function CourseManagePage() {
     await load();
   }
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!course) return <p className="text-sm text-ink/50">Loading...</p>;
+  if (error) return <p role="alert" className="text-sm text-red-600"><T k={error} /></p>;
+  if (!course) return <p className="text-sm text-ink/50"><T k="Loading..." /></p>;
 
   return (
     <div className="lux-page">
@@ -163,13 +164,13 @@ export default function CourseManagePage() {
         </div>
         <div className="flex items-center gap-3">
           <Badge tone={course.published ? "emerald" : "neutral"}>
-            {course.published ? "Published" : "Draft"}
+            <T k={course.published ? "Published" : "Draft"} />
           </Badge>
           <button
             onClick={togglePublish}
             className="focus-ring rounded-full border border-gold px-4 py-2 text-xs font-semibold text-deep hover:bg-gold"
           >
-            {course.published ? "Unpublish" : "Publish"}
+            {course.published ? <T k="Unpublish" /> : <T k="Publish" />}
           </button>
           <Link
             href={`/teacher/courses/${course.id}/analytics`}
@@ -207,7 +208,7 @@ export default function CourseManagePage() {
               : "border-gold bg-gold text-deep hover:bg-goldLight"
           }`}
         >
-          {course.certificatesEnabled ? "Pause Certificates" : "Resume Certificates"}
+          {course.certificatesEnabled ? <T k="Pause Certificates" /> : <T k="Resume Certificates" />}
         </button>
       </div>
 
@@ -236,7 +237,7 @@ export default function CourseManagePage() {
               : "border-emerald bg-emerald text-cream hover:bg-deep"
           }`}
         >
-          {course.sequentialUnlockEnabled ? "Turn Off Locking" : "Turn On Locking"}
+          {course.sequentialUnlockEnabled ? <T k="Turn Off Locking" /> : <T k="Turn On Locking" />}
         </button>
       </div>
 
@@ -344,7 +345,7 @@ function ModuleCard({
           />
         ))}
         {m.lessons.length === 0 && (
-          <p className="text-sm text-ink/45">No lessons in this module yet.</p>
+          <p className="text-sm text-ink/45"><T k="No lessons in this module yet." /></p>
         )}
       </div>
 
@@ -566,7 +567,7 @@ function LessonRow({
               </div>
             ) : (
               <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
-                {uploadingVideo ? "Uploading…" : "＋ Upload video file"}
+                {uploadingVideo ? <T k="Uploading..." /> : <>＋ <T k="Upload video file" /></>}
                 <input
                   type="file"
                   accept="video/mp4,video/webm"
@@ -594,7 +595,7 @@ function LessonRow({
               </div>
             ) : (
               <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
-                {uploadingAudio ? "Uploading…" : "＋ Upload audio recording"}
+                {uploadingAudio ? <T k="Uploading..." /> : <>＋ <T k="Upload audio recording" /></>}
                 <input
                   type="file"
                   accept="audio/*"
@@ -625,12 +626,12 @@ function LessonRow({
                 </li>
               ))}
               {l.attachments.length === 0 && (
-                <li className="text-xs text-ink/45">No PDFs or images attached yet.</li>
+                <li className="text-xs text-ink/45"><T k="No PDFs or images attached yet." /></li>
               )}
             </ul>
 
             <label className="focus-ring mt-3 inline-block cursor-pointer rounded-full border border-deep/15 px-4 py-2 text-xs font-semibold text-deep hover:border-emerald hover:text-emerald">
-              {uploading ? "Uploading…" : "Upload PDF or Image"}
+              {uploading ? <T k="Uploading..." /> : <T k="Upload PDF or Image" />}
               <input
                 type="file"
                 accept="application/pdf,image/png,image/jpeg,image/webp,image/svg+xml"
@@ -639,7 +640,7 @@ function LessonRow({
                 disabled={uploading}
               />
             </label>
-            {uploadError && <p className="mt-2 text-xs text-red-600">{uploadError}</p>}
+            {uploadError && <p className="mt-2 text-xs text-red-600"><T k={uploadError} /></p>}
           </div>
 
           <LessonBlockEditor lessonId={l.id} />
@@ -827,7 +828,7 @@ function AddLessonForm({
         )}
       </div>
       <p className="text-xs text-ink/45">
-        PDF and image attachments can be added right after you save the lesson below.
+        <T k="PDF and image attachments can be added right after you save the lesson below." />
       </p>
       <div className="flex gap-2">
         <button
