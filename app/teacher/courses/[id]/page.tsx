@@ -85,13 +85,15 @@ export default function CourseManagePage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/courses/${id}`);
-    if (!res.ok) {
-      setError("Course not found.");
-      return;
+    try {
+      setError(null);
+      const res = await fetch(`/api/courses/${id}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Course not found.");
+      setCourse(data.course);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not load course.");
     }
-    const data = await res.json();
-    setCourse(data.course);
   }, [id]);
 
   useEffect(() => {
@@ -105,46 +107,46 @@ export default function CourseManagePage() {
       .catch(() => setIsAdmin(false));
   }, []);
 
+  async function patchCourse(payload: Partial<Pick<Course, "published" | "certificatesEnabled" | "sequentialUnlockEnabled" | "plannedLessonCount">>) {
+    if (!course) return;
+    try {
+      setError(null);
+      const res = await fetch(`/api/courses/${course.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not update course.");
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not update course.");
+    }
+  }
+
   async function togglePublish() {
     if (!course) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ published: !course.published }),
-    });
-    await load();
+    await patchCourse({ published: !course.published });
   }
 
   async function toggleCertificates() {
     if (!course) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ certificatesEnabled: !course.certificatesEnabled }),
-    });
-    await load();
+    await patchCourse({ certificatesEnabled: !course.certificatesEnabled });
   }
 
   async function toggleSequentialUnlock() {
     if (!course) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sequentialUnlockEnabled: !course.sequentialUnlockEnabled }),
-    });
-    await load();
+    await patchCourse({ sequentialUnlockEnabled: !course.sequentialUnlockEnabled });
   }
 
   async function savePlannedLessonCount(value: string) {
     if (!course) return;
     const n = value.trim() === "" ? null : Number(value);
-    if (n !== null && (!Number.isFinite(n) || n < 0)) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plannedLessonCount: n }),
-    });
-    await load();
+    if (n !== null && (!Number.isFinite(n) || n < 0)) {
+      setError("Enter a valid lesson count.");
+      return;
+    }
+    await patchCourse({ plannedLessonCount: n });
   }
 
   if (error) return <p role="alert" className="text-sm text-red-600"><T k={error} /></p>;
@@ -159,7 +161,7 @@ export default function CourseManagePage() {
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-deep">{course.title}</h1>
           <p className="mt-1 text-sm text-ink/60">
-            {course.level} · Instructor {course.teacher.name}
+            {course.level} · <T k="Instructor" /> {course.teacher.name}
           </p>
         </div>
         <div className="flex items-center gap-3">

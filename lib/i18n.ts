@@ -127,6 +127,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     "Force delete failed.": "An kasa tilasta gogewa.",
     "Delete failed.": "Gogewa ta kasa.",
 
+    "Enter a valid lesson count.": "Shigar da ingantaccen adadin darussa.",
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -948,6 +949,7 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Force delete failed.": "فشل الحذف الإجباري.",
     "Delete failed.": "فشل الحذف.",
 
+    "Enter a valid lesson count.": "أدخل عدداً صحيحاً للدروس.",
   },
 };
 
