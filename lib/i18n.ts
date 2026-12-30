@@ -128,6 +128,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "Delete failed.": "Gogewa ta kasa.",
 
     "Enter a valid lesson count.": "Shigar da ingantaccen adadin darussa.",
+    "Diploma in Islamic Studies": "Difloma a Karatun Musulunci",
+    "A structured path through Aqeedah, Fiqh, Hadith, Tafsir and Arabic.": "Hanya mai tsari ta Aqida, Fiqhu, Hadisi, Tafsiri da Larabci.",
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -950,6 +952,8 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Delete failed.": "فشل الحذف.",
 
     "Enter a valid lesson count.": "أدخل عدداً صحيحاً للدروس.",
+    "Diploma in Islamic Studies": "دبلوم الدراسات الإسلامية",
+    "A structured path through Aqeedah, Fiqh, Hadith, Tafsir and Arabic.": "مسار منظم في العقيدة والفقه والحديث والتفسير واللغة العربية.",
   },
 };
 
