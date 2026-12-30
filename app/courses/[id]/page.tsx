@@ -1,4 +1,6 @@
 import T from "@/components/dashboard/T";
+import { cookies } from "next/headers";
+import { getDictionary } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { notFound } from "next/navigation";

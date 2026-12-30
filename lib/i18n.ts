@@ -960,8 +960,6 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Add Lesson": "إضافة درس",
     "This has student progress recorded and cannot be deleted.": "تم تسجيل تقدم الطالب، ولا يمكن الحذف.",
     "This action permanently erases student progress. Continue?": "سيؤدي هذا الإجراء إلى حذف تقدم الطالب نهائياً. هل تريد المتابعة؟",
-    "Force delete failed.": "فشل الحذف الإجباري.",
-    "Delete failed.": "فشل الحذف.",
 
     "Enter a valid lesson count.": "أدخل عدداً صحيحاً للدروس.",
     "Diploma in Islamic Studies": "دبلوم الدراسات الإسلامية",
