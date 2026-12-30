@@ -90,7 +90,7 @@ export default function QuranAcademyPage() {
             <T k="Qur'an Academy & Classical Sciences" />
           </h1>
           <p className="lux-page mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-300 font-light leading-relaxed">
-            Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.
+            <T k={"Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars."} />
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-4">
@@ -98,13 +98,13 @@ export default function QuranAcademyPage() {
               href="#courses"
               className="rounded-xl bg-gradient-to-r from-[#E7C98D] via-[#C59B3B] to-[#8F7137] px-7 py-3 text-sm font-semibold text-[#114B36] shadow-lg transition hover:brightness-110 active:scale-95"
             >
-              Explore Courses
+              <T k={"Explore Courses"} />
             </Link>
             <Link
               href="/register"
               className="rounded-xl border border-[#C59B3B]/50 bg-white/5 px-7 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
             >
-              Enroll Now
+              <T k={"Enroll Now"} />
             </Link>
           </div>
 
@@ -134,23 +134,23 @@ export default function QuranAcademyPage() {
               <p className="font-display text-3xl font-bold text-[#114B36]">
                 {stats ? `${stats.students}+` : "…"}
               </p>
-              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Active Students</p>
+              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium"><T k={"Active Students"} /></p>
             </div>
             <div className="border-r border-[#C59B3B]/20 last:border-none">
               <p className="font-display text-3xl font-bold text-[#114B36]">
                 {stats ? `${stats.teachers}+` : "…"}
               </p>
-              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Certified Huffaz & Scholars</p>
+              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium"><T k={"Certified Huffaz & Scholars"} /></p>
             </div>
             <div className="border-r border-[#C59B3B]/20 last:border-none">
               <p className="font-display text-3xl font-bold text-[#114B36]">
                 {stats ? `${stats.completionRate}%` : "…"}
               </p>
-              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Completion Rate</p>
+              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium"><T k={"Completion Rate"} /></p>
             </div>
             <div>
-              <p className="font-display text-3xl font-bold text-[#114B36]">Authentic</p>
-              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium">Ijazah Certification</p>
+              <p className="font-display text-3xl font-bold text-[#114B36]"><T k={"Authentic"} /></p>
+              <p className="mt-1 text-xs uppercase tracking-wider text-slate-500 font-medium"><T k={"Ijazah Certification"} /></p>
             </div>
           </div>
         </div>
@@ -249,8 +249,8 @@ export default function QuranAcademyPage() {
           ))}
           {!loading && !error && filteredCourses.length === 0 && (
             <div className="premium-card col-span-2 rounded-2xl px-6 py-12 text-center">
-              <p className="font-display text-lg font-semibold text-[#114B36]">No courses in this category yet</p>
-              <p className="mt-2 text-sm text-slate-500">Choose another level or check back soon for new learning opportunities.</p>
+              <p className="font-display text-lg font-semibold text-[#114B36]"><T k={"No courses in this category yet"} /></p>
+              <p className="mt-2 text-sm text-slate-500"><T k={"Choose another level or check back soon for new learning opportunities."} /></p>
             </div>
           )}
         </div>
@@ -270,7 +270,7 @@ export default function QuranAcademyPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#114B36] text-[#C59B3B] text-xl font-bold">
                 📜
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]">Verified Ijazah Certificates</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]"><T k={"Verified Ijazah Certificates"} /></h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Receive verifiable official certificates upon successful completion of exams and recitation evaluations.
               </p>
@@ -280,7 +280,7 @@ export default function QuranAcademyPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#114B36] text-[#C59B3B] text-xl font-bold">
                 👥
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]">One-on-One Guidance</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]"><T k={"One-on-One Guidance"} /></h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Direct interaction and live feedback from qualified male and female teachers.
               </p>
@@ -290,7 +290,7 @@ export default function QuranAcademyPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#114B36] text-[#C59B3B] text-xl font-bold">
                 📱
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]">Flexible Online Portal</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-[#114B36]"><T k={"Flexible Online Portal"} /></h3>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                 Access your schedule, course materials, recorded audio lectures, and track your progress anywhere.
               </p>

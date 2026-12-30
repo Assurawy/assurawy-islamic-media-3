@@ -68,7 +68,7 @@ export default function AboutPage() {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B2A4A] text-lg text-[#D4AF37]">
                 🎯
               </span>
-              <h2 className="font-serif text-2xl font-bold text-[#1B2A4A]">Our Mission</h2>
+              <h2 className="font-serif text-2xl font-bold text-[#1B2A4A]"><T k="Our Mission" /></h2>
             </div>
             <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
               To empower muslims worldwide by providing high-quality, authentic, and accessible Qur'anic education and Islamic studies. We aim to nurture students with sound Tajweed, deep understanding, and strong spiritual values.
@@ -81,7 +81,7 @@ export default function AboutPage() {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B2A4A] text-lg text-[#D4AF37]">
                 👁️
               </span>
-              <h2 className="font-serif text-2xl font-bold text-[#1B2A4A]">Our Vision</h2>
+              <h2 className="font-serif text-2xl font-bold text-[#1B2A4A]"><T k="Our Vision" /></h2>
             </div>
             <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
               To become a premier international digital Islamic institution recognized for preserving Qur'anic traditions, producing certified scholars, and building a global community connected through the Holy Qur'an.

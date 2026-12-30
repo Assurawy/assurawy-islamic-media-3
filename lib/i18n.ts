@@ -130,6 +130,12 @@ export const translations: Record<Lang, Record<string, string>> = {
     "Enter a valid lesson count.": "Shigar da ingantaccen adadin darussa.",
     "Diploma in Islamic Studies": "Difloma a Karatun Musulunci",
     "A structured path through Aqeedah, Fiqh, Hadith, Tafsir and Arabic.": "Hanya mai tsari ta Aqida, Fiqhu, Hadisi, Tafsiri da Larabci.",
+    "Verified Ijazah Certificates": "Takardun Ijazah da aka Tabbatar",
+    "One-on-One Guidance": "Jagora Kai Tsaye",
+    "Flexible Online Portal": "Shafin Karatu na Intanet Mai Sauƙi",
+    "Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.": "Muna tarbiyyar zukata ta hanyar ingantaccen karatun Alƙur’ani, Tajwidi nagari da fahimta mai zurfi ƙarƙashin jagorancin malamai masu izini.",
+    "Our Mission": "Manufarmu",
+    "Our Vision": "Burimmu",
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -954,6 +960,12 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Enter a valid lesson count.": "أدخل عدداً صحيحاً للدروس.",
     "Diploma in Islamic Studies": "دبلوم الدراسات الإسلامية",
     "A structured path through Aqeedah, Fiqh, Hadith, Tafsir and Arabic.": "مسار منظم في العقيدة والفقه والحديث والتفسير واللغة العربية.",
+    "Verified Ijazah Certificates": "شهادات إجازة موثّقة",
+    "One-on-One Guidance": "إرشاد فردي",
+    "Flexible Online Portal": "بوابة إلكترونية مرنة",
+    "Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.": "نرعى القلوب من خلال تلاوة قرآنية أصيلة وتجويد متقن وفهم عميق بإشراف علماء معتمدين.",
+    "Our Mission": "رسالتنا",
+    "Our Vision": "رؤيتنا",
   },
 };
 
