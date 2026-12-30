@@ -27,7 +27,8 @@ jobs:
         run: npm ci
       - name: Migrate Next.js async request APIs
         run: npx @next/codemod@latest next-async-request-api .
-      - name: Validate Prisma schema
+      - name: Validate Prisma schema (Next 15 migration)
+
         run: npx prisma validate
       - name: Type-check
         run: npx tsc --noEmit
