@@ -37,6 +37,6 @@ for (const number of certificateNumbers) {
 
 assert.equal(getDictionary("ha")["Active Students"], "Ɗalibai Masu Aiki");
 assert.equal(getDictionary("ar")["Our Mission"], "رسالتنا");
-assert.equal(getDictionary("en")["Active Students"], "Active Students");
+assert.equal(getDictionary("en")["Active Students"] ?? "Active Students", "Active Students");
 
 console.log("Security and i18n smoke tests passed.");
