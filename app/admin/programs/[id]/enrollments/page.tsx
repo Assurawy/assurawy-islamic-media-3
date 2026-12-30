@@ -18,29 +18,41 @@ type Row = {
 };
 
 const STATUS_BADGE: Record<Row["computedStatus"], { tone: "emerald" | "gold" | "red"; label: string }> = {
-  ON_TRACK: { tone: "emerald", label: "🟢 On Track" },
-  AT_RISK: { tone: "gold", label: "🟠 At Risk" },
-  BEHIND: { tone: "red", label: "🔴 Behind" },
-  COMPLETED: { tone: "emerald", label: "🎓 Completed" },
+  ON_TRACK: { tone: "emerald", label: "On Track" },
+  AT_RISK: { tone: "gold", label: "At Risk" },
+  BEHIND: { tone: "red", label: "Behind" },
+  COMPLETED: { tone: "emerald", label: "Completed" },
 };
 
 export default function ProgramEnrollmentsPage({ params }: { params: { id: string } }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [stats, setStats] = useState<Record<string, number> | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`/api/admin/programs/${params.id}/enrollments`)
-      .then((r) => r.json())
-      .then((d) => {
-        setRows(d.enrollments ?? []);
-        setStats(d.stats ?? null);
-      });
+    let active = true;
+    async function load() {
+      try {
+        const response = await fetch(`/api/admin/programs/${params.id}/enrollments`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Could not load program enrollments.");
+        if (!active) return;
+        setRows(data.enrollments ?? []);
+        setStats(data.stats ?? null);
+      } catch (reason) {
+        if (!active) return;
+        setError(reason instanceof Error ? reason.message : "Could not load program enrollments.");
+        setRows([]);
+      }
+    }
+    void load();
+    return () => { active = false; };
   }, [params.id]);
 
   return (
     <div className="lux-page">
       <Link href={`/admin/programs/${params.id}`} className="text-sm font-semibold text-emerald hover:underline">
-        ← Back to Program
+        ← <T k="Back to Program" />
       </Link>
       <h1 className="mt-3 font-display text-3xl font-semibold text-deep"><T k="Enrolled Students" /></h1>
 
@@ -54,11 +66,12 @@ export default function ProgramEnrollmentsPage({ params }: { params: { id: strin
         </div>
       )}
 
+      {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><T k={error} /></p>}
       <div className="mt-8 space-y-3">
-        {rows === null && <p className="text-sm text-ink/50">Loading…</p>}
+        {rows === null && <p className="text-sm text-ink/50"><T k="Loading…" /></p>}
         {!error && rows?.length === 0 && (
           <p className="rounded-xl2 border border-dashed border-deep/15 bg-white p-8 text-center text-sm text-ink/50">
-            No students enrolled yet.
+            <T k="No students enrolled yet." />
           </p>
         )}
         {rows?.map((r) => {
@@ -70,7 +83,7 @@ export default function ProgramEnrollmentsPage({ params }: { params: { id: strin
                   <p className="font-semibold text-deep">{r.student.name}</p>
                   <p className="text-xs text-ink/50">{r.student.email}</p>
                 </div>
-                <Badge tone={badge.tone}>{badge.label}</Badge>
+                <Badge tone={badge.tone}><T k={badge.label} /></Badge>
               </div>
               <div className="mt-3">
                 <div className="mb-1 flex items-center justify-between text-xs text-ink/50">
@@ -81,7 +94,7 @@ export default function ProgramEnrollmentsPage({ params }: { params: { id: strin
               </div>
               {r.expectedCompletionDate && (
                 <p className="mt-2 text-xs text-ink/45">
-                  Expected completion: {new Date(r.expectedCompletionDate).toLocaleDateString()}
+                  <T k="Expected completion:" /> {new Date(r.expectedCompletionDate).toLocaleDateString()}
                 </p>
               )}
             </div>
