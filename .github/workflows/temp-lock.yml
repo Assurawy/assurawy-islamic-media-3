@@ -10,6 +10,11 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+      JWT_SECRET: ci-only-secret-not-used-outside-build-1234567890
+      CRON_SECRET: ci-only-cron-secret-not-used-outside-build-123456
+      NEXT_PUBLIC_SITE_URL: https://example.invalid
     steps:
       - uses: actions/checkout@v4
         with:
