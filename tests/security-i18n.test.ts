@@ -35,7 +35,7 @@ for (const number of certificateNumbers) {
   assert.match(number, /^AIM-CERT-\d{4}-[A-F0-9]{32}$/);
 }
 
-assert.equal(getDictionary("ha")["Active Students"], "Ɗaliban da ke Aiki");
+assert.equal(getDictionary("ha")["Active Students"], "Ɗalibai Masu Aiki");
 assert.equal(getDictionary("ar")["Our Mission"], "رسالتنا");
 assert.equal(getDictionary("en")["Active Students"], "Active Students");
 
