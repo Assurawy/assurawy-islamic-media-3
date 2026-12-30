@@ -941,7 +941,13 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
   },
 };
 
+const mergedTranslations: Record<Lang, Record<string, string>> = {
+  en: { ...translations.en, ...extendedTranslations.en },
+  ha: { ...translations.ha, ...extendedTranslations.ha },
+  ar: { ...translations.ar, ...extendedTranslations.ar },
+};
+
 export function getDictionary(lang: string): Record<string, string> {
   const selected = isSupportedLang(lang) ? lang : "ha";
-  return { ...translations[selected], ...extendedTranslations[selected] };
+  return mergedTranslations[selected];
 }
