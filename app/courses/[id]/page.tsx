@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 }
 
 export default async function CourseDetailPage({ params }: { params: { id: string } }) {
-  const lang = cookies().get("assurawy-language")?.value ?? "ha";
+  const cookieStore = await cookies();
+  const lang = cookieStore.get("assurawy-language")?.value ?? "ha";
   const dictionary = getDictionary(lang);
   const [course, session] = await Promise.all([
     prisma.course.findUnique({
