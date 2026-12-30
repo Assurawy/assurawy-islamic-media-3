@@ -48,7 +48,7 @@ export function Pill({
   };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${tones[tone]} ${className}`}>
-      {children}
+      {typeof children === "string" ? <T k={children} /> : children}
     </span>
   );
 }
@@ -78,7 +78,7 @@ export function SectionHeader({
       </div>
       {action && actionHref && (
         <a href={actionHref} className="focus-ring text-sm font-semibold text-emerald hover:text-deep">
-          {action} →
+          <T k={action} /> →
         </a>
       )}
     </div>
@@ -124,7 +124,7 @@ export function HeroCard({
       <div className="relative flex items-start justify-between gap-3">
         <div>
           {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70"><T k={eyebrow} /></p>}
-          <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">{greeting}</h1>
+          <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">{typeof greeting === "string" ? <T k={greeting} /> : greeting}</h1>
         </div>
         {badge && <div className="shrink-0">{badge}</div>}
       </div>

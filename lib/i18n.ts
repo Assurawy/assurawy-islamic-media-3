@@ -136,6 +136,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.": "Muna tarbiyyar zukata ta hanyar ingantaccen karatun Alƙur’ani, Tajwidi nagari da fahimta mai zurfi ƙarƙashin jagorancin malamai masu izini.",
     "Our Mission": "Manufarmu",
     "Our Vision": "Burimmu",
+    "No notifications yet.": "Babu sanarwa tukuna.",
+    "Admin Profile": "Bayanan Admin",
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -966,6 +968,8 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "Nurturing hearts through authentic Qur'anic recitation, sound Tajweed, and deep understanding guided by certified scholars.": "نرعى القلوب من خلال تلاوة قرآنية أصيلة وتجويد متقن وفهم عميق بإشراف علماء معتمدين.",
     "Our Mission": "رسالتنا",
     "Our Vision": "رؤيتنا",
+    "No notifications yet.": "لا توجد إشعارات بعد.",
+    "Admin Profile": "الملف الشخصي للمسؤول",
   },
 };
 
