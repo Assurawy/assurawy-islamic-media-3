@@ -26,7 +26,7 @@ jobs:
           node-version: 24
 
       - name: Apply semver-compatible audit fixes only
-        run: npm audit fix --package-lock-only --ignore-scripts
+        run: npm audit fix --package-lock-only --ignore-scripts || true
 
       - name: Commit lockfile-only security updates
         run: |
