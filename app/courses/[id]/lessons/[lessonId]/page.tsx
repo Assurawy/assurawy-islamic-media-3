@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import QuizTimer from "@/components/QuizTimer";
-import { useLanguage } from "@/contexts/LanguageContext";
 import BlockRenderer, { type ContentBlock } from "@/components/lessons/BlockRenderer";
 import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
 import BookmarkButton from "@/components/lessons/BookmarkButton";
@@ -42,9 +41,9 @@ type LeaderboardEntry = {
 };
 
 export default function LessonPlayerPage() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
-  const { t } = useLanguage();
+
 
   const [lesson, setLesson] = useState<LessonData | null>(null);
   const [courseTitle, setCourseTitle] = useState("");
