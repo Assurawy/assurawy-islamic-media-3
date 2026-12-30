@@ -4,7 +4,8 @@ import { requireRole } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]).catch(() => null);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
@@ -26,7 +27,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   return NextResponse.json({ article });
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]).catch(() => null);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 

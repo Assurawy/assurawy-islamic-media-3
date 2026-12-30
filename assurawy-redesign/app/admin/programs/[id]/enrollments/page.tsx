@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { Badge, StatCard, ProgressBar } from "@/components/dashboard/UI";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,8 @@ const STATUS_BADGE: Record<Row["computedStatus"], { tone: "emerald" | "gold" | "
   COMPLETED: { tone: "emerald", label: "🎓 Completed" },
 };
 
-export default function ProgramEnrollmentsPage({ params }: { params: { id: string } }) {
+export default function ProgramEnrollmentsPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [stats, setStats] = useState<Record<string, number> | null>(null);
 

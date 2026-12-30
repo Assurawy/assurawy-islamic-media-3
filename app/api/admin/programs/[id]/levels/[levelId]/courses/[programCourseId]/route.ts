@@ -11,7 +11,8 @@ type Params = { id: string; levelId: string; programCourseId: string };
 // Sending prerequisiteProgramCourseIds replaces the full set (same
 // replace-all pattern the lesson content editor uses) — easiest for a
 // checkbox-list UI to reason about rather than diffing add/remove.
-export async function PATCH(req: NextRequest, { params }: { params: Params }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<Params> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
@@ -64,7 +65,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Params }) {
 
 // DELETE — remove a course from this level. Never deletes the underlying
 // Course itself.
-export async function DELETE(_req: NextRequest, { params }: { params: Params }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<Params> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });

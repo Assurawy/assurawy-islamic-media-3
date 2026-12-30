@@ -4,7 +4,8 @@ import { requireRole } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requireRole(["ADMIN"]).catch(() => null);
   if (!admin) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 

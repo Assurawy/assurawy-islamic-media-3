@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 // (student name, course, date, certificate number, quiz results), so no
 // auth is required — consistent with certificates being shareable,
 // verifiable documents.
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const certificate = await prisma.certificate.findUnique({
     where: { certificateNo: params.id },
     include: { student: { select: { name: true } } },

@@ -5,7 +5,8 @@ import EnrollButton from "@/components/EnrollButton";
 import type { Metadata } from "next";
 import { safeJsonLd } from "@/lib/json-ld";
 export const dynamic = 'force-dynamic';
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const course = await prisma.course.findUnique({ where: { id: params.id } });
   if (!course) return { title: "Course — Assurawy Islamic Media" };
   return {
@@ -16,7 +17,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   };
 }
 
-export default async function CourseDetailPage({ params }: { params: { id: string } }) {
+export default async function CourseDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const [course, session] = await Promise.all([
     prisma.course.findUnique({
       where: { id: params.id },

@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
 import { getOwnedCourse } from "@/lib/course-access";
 export const dynamic = 'force-dynamic';
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 

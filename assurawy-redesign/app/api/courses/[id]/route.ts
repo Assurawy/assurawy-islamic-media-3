@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, getSession } from "@/lib/session";
 import { notifyMany } from "@/lib/notifications";
 export const dynamic = 'force-dynamic';
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 /**
  * Returns course structure. Access is tiered:
@@ -20,7 +20,8 @@ type Params = { params: { id: string } };
  * direct paywall and draft-content bypass for anyone who called the API
  * directly instead of going through the UI.
  */
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(_req: NextRequest, props: Params) {
+  const params = await props.params;
   const course = await prisma.course.findUnique({
     where: { id: params.id },
     include: {
@@ -84,7 +85,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   });
 }
 
-export async function PATCH(req: NextRequest, { params }: Params) {
+export async function PATCH(req: NextRequest, props: Params) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN", "TEACHER"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -127,7 +129,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   return NextResponse.json({ course: updated });
 }
 
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, props: Params) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 

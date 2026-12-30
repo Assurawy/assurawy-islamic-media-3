@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 // regardless of enrollment or whether the course was even published.
 // The owning teacher or an admin can pass ?preview=1 to see every block,
 // draft included — that's what the editor's Preview tab uses.
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
@@ -59,7 +60,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 // POST - add a new block. New blocks always start as drafts (published: false)
 // so a lesson mid-edit never flashes half-written content at students —
 // see the Publish endpoint for how an admin makes them visible.
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });

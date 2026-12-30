@@ -8,10 +8,8 @@ export const dynamic = 'force-dynamic';
 // authentication check whatsoever — anyone could mark any other student as
 // having attended any class, forging attendance records at will. It now
 // always uses the caller's own session id.
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please log in to join." }, { status: 401 });

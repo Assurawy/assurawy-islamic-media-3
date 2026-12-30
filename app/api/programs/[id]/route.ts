@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 // name, description, duration, levels, courses, completion requirements,
 // and — if the visitor is a logged-in student — their own enrollment
 // status so the page can show "Enroll" vs "Continue your journey".
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const program = await prisma.program.findUnique({
       where: { id: params.id },

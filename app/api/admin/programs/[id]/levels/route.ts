@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 // POST /api/admin/programs/:id/levels — append a new level. `order`
 // defaults to "one after the current highest" so levels normally don't
 // need manual renumbering; pass an explicit order to insert mid-sequence.
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });

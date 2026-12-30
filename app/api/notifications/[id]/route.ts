@@ -10,7 +10,8 @@ async function loadOwned(id: string, userId: string) {
 }
 
 // PATCH - mark a single notification as read.
-export async function PATCH(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
@@ -32,7 +33,8 @@ export async function PATCH(_req: NextRequest, { params }: { params: { id: strin
 }
 
 // DELETE - remove a single notification from the caller's notification center.
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });

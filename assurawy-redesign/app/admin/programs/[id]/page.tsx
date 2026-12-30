@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, use } from "react";
 import Link from "next/link";
 import { Badge, StatCard } from "@/components/dashboard/UI";
 export const dynamic = "force-dynamic";
@@ -55,7 +55,8 @@ const STATUS_TONE: Record<string, "gold" | "emerald" | "neutral"> = {
   ARCHIVED: "neutral",
 };
 
-export default function ProgramBuilderPage({ params }: { params: { id: string } }) {
+export default function ProgramBuilderPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const programId = params.id;
   const [program, setProgram] = useState<ProgramDetail | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>([]);

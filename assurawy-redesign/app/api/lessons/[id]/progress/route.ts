@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
  * throttled) to record how far a student has gotten. Purely additive
  * engagement data — never touches LessonProgress/certificate logic.
  */
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });

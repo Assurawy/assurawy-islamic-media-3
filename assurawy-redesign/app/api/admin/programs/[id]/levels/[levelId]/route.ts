@@ -25,8 +25,9 @@ const ALLOWED_FIELDS = [
 // sending two PATCH calls to swap two adjacent levels' order values).
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string; levelId: string } }
+  props: { params: Promise<{ id: string; levelId: string }> }
 ) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
@@ -87,8 +88,9 @@ export async function PATCH(
 // StudentLevelProgress.programLevelId — see the schema comment there).
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string; levelId: string } }
+  props: { params: Promise<{ id: string; levelId: string }> }
 ) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });

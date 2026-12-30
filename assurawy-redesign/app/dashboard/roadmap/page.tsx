@@ -16,7 +16,8 @@ const STATUS_BADGE: Record<string, { tone: "emerald" | "gold" | "red"; label: st
   COMPLETED: { tone: "emerald", label: "🎓 Completed" },
 };
 
-export default async function RoadmapPage({ searchParams }: { searchParams: { program?: string } }) {
+export default async function RoadmapPage(props: { searchParams: Promise<{ program?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await getSession();
   if (!session) redirect("/login?next=/dashboard/roadmap");
 

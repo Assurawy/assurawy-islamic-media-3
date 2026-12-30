@@ -5,7 +5,8 @@ import { getSession } from "@/lib/session";
 import EnrollButton from "@/components/programs/EnrollButton";
 export const dynamic = "force-dynamic";
 
-export default async function ProgramDetailPage({ params }: { params: { id: string } }) {
+export default async function ProgramDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const [program, session] = await Promise.all([
     prisma.program.findUnique({
       where: { id: params.id },

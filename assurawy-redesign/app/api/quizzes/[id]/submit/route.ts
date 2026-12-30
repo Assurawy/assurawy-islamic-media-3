@@ -7,7 +7,8 @@ import { notifyQuizResult } from "@/lib/whatsapp";
 export const dynamic = 'force-dynamic';
 type Answers = Record<string, string>;
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });

@@ -6,10 +6,8 @@ export const dynamic = 'force-dynamic';
 
 // GET - Samo aji guda daya tak (Single Live Class) — public, matches the
 // public listing. Teacher email intentionally excluded (see /route.ts).
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const liveClass = await prisma.liveClass.findUnique({
       where: { id: params.id },
@@ -51,10 +49,8 @@ async function assertOwnership(id: string, session: { sub: string; role: string 
 // Previously had NO auth check at all — anyone could rewrite any class's
 // meetingUrl (e.g. to a phishing link students would trust), reassign the
 // teacher, or change its status.
-export async function PUT(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -105,10 +101,8 @@ export async function PUT(
 
 // DELETE - Goge Aji (Delete Live Class)
 // Previously had NO auth check at all — anyone could delete any live class.
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
