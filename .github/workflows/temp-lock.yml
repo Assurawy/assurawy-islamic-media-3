@@ -1,15 +1,14 @@
-name: Temporary lockfile generation
+name: Temporary Next.js async API codemod
 on:
   push:
     branches:
       - tmp/next15-security-lock
     paths:
-      - package.json
       - .github/workflows/temp-lock.yml
 permissions:
   contents: write
 jobs:
-  lock:
+  migrate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,12 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Regenerate lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit
-      - name: Commit generated lockfile
+      - name: Install dependencies
+        run: npm ci
+      - name: Migrate Next.js async request APIs
+        run: npx @next/codemod@latest next-async-request-api .
+      - name: Commit migration
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "Generate lockfile for patched Next.js 15"
+          git add -A
+          if git diff --cached --quiet; then echo "No codemod changes"; exit 0; fi
+          git commit -m "Migrate Next.js async request APIs"
           git push origin HEAD:tmp/next15-security-lock
