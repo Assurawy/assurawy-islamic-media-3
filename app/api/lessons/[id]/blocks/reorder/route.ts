@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 // PATCH - bulk-set block order. Body: { blockIds: string[] } in the desired
 // display order (index becomes the new `order` value). Simpler and less
 // error-prone for the client than sending individual order numbers.
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });

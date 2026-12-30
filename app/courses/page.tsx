@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export default async function CoursesPage() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-gold/15 via-transparent to-transparent" />
         <div className="lux-page relative mx-auto max-w-5xl px-5 text-center md:px-8">
           <p className="text-xs font-semibold uppercase tracking-[.22em] text-gold">Learn with purpose</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">Structured Islamic Courses</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl"><T k="Structured Islamic Courses" /></h1>
           <p className="lux-page mx-auto mt-4 max-w-2xl text-sm leading-7 text-cream/80 sm:text-base">
             Every course is broken into a chain of modules — each one building
             on what came before, much like a sanad carries knowledge forward.

@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+import { useEffect, useState, useCallback, use } from "react";
 import Link from "next/link";
 import { Badge, StatCard } from "@/components/dashboard/UI";
 export const dynamic = "force-dynamic";
@@ -55,7 +58,9 @@ const STATUS_TONE: Record<string, "gold" | "emerald" | "neutral"> = {
   ARCHIVED: "neutral",
 };
 
-export default function ProgramBuilderPage({ params }: { params: { id: string } }) {
+export default function ProgramBuilderPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
+  const { lang } = useLanguage();
   const programId = params.id;
   const [program, setProgram] = useState<ProgramDetail | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
@@ -203,7 +208,7 @@ export default function ProgramBuilderPage({ params }: { params: { id: string } 
     setBusy(false);
   }
 
-  if (!program) return <p className="text-sm text-ink/50">Loading…</p>;
+  if (!program) return <p className="text-sm text-ink/50"><T k="Loading…" /></p>;
 
   const sortedLevels = [...program.levels].sort((a, b) => a.order - b.order);
   const allProgramCourses = sortedLevels.flatMap((l) => l.programCourses.map((pc) => ({ ...pc, levelName: l.name })));
@@ -264,7 +269,7 @@ export default function ProgramBuilderPage({ params }: { params: { id: string } 
         <input
           value={newLevelName}
           onChange={(e) => setNewLevelName(e.target.value)}
-          placeholder="e.g. Level 1, or Foundation"
+          placeholder={translateT("e.g. Level 1, or Foundation", lang)}
           className="focus-ring w-full max-w-xs rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
         />
         <button
@@ -411,7 +416,7 @@ export default function ProgramBuilderPage({ params }: { params: { id: string } 
             {/* Courses in this level */}
             <div className="mt-5 space-y-2">
               {level.programCourses.length === 0 && (
-                <p className="text-xs text-ink/45">No courses assigned yet.</p>
+                <p className="text-xs text-ink/45"><T k="No courses assigned yet." /></p>
               )}
               {level.programCourses
                 .sort((a, b) => a.order - b.order)
@@ -535,7 +540,7 @@ function PrerequisiteEditor({
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink/40">
         Must complete before this course:
       </p>
-      {options.length === 0 && <p className="text-xs text-ink/45">No other courses in this program yet.</p>}
+      {options.length === 0 && <p className="text-xs text-ink/45"><T k="No other courses in this program yet." /></p>}
       <div className="max-h-40 space-y-1 overflow-y-auto">
         {options.map((o) => (
           <label key={o.id} className="flex items-center gap-2 text-xs text-deep">

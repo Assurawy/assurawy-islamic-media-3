@@ -8,7 +8,8 @@ import { prisma } from "./prisma";
  * token's role as the current source of authorization.
  */
 export async function getSession(): Promise<SessionPayload | null> {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
   const tokenSession = await verifySession(token);

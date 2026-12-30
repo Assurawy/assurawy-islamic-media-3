@@ -6,10 +6,8 @@ export const dynamic = "force-dynamic";
 // POST - Record that the CURRENT enrolled student joined this live class.
 // Attendance must never be writable by teachers/admins or by another
 // student's browser-supplied ID.
-export async function POST(
-  _req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please log in to join." }, { status: 401 });

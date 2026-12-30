@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 // GET /api/programs/:id/roadmap — powers the "My Academic Journey" page.
 // Admin can view any program's roadmap (read-only, for support/QA);
 // a student can only ever see their own.
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please log in." }, { status: 401 });

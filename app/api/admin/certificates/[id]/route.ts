@@ -5,9 +5,9 @@ import { requireRole } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 
@@ -23,7 +23,7 @@ export async function GET(
 
   try {
 
-    const { id } = context.params;
+    const { id } = (await context.params);
 
     if (!id) {
       return NextResponse.json(
@@ -87,7 +87,7 @@ export async function DELETE(
 
   try{
 
-    const {id}=context.params;
+    const {id}=(await context.params);
 
 
     await prisma.certificate.delete({

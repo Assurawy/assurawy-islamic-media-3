@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // Public endpoint: anyone with a certificate number (e.g. an employer) can verify it.
 export async function GET(
   _req: Request, 
-  { params }: { params: Promise<{ id: string }> | { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Warware params idan yana matsayin Promise (Next.js 15 compatibility)

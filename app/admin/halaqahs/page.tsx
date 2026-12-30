@@ -1,4 +1,6 @@
 "use client";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 export const dynamic = "force-dynamic";
@@ -7,6 +9,7 @@ type Person = { id: string; name: string; email: string };
 type Halaqah = { id: string; name: string; teacher: Person; members: { id: string; student: Person; placedAt: string }[]; _count: { members: number } };
 
 export default function AdminHalaqahsPage() {
+  const { lang } = useLanguage();
   const [halaqahs, setHalaqahs] = useState<Halaqah[]>([]);
   const [teachers, setTeachers] = useState<Person[]>([]);
   const [students, setStudents] = useState<Person[]>([]);
@@ -84,13 +87,13 @@ export default function AdminHalaqahsPage() {
 
   return (
     <div className="lux-page mx-auto max-w-6xl space-y-6">
-      <header><p className="text-xs font-semibold uppercase tracking-widest text-gold">Qur'an Academy · Administration</p><h1 className="mt-1 font-display text-3xl font-semibold text-deep">Halaqah Management</h1><p className="mt-2 max-w-2xl text-sm text-ink/60">Create learning circles, assign teachers and place students. Removing a placement never deletes a student's learning history.</p></header>
+      <header><p className="text-xs font-semibold uppercase tracking-widest text-gold">Qur'an Academy · Administration</p><h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Halaqah Management" /></h1><p className="mt-2 max-w-2xl text-sm text-ink/60">Create learning circles, assign teachers and place students. Removing a placement never deletes a student's learning history.</p></header>
       {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-xl bg-emerald/5 px-4 py-3 text-sm text-emerald">{notice}</p>}
       <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
         <form onSubmit={createHalaqah} className="rounded-2xl border border-deep/10 bg-white p-5 shadow-card">
           <h2 className="font-display text-lg font-semibold text-deep">Create a Halaqah</h2>
-          <label className="mt-4 block text-xs font-semibold text-deep">Halaqah name<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Morning Hifdh Circle" className="mt-1 min-h-11 w-full rounded-xl border border-deep/15 px-3 text-sm" /></label>
+          <label className="mt-4 block text-xs font-semibold text-deep">Halaqah name<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder={translateT("e.g. Morning Hifdh Circle", lang)} className="mt-1 min-h-11 w-full rounded-xl border border-deep/15 px-3 text-sm" /></label>
           <label className="mt-3 block text-xs font-semibold text-deep">Teacher<select required value={teacherId} onChange={(e) => setTeacherId(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-deep/15 px-3 text-sm"><option value="">Select teacher</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name} · {teacher.email}</option>)}</select></label>
           <button disabled={busy || !name.trim() || !teacherId} className="mt-4 min-h-11 rounded-xl bg-deep px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Create Halaqah"}</button>
         </form>

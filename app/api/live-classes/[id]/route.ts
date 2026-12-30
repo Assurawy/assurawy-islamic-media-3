@@ -5,10 +5,8 @@ import { notifyLiveClassRecordingAvailable } from "@/lib/reminders";
 export const dynamic = "force-dynamic";
 
 // Public class details omit the private meeting link and attendance data.
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getSession();
     const liveClass = await prisma.liveClass.findUnique({
@@ -71,10 +69,8 @@ async function assertOwnership(id: string, session: { sub: string; role: string 
 }
 
 // PUT / PATCH - Gyara Aji (Edit Live Class)
-export async function PUT(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -121,10 +117,8 @@ export async function PUT(
 }
 
 // DELETE - Goge Aji
-export async function DELETE(
-  _req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["TEACHER", "ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });

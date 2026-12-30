@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export default async function ProgramsPage() {
       <section className="bg-deep py-16 text-cream">
         <div className="lux-page mx-auto max-w-5xl px-5 text-center md:px-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Academic Programs</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold">Structured Islamic Academy Programs</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold"><T k="Structured Islamic Academy Programs" /></h1>
           <p className="lux-page mx-auto mt-4 max-w-2xl text-cream/80">
             A complete, level-by-level path from enrollment to program completion — each level building on
             the one before it, much like a traditional sanad.

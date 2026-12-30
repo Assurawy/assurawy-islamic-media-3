@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useState } from "react";
 import IslamicPattern from "@/components/IslamicPattern";
@@ -29,7 +30,7 @@ export default function VerifyPage() {
         <p className="font-arabic text-lg text-gold/80">تحقق من الشهادة</p>
         <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-gold">Verify a Certificate</p>
         <h1 className="mt-2 font-display text-3xl font-semibold text-deep">
-          Certificate Verification
+          <T k="Certificate Verification" />
         </h1>
         <p className="mt-3 text-sm text-ink/70">
           Enter a certificate ID (e.g. AIM-CERT-2026-0142) to confirm it was

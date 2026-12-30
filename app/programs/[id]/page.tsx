@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -5,7 +6,8 @@ import { getSession } from "@/lib/session";
 import EnrollButton from "@/components/programs/EnrollButton";
 export const dynamic = "force-dynamic";
 
-export default async function ProgramDetailPage({ params }: { params: { id: string } }) {
+export default async function ProgramDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const [program, session] = await Promise.all([
     prisma.program.findUnique({
       where: { id: params.id },
@@ -38,7 +40,7 @@ export default async function ProgramDetailPage({ params }: { params: { id: stri
     <>
       <section className="bg-deep py-16 text-cream">
         <div className="lux-page mx-auto max-w-5xl px-5 md:px-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold">Academic Program</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold"><T k="Academic Program" /></p>
           <h1 className="mt-3 font-display text-4xl font-semibold">{program.name}</h1>
           {program.shortDescription && <p className="mt-4 max-w-2xl text-cream/80">{program.shortDescription}</p>}
           <p className="mt-4 text-sm text-cream/60">
@@ -61,7 +63,7 @@ export default async function ProgramDetailPage({ params }: { params: { id: stri
           <p className="mb-10 max-w-3xl text-sm leading-relaxed text-ink/75">{program.description}</p>
         )}
 
-        <h2 className="font-display text-2xl font-semibold text-deep">Program Roadmap</h2>
+        <h2 className="font-display text-2xl font-semibold text-deep"><T k="Program Roadmap" /></h2>
         <div className="sanad-line mt-6 space-y-8 pl-8">
           {program.levels.map((level, i) => (
             <div key={level.id} className="relative">
@@ -75,7 +77,7 @@ export default async function ProgramDetailPage({ params }: { params: { id: stri
                   <li key={pc.id} className="flex items-center gap-2 text-sm text-ink/75">
                     <span className={`h-1.5 w-1.5 rounded-full ${pc.required ? "bg-emerald" : "bg-gold"}`} />
                     {pc.course.title}
-                    {!pc.required && <span className="text-xs text-ink/40">(elective)</span>}
+                    {!pc.required && <span className="text-xs text-ink/40"><T k="(elective)" /></span>}
                   </li>
                 ))}
                 {level.programCourses.length === 0 && (
@@ -86,15 +88,15 @@ export default async function ProgramDetailPage({ params }: { params: { id: stri
           ))}
 
           {program.levels.length === 0 && (
-            <p className="text-sm text-ink/50">Level structure is still being built.</p>
+            <p className="text-sm text-ink/50"><T k="Level structure is still being built." /></p>
           )}
 
           <div className="relative">
             <span className="absolute -left-8 top-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-gold bg-gold text-xs">
               🎓
             </span>
-            <p className="font-display text-lg font-semibold text-deep">Program Completion</p>
-            <p className="mt-1 text-sm text-ink/60">Certificate issued upon completing every level.</p>
+            <p className="font-display text-lg font-semibold text-deep"><T k="Program Completion" /></p>
+            <p className="mt-1 text-sm text-ink/60"><T k="Certificate issued upon completing every level." /></p>
           </div>
         </div>
 

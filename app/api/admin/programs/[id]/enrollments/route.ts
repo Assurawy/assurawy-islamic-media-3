@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 // GET /api/admin/programs/:id/enrollments — every enrolled student with
 // their current level and computed ON_TRACK/AT_RISK/BEHIND/COMPLETED
 // status, plus simple program-wide stats (spec #26 Admin Analytics).
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });

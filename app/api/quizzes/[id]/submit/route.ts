@@ -9,7 +9,8 @@ import { isLessonLocked } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
 type Answers = Record<string, string>;
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["STUDENT"]);
   if (!session) {
     return NextResponse.json({ error: "Only authenticated students can submit quizzes." }, { status: 403 });

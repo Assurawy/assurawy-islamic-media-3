@@ -4,7 +4,8 @@ import { requireRole } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requireRole(["ADMIN"]);
   if (!admin) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
@@ -18,7 +19,8 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   return NextResponse.json({ added: result.count });
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requireRole(["ADMIN"]);
   if (!admin) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   const body = await req.json().catch(() => ({}));

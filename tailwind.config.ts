@@ -13,12 +13,12 @@ const config: Config = {
 
         // Core Assurawy palette
         ink: "#1C1917",
-        deep: "#064E3B",
+        deep: "#114B36",
         emerald: "#047857",
         emeraldLight: "#059669",
-        gold: "#C5A059",
+        gold: "#C59B3B",
         goldLight: "#E7C98D",
-        cream: "#FAF9F6",
+        cream: "#FAF7F0",
         parchment: "#F3F0E9",
         sand: "#E7E5E0",
       },

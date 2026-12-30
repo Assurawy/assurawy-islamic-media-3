@@ -4,11 +4,6 @@ const nextConfig = {
   async redirects() {
     return [{ source: "/live-classes/calender", destination: "/live-classes/calendar", permanent: true }];
   },
-  experimental: {
-    outputFileTracingIncludes: {
-      '/api/lessons/**': ['./node_modules/jsdom/**/*'],
-    },
-  },
   webpack: (config) => {
     config.parallelism = 1;
     return config;

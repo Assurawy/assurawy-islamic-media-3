@@ -1,3 +1,5 @@
+import T from "@/components/dashboard/T";
+
 export function StatCard({
   label,
   value,
@@ -12,7 +14,7 @@ export function StatCard({
   return (
     <div className="premium-card stat-card min-w-[9.5rem] shrink-0 rounded-2xl border border-deep/10 border-t-[3px] border-t-gold bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:min-w-0 sm:p-6">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-ink/55">{label}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-ink/55"><T k={label} /></p>
         {icon && (
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald/10 text-emerald">
             {icon}
@@ -20,7 +22,7 @@ export function StatCard({
         )}
       </div>
       <p className="mt-3 font-display text-3xl font-semibold tracking-tight text-deep sm:text-4xl">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink/45"><T k={hint} /></p>}
     </div>
   );
 }
@@ -46,7 +48,7 @@ export function Pill({
   };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${tones[tone]} ${className}`}>
-      {children}
+      {typeof children === "string" ? <T k={children} /> : children}
     </span>
   );
 }
@@ -70,13 +72,13 @@ export function SectionHeader({
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-wide text-gold">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gold"><T k={eyebrow} /></p>
         )}
-        <h2 className="font-display text-xl font-semibold text-deep">{title}</h2>
+        <h2 className="font-display text-xl font-semibold text-deep"><T k={title} /></h2>
       </div>
       {action && actionHref && (
         <a href={actionHref} className="focus-ring text-sm font-semibold text-emerald hover:text-deep">
-          {action} →
+          <T k={action} /> →
         </a>
       )}
     </div>
@@ -121,8 +123,8 @@ export function HeroCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70">{eyebrow}</p>}
-          <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">{greeting}</h1>
+          {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-cream/70"><T k={eyebrow} /></p>}
+          <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight text-cream sm:text-4xl">{typeof greeting === "string" ? <T k={greeting} /> : greeting}</h1>
         </div>
         {badge && <div className="shrink-0">{badge}</div>}
       </div>
@@ -143,7 +145,7 @@ export function HeroProgressBar({ percent, label }: { percent: number; label?: s
     <div>
       {label && (
         <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-cream/80">
-          <span>{label}</span>
+          <span><T k={label} /></span>
           <span>{clamped}%</span>
         </div>
       )}
@@ -174,7 +176,7 @@ export function Badge({ children, tone = "emerald" }: { children: React.ReactNod
   };
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tones[tone]}`}>
-      {children}
+      {typeof children === "string" ? <T k={children} /> : children}
     </span>
   );
 }

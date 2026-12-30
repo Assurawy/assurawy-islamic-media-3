@@ -1,4 +1,6 @@
 "use client";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -8,6 +10,7 @@ type Teacher = { id: string; name: string; email: string };
 type Course = { id: string; title: string; teacher: { id: string; name: string } };
 
 export default function CreateLiveClassPage() {
+  const { lang } = useLanguage();
   const router = useRouter();
 
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -80,7 +83,7 @@ export default function CreateLiveClassPage() {
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">
         Live Class Management
       </p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Create Live Class</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Create Live Class" /></h1>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5 rounded-xl2 border border-deep/10 bg-white p-6 shadow-card">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
@@ -93,7 +96,7 @@ export default function CreateLiveClassPage() {
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Tafseer Live — Surah Al-Baqarah"
+            placeholder={translateT("e.g. Tafseer Live — Surah Al-Baqarah", lang)}
             className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
           />
         </div>

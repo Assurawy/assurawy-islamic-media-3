@@ -1,4 +1,6 @@
 "use client";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 
@@ -21,6 +23,7 @@ interface LiveClass {
 }
 
 export default function LiveClassesPage() {
+  const { lang } = useLanguage();
   const [liveClasses, setLiveClasses] = useState<LiveClass[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(true);
@@ -152,7 +155,7 @@ export default function LiveClassesPage() {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Live Classes</h1>
+          <h1 className="text-2xl font-bold text-gray-800"><T k="Live Classes" /></h1>
           <p className="text-sm text-gray-500">Gudanar da azuzuwan kai tsaye</p>
         </div>
         {isStaff && (
@@ -182,7 +185,7 @@ export default function LiveClassesPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Misali: Siyar da Darasin Fiqhu"
+                  placeholder={translateT("e.g. Fiqh lesson", lang)}
                 />
               </div>
 
@@ -197,7 +200,7 @@ export default function LiveClassesPage() {
                   <option value="">-- Zaɓi Malami --</option>
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} ({t.email})
+                      {t.name}
                     </option>
                   ))}
                 </select>
@@ -234,7 +237,7 @@ export default function LiveClassesPage() {
                   value={meetingUrl}
                   onChange={(e) => setMeetingUrl(e.target.value)}
                   className="w-full border rounded-lg p-2"
-                  placeholder="https://zoom.us/j/... ko https://meet.google.com/..."
+                  placeholder={translateT("Zoom or Google Meet link", lang)}
                 />
               </div>
 

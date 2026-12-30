@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 // DELETE - cancel a scheduled broadcast that hasn't gone out yet. A
 // broadcast that already sent (sentAt is set) can't be un-sent, so this
 // only removes the pending scheduled record.
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });

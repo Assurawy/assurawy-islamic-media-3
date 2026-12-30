@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
 // not they're assigned into a program) — it only creates the join.
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string; levelId: string } }
+  props: { params: Promise<{ id: string; levelId: string }> }
 ) {
+  const params = await props.params;
   const session = await requireRole(["ADMIN"]);
   if (!session) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
