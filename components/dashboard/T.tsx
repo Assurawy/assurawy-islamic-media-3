@@ -374,6 +374,15 @@ const W: Record<string, Record<string, string>> = {
   "DRAFT": {"ha":"DAFTARI","ar":"مسودة"},
   "PUBLISHED": {"ha":"AN BUGA","ar":"منشور"},
   "ARCHIVED": {"ha":"AN ADANA","ar":"مؤرشف"},
+  "Back to Program": {"ha":"Komawa Shiri","ar":"العودة إلى البرنامج"},
+  "Total": {"ha":"Jimilla","ar":"الإجمالي"},
+  "Completed": {"ha":"An Kammala","ar":"مكتمل"},
+  "At Risk": {"ha":"Yana Cikin Haɗari","ar":"معرّض للخطر"},
+  "Behind": {"ha":"A Baya","ar":"متأخر"},
+  "On Track": {"ha":"Yana Kan Hanya","ar":"على المسار"},
+  "No students enrolled yet.": {"ha":"Babu ɗaliban da suka yi rajista tukuna.","ar":"لا يوجد طلاب مسجلون بعد."},
+  "Expected completion:": {"ha":"Ana sa ran kammalawa:","ar":"الإكمال المتوقع:"},
+  "Could not load program enrollments.": {"ha":"Ba a iya ɗauko rajistar shirin ba.","ar":"تعذّر تحميل تسجيلات البرنامج."},
 };
 
 export function translateT(k: string, lang: Lang): string {

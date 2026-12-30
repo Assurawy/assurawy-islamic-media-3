@@ -56,7 +56,7 @@ export default function ProgramEnrollmentsPage({ params }: { params: { id: strin
 
       <div className="mt-8 space-y-3">
         {rows === null && <p className="text-sm text-ink/50">Loading…</p>}
-        {rows?.length === 0 && (
+        {!error && rows?.length === 0 && (
           <p className="rounded-xl2 border border-dashed border-deep/15 bg-white p-8 text-center text-sm text-ink/50">
             No students enrolled yet.
           </p>
