@@ -97,17 +97,17 @@ export default function Sidebar({
       <div className="flex min-h-12 items-center justify-end gap-3 border-b border-deep/10 bg-white/95 px-4 py-2 lg:hidden">
         {roleLabel && (
           <span className="rounded-full bg-emerald/10 px-3 py-1 text-xs font-semibold text-emerald">
-            {roleLabel} portal
+            {tn(roleLabel, lang)} {tn("portal", lang)}
           </span>
         )}
         <button
           onClick={() => setOpen(true)}
-          aria-label="Open admin navigation"
+          aria-label={tn("Open admin navigation", lang)}
           aria-expanded={open}
           className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-xl border border-deep/10 px-3 py-2 text-sm font-semibold text-deep hover:bg-cream"
         >
           <Menu className="h-5 w-5" />
-          <span>Menu</span>
+          <span>{tn("Menu", lang)}</span>
         </button>
       </div>
 
@@ -115,7 +115,7 @@ export default function Sidebar({
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
-            aria-label="Close menu"
+            aria-label={tn("Close menu", lang)}
             onClick={() => setOpen(false)}
             className="animate-in fade-in duration-150 absolute inset-0 bg-deep/40 backdrop-blur-sm"
           />

@@ -1,4 +1,6 @@
 "use client";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 import { UserPlus, Search, Mail, BookOpen, Award, Calendar, X, Trash2, ShieldCheck, ShieldOff } from "lucide-react";
@@ -14,6 +16,7 @@ type Student = {
 };
 
 export default function StudentsPage() {
+  const { lang } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,7 +86,7 @@ export default function StudentsPage() {
     const data = await res.json().catch(() => ({}));
     setUpdatingId(null);
     if (!res.ok) {
-      alert(data.error || "Could not update student account.");
+      alert(translateT(data.error || "Could not update student account.", lang));
       return;
     }
     setStudents((prev) => prev.map((s) => s.id === student.id ? { ...s, isActive: next } : s));
@@ -103,7 +106,7 @@ export default function StudentsPage() {
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.error || "Could not delete student.");
+      alert(translateT(data.error || "Could not delete student.", lang));
       return;
     }
     setStudents((prev) => prev.filter((s) => s.id !== student.id));
@@ -120,7 +123,7 @@ export default function StudentsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-5">
         <div>
-          <h1 className="text-2xl font-bold leading-tight text-emerald-800 sm:text-3xl">Students Management</h1>
+          <h1 className="text-2xl font-bold leading-tight text-emerald-800 sm:text-3xl"><T k="Students Management" /></h1>
           <p className="text-sm text-gray-500 mt-1">
             View, search, and register students for Assurawy Islamic Media LMS.
           </p>
@@ -140,7 +143,7 @@ export default function StudentsPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
         <input
           type="text"
-          placeholder="Search student by name or email..."
+          placeholder={translateT("Search student by name or email...", lang)}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full rounded-xl border border-gray-300 pl-10 pr-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none shadow-sm"
@@ -155,8 +158,8 @@ export default function StudentsPage() {
           </div>
         ) : loadError ? (
           <div className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm" role="alert">
-            <p className="text-sm font-semibold text-red-700">{loadError}</p>
-            <button onClick={loadStudents} className="focus-ring mt-3 min-h-10 rounded-xl bg-[#102d27] px-4 py-2 text-sm font-semibold text-white">Try again</button>
+            <p className="text-sm font-semibold text-red-700">{translateT(loadError, lang)}</p>
+            <button onClick={loadStudents} className="focus-ring mt-3 min-h-10 rounded-xl bg-[#102d27] px-4 py-2 text-sm font-semibold text-white"><T k="Try again" /></button>
           </div>
         ) : filteredStudents.length > 0 ? (
           filteredStudents.map((student) => (
@@ -170,24 +173,24 @@ export default function StudentsPage() {
                   </p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${student.isActive ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>
-                  {student.isActive ? "Active" : "Deactivated"}
+                  <T k={student.isActive ? "Active" : "Deactivated"} />
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 border-y border-deep/8 py-3">
                 <div className="rounded-xl bg-cream/70 p-2 text-center">
                   <BookOpen className="mx-auto h-4 w-4 text-emerald" />
                   <p className="mt-1 text-lg font-bold text-deep">{student._count.enrollments}</p>
-                  <p className="text-[10px] font-medium text-ink/55">Courses</p>
+                  <p className="text-[10px] font-medium text-ink/55"><T k="Courses" /></p>
                 </div>
                 <div className="rounded-xl bg-cream/70 p-2 text-center">
                   <Award className="mx-auto h-4 w-4 text-gold" />
                   <p className="mt-1 text-lg font-bold text-deep">{student._count.certificates}</p>
-                  <p className="text-[10px] font-medium text-ink/55">Certificates</p>
+                  <p className="text-[10px] font-medium text-ink/55"><T k="Certificates" /></p>
                 </div>
                 <div className="rounded-xl bg-cream/70 p-2 text-center">
                   <Calendar className="mx-auto h-4 w-4 text-ink/55" />
                   <p className="mt-1 text-xs font-semibold text-deep">{new Date(student.createdAt).toLocaleDateString()}</p>
-                  <p className="text-[10px] font-medium text-ink/55">Joined</p>
+                  <p className="text-[10px] font-medium text-ink/55"><T k="Joined" /></p>
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
@@ -197,7 +200,7 @@ export default function StudentsPage() {
                   className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-deep/15 px-3 py-2 text-xs font-semibold text-deep disabled:opacity-50"
                 >
                   {student.isActive ? <ShieldOff className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-                  {updatingId === student.id ? "Saving…" : student.isActive ? "Deactivate" : "Activate"}
+                  {updatingId === student.id ? <T k="Saving…" /> : student.isActive ? <T k="Deactivate" /> : <T k="Activate" />}
                 </button>
                 <button
                   onClick={() => handleDelete(student)}
@@ -205,7 +208,7 @@ export default function StudentsPage() {
                   className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
                 >
                   <Trash2 className="h-4 w-4" />
-                  {deletingId === student.id ? "Deleting…" : "Permanent delete"}
+                  {deletingId === student.id ? <T k="Deleting…" /> : <T k="Permanent delete" />}
                 </button>
               </div>
             </article>
@@ -224,18 +227,18 @@ export default function StudentsPage() {
             <tr className="border-b bg-emerald-50 text-xs font-bold uppercase tracking-wider text-emerald-900">
               <th className="p-4">Name</th>
               <th className="p-4">Email</th>
-              <th className="p-4">Enrollments</th>
+              <th className="p-4"><T k="Enrollments" /></th>
               <th className="p-4">Certificates</th>
-              <th className="p-4">Status</th>
+              <th className="p-4"><T k="Status" /></th>
               <th className="p-4">Joined</th>
-              <th className="p-4">Actions</th>
+              <th className="p-4"><T k="Actions" /></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {loading ? (
-              <tr><td colSpan={7} className="p-8 text-center text-gray-500" role="status">Loading students…</td></tr>
+              <tr><td colSpan={7} className="p-8 text-center text-gray-500" role="status"><T k="Loading students…" /></td></tr>
             ) : loadError ? (
-              <tr><td colSpan={7} className="p-8 text-center text-red-700" role="alert">{loadError} <button onClick={loadStudents} className="ml-2 font-semibold underline">Try again</button></td></tr>
+              <tr><td colSpan={7} className="p-8 text-center text-red-700" role="alert">{translateT(loadError, lang)} <button onClick={loadStudents} className="ml-2 font-semibold underline">Try again</button></td></tr>
             ) : filteredStudents.length > 0 ? (
               filteredStudents.map((student) => (
                 <tr key={student.id} className="transition hover:bg-cream/50">
@@ -256,7 +259,7 @@ export default function StudentsPage() {
                 </tr>
               ))
             ) : (
-              <tr><td colSpan={7} className="p-8 text-center text-gray-500">No students found.</td></tr>
+              <tr><td colSpan={7} className="p-8 text-center text-gray-500"><T k="No students found." /></td></tr>
             )}
           </tbody>
         </table>
@@ -267,7 +270,7 @@ export default function StudentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
-              <h2 className="text-xl font-bold text-gray-800">Add New Student</h2>
+              <h2 className="text-xl font-bold text-gray-800"><T k="Add New Student" /></h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600 cursor-pointer"
@@ -278,16 +281,16 @@ export default function StudentsPage() {
 
             <form onSubmit={handleAddStudent} className="space-y-4">
               {formError && (
-                <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{translateT(formError, lang)}</p>
               )}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">
-                  Full Name
+                  <T k="Full Name" />
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Ahmad Muhammad"
+                  placeholder={translateT("e.g. Ahmad Muhammad", lang)}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:border-emerald-500 focus:outline-none"
@@ -296,12 +299,12 @@ export default function StudentsPage() {
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">
-                  Email Address
+                  <T k="Email Address" />
                 </label>
                 <input
                   type="email"
                   required
-                  placeholder="student@example.com"
+                  placeholder={translateT("Email address", lang)}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:border-emerald-500 focus:outline-none"
@@ -310,13 +313,13 @@ export default function StudentsPage() {
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">
-                  Password
+                  <T k="Password" />
                 </label>
                 <input
                   type="password"
                   required
                   minLength={8}
-                  placeholder="At least 8 characters"
+                  placeholder={translateT("At least 8 characters", lang)}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:border-emerald-500 focus:outline-none"
@@ -336,7 +339,7 @@ export default function StudentsPage() {
                   disabled={isSubmitting}
                   className="w-1/2 rounded-xl bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
                 >
-                  {isSubmitting ? "Saving..." : "Add Student"}
+                  {isSubmitting ? <T k="Saving..." /> : <T k="Add Student" />}
                 </button>
               </div>
             </form>

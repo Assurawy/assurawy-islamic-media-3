@@ -1,3 +1,6 @@
+import T from "@/components/dashboard/T";
+import { cookies } from "next/headers";
+import { getDictionary } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { notFound } from "next/navigation";
@@ -18,6 +21,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 }
 
 export default async function CourseDetailPage({ params }: { params: { id: string } }) {
+  const lang = cookies().get("assurawy-language")?.value ?? "ha";
+  const dictionary = getDictionary(lang);
   const [course, session] = await Promise.all([
     prisma.course.findUnique({
       where: { id: params.id },
@@ -103,7 +108,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
       </section>
 
       <section className="lux-page mx-auto max-w-4xl px-5 py-14 md:px-8">
-        <h2 className="font-display text-2xl font-semibold text-deep">Course Curriculum</h2>
+        <h2 className="font-display text-2xl font-semibold text-deep"><T k="Course Curriculum" /></h2>
         <div className="sanad-line mt-6 space-y-6 pl-8">
           {course.modules.map((m, mi) => (
             <div key={m.id} className="relative">
@@ -127,7 +132,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
                       ) : isLocked ? (
                         <span
                           className="flex items-center gap-1.5 text-ink/40"
-                          title="Complete the previous lesson to unlock this one"
+                          title={dictionary["Complete the previous lesson to unlock this one"] ?? "Complete the previous lesson to unlock this one"}
                         >
                           {l.title} <span className="text-xs">🔒</span>
                         </span>

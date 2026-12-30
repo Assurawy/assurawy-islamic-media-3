@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 
@@ -17,7 +18,7 @@ export default function LeaderboardPage() {
   return (
     <section className="lux-page mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Leaderboard</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Top Learners</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Top Learners" /></h1>
       <p className="mt-2 text-sm text-ink/60">
         Ranked by points earned from completing lessons, passing quizzes, and finishing courses.
       </p>

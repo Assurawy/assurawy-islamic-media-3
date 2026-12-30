@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { Lang } from "@/lib/i18n";
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { Badge } from "@/components/dashboard/UI";
@@ -46,7 +49,7 @@ import LessonBlockEditor from "@/components/lesson-editor/LessonBlockEditor";
  *  - Any other failure -> show whatever the server said.
  * Returns nothing; calls onChange() itself on any successful delete.
  */
-async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: () => void) {
+async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: () => void, lang: Lang) {
   const res = await fetch(url, { method: "DELETE" });
   if (res.ok) {
     onChange();
@@ -57,24 +60,22 @@ async function deleteWithProgressGuard(url: string, isAdmin: boolean, onChange: 
 
   if (res.status === 409 && data.progressCount) {
     if (!isAdmin) {
-      alert(data.error || "This has student progress recorded and can't be deleted.");
+      alert(translateT(data.error || "This has student progress recorded and cannot be deleted.", lang));
       return;
     }
-    const proceed = confirm(
-      `${data.error}\n\nAs an admin you can force this through, but it permanently erases that student progress. Continue?`
-    );
+    const proceed = confirm(translateT(data.error || "This has student progress recorded and cannot be deleted.", lang) + "\n\n" + translateT("This action permanently erases student progress. Continue?", lang));
     if (!proceed) return;
     const forceRes = await fetch(`${url}${url.includes("?") ? "&" : "?"}force=1`, { method: "DELETE" });
     if (forceRes.ok) {
       onChange();
     } else {
       const forceData = await forceRes.json().catch(() => ({}));
-      alert(forceData.error || "Force delete failed.");
+      alert(translateT(forceData.error || "Force delete failed.", lang));
     }
     return;
   }
 
-  alert(data.error || "Delete failed.");
+  alert(translateT(data.error || "Delete failed.", lang));
 }
 
 export default function CourseManagePage() {
@@ -84,13 +85,15 @@ export default function CourseManagePage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/courses/${id}`);
-    if (!res.ok) {
-      setError("Course not found.");
-      return;
+    try {
+      setError(null);
+      const res = await fetch(`/api/courses/${id}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Course not found.");
+      setCourse(data.course);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not load course.");
     }
-    const data = await res.json();
-    setCourse(data.course);
   }, [id]);
 
   useEffect(() => {
@@ -104,50 +107,50 @@ export default function CourseManagePage() {
       .catch(() => setIsAdmin(false));
   }, []);
 
+  async function patchCourse(payload: Partial<Pick<Course, "published" | "certificatesEnabled" | "sequentialUnlockEnabled" | "plannedLessonCount">>) {
+    if (!course) return;
+    try {
+      setError(null);
+      const res = await fetch(`/api/courses/${course.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not update course.");
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not update course.");
+    }
+  }
+
   async function togglePublish() {
     if (!course) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ published: !course.published }),
-    });
-    await load();
+    await patchCourse({ published: !course.published });
   }
 
   async function toggleCertificates() {
     if (!course) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ certificatesEnabled: !course.certificatesEnabled }),
-    });
-    await load();
+    await patchCourse({ certificatesEnabled: !course.certificatesEnabled });
   }
 
   async function toggleSequentialUnlock() {
     if (!course) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sequentialUnlockEnabled: !course.sequentialUnlockEnabled }),
-    });
-    await load();
+    await patchCourse({ sequentialUnlockEnabled: !course.sequentialUnlockEnabled });
   }
 
   async function savePlannedLessonCount(value: string) {
     if (!course) return;
     const n = value.trim() === "" ? null : Number(value);
-    if (n !== null && (!Number.isFinite(n) || n < 0)) return;
-    await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plannedLessonCount: n }),
-    });
-    await load();
+    if (n !== null && (!Number.isFinite(n) || n < 0)) {
+      setError("Enter a valid lesson count.");
+      return;
+    }
+    await patchCourse({ plannedLessonCount: n });
   }
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!course) return <p className="text-sm text-ink/50">Loading...</p>;
+  if (error) return <p role="alert" className="text-sm text-red-600"><T k={error} /></p>;
+  if (!course) return <p className="text-sm text-ink/50"><T k="Loading..." /></p>;
 
   return (
     <div className="lux-page">
@@ -158,18 +161,18 @@ export default function CourseManagePage() {
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-deep">{course.title}</h1>
           <p className="mt-1 text-sm text-ink/60">
-            {course.level} · Instructor {course.teacher.name}
+            {course.level} · <T k="Instructor" /> {course.teacher.name}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Badge tone={course.published ? "emerald" : "neutral"}>
-            {course.published ? "Published" : "Draft"}
+            <T k={course.published ? "Published" : "Draft"} />
           </Badge>
           <button
             onClick={togglePublish}
             className="focus-ring rounded-full border border-gold px-4 py-2 text-xs font-semibold text-deep hover:bg-gold"
           >
-            {course.published ? "Unpublish" : "Publish"}
+            {course.published ? <T k="Unpublish" /> : <T k="Publish" />}
           </button>
           <Link
             href={`/teacher/courses/${course.id}/analytics`}
@@ -207,7 +210,7 @@ export default function CourseManagePage() {
               : "border-gold bg-gold text-deep hover:bg-goldLight"
           }`}
         >
-          {course.certificatesEnabled ? "Pause Certificates" : "Resume Certificates"}
+          {course.certificatesEnabled ? <T k="Pause Certificates" /> : <T k="Resume Certificates" />}
         </button>
       </div>
 
@@ -236,7 +239,7 @@ export default function CourseManagePage() {
               : "border-emerald bg-emerald text-cream hover:bg-deep"
           }`}
         >
-          {course.sequentialUnlockEnabled ? "Turn Off Locking" : "Turn On Locking"}
+          {course.sequentialUnlockEnabled ? <T k="Turn Off Locking" /> : <T k="Turn On Locking" />}
         </button>
       </div>
 
@@ -285,12 +288,13 @@ function ModuleCard({
   onChange: () => void;
   isAdmin: boolean;
 }) {
+  const { lang } = useLanguage();
   const [addingLesson, setAddingLesson] = useState(false);
   const [autoExpandId, setAutoExpandId] = useState<string | null>(null);
 
   async function deleteModule() {
-    if (!confirm(`Delete module "${m.title}" and all its lessons?`)) return;
-    await deleteWithProgressGuard(`/api/modules/${m.id}`, isAdmin, onChange);
+    if (!confirm(translateT("Delete module {name} and all its lessons?", lang).replace("{name}", m.title))) return;
+    await deleteWithProgressGuard(`/api/modules/${m.id}`, isAdmin, onChange, lang);
   }
 
   const sortedLessons = [...m.lessons].sort((a, b) => a.order - b.order);
@@ -344,7 +348,7 @@ function ModuleCard({
           />
         ))}
         {m.lessons.length === 0 && (
-          <p className="text-sm text-ink/45">No lessons in this module yet.</p>
+          <p className="text-sm text-ink/45"><T k="No lessons in this module yet." /></p>
         )}
       </div>
 
@@ -385,6 +389,7 @@ function LessonRow({
   onMoveDown?: () => void;
   isAdmin: boolean;
 }) {
+  const { lang } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -397,8 +402,8 @@ function LessonRow({
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   async function deleteLesson() {
-    if (!confirm(`Delete lesson "${l.title}"?`)) return;
-    await deleteWithProgressGuard(`/api/lessons/${l.id}`, isAdmin, onChange);
+    if (!confirm(translateT("Delete lesson {name}?", lang).replace("{name}", l.title))) return;
+    await deleteWithProgressGuard(`/api/lessons/${l.id}`, isAdmin, onChange, lang);
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -505,7 +510,7 @@ function LessonRow({
             <button
               onClick={onMoveUp}
               disabled={!onMoveUp}
-              title="Move earlier"
+              title={translateT("Move earlier", lang)}
               className="focus-ring rounded-full border border-deep/15 px-2 py-1 text-xs text-deep hover:border-gold disabled:cursor-not-allowed disabled:opacity-30"
             >
               ↑
@@ -513,7 +518,7 @@ function LessonRow({
             <button
               onClick={onMoveDown}
               disabled={!onMoveDown}
-              title="Move later"
+              title={translateT("Move later", lang)}
               className="focus-ring rounded-full border border-deep/15 px-2 py-1 text-xs text-deep hover:border-gold disabled:cursor-not-allowed disabled:opacity-30"
             >
               ↓
@@ -566,7 +571,7 @@ function LessonRow({
               </div>
             ) : (
               <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
-                {uploadingVideo ? "Uploading…" : "＋ Upload video file"}
+                {uploadingVideo ? <T k="Uploading..." /> : <>＋ <T k="Upload video file" /></>}
                 <input
                   type="file"
                   accept="video/mp4,video/webm"
@@ -594,7 +599,7 @@ function LessonRow({
               </div>
             ) : (
               <label className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-full border border-deep/15 px-3 py-1.5 text-xs font-semibold text-deep hover:border-gold">
-                {uploadingAudio ? "Uploading…" : "＋ Upload audio recording"}
+                {uploadingAudio ? <T k="Uploading..." /> : <>＋ <T k="Upload audio recording" /></>}
                 <input
                   type="file"
                   accept="audio/*"
@@ -625,12 +630,12 @@ function LessonRow({
                 </li>
               ))}
               {l.attachments.length === 0 && (
-                <li className="text-xs text-ink/45">No PDFs or images attached yet.</li>
+                <li className="text-xs text-ink/45"><T k="No PDFs or images attached yet." /></li>
               )}
             </ul>
 
             <label className="focus-ring mt-3 inline-block cursor-pointer rounded-full border border-deep/15 px-4 py-2 text-xs font-semibold text-deep hover:border-emerald hover:text-emerald">
-              {uploading ? "Uploading…" : "Upload PDF or Image"}
+              {uploading ? <T k="Uploading..." /> : <T k="Upload PDF or Image" />}
               <input
                 type="file"
                 accept="application/pdf,image/png,image/jpeg,image/webp,image/svg+xml"
@@ -639,7 +644,7 @@ function LessonRow({
                 disabled={uploading}
               />
             </label>
-            {uploadError && <p className="mt-2 text-xs text-red-600">{uploadError}</p>}
+            {uploadError && <p className="mt-2 text-xs text-red-600"><T k={uploadError} /></p>}
           </div>
 
           <LessonBlockEditor lessonId={l.id} />
@@ -650,21 +655,31 @@ function LessonRow({
 }
 
 function AddModuleForm({ courseId, onAdded }: { courseId: string; onAdded: () => void }) {
+  const { lang } = useLanguage();
   const [title, setTitle] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     setSubmitting(true);
-    await fetch(`/api/courses/${courseId}/modules`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title }),
-    });
-    setTitle("");
-    setSubmitting(false);
-    onAdded();
+    setError(null);
+    try {
+      const res = await fetch("/api/courses/" + courseId + "/modules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not save module.");
+      setTitle("");
+      onAdded();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not connect to server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -672,7 +687,7 @@ function AddModuleForm({ courseId, onAdded }: { courseId: string; onAdded: () =>
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="New module title, e.g. Fasting"
+        placeholder={translateT("New module title, e.g. Fasting", lang)}
         className="focus-ring flex-1 rounded-lg border border-deep/15 bg-white px-3 py-2.5 text-sm"
       />
       <button
@@ -682,6 +697,7 @@ function AddModuleForm({ courseId, onAdded }: { courseId: string; onAdded: () =>
       >
         + Add Module
       </button>
+      {error && <p role="alert" className="text-xs text-red-700"><T k={error} /></p>}
     </form>
   );
 }
@@ -695,11 +711,13 @@ function AddLessonForm({
   onDone: (lessonId?: string) => void;
   onCancel: () => void;
 }) {
+  const { lang } = useLanguage();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -740,14 +758,21 @@ function AddLessonForm({
     e.preventDefault();
     if (!title.trim()) return;
     setSubmitting(true);
-    const res = await fetch(`/api/modules/${moduleId}/lessons`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, content, videoUrl, audioUrl }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setSubmitting(false);
-    onDone(data?.lesson?.id);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/modules/" + moduleId + "/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content, videoUrl, audioUrl }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.lesson?.id) throw new Error(data.error || "Could not save lesson.");
+      onDone(data.lesson.id);
+    } catch (reason) {
+      setSubmitError(reason instanceof Error ? reason.message : "Could not connect to server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -756,14 +781,14 @@ function AddLessonForm({
         required
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Lesson title"
+        placeholder={translateT("Lesson title", lang)}
         className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
       />
       <textarea
         dir="auto"
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Lesson notes / content (optional)"
+        placeholder={translateT("Lesson notes / content (optional)", lang)}
         rows={2}
         className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
       />
@@ -794,10 +819,11 @@ function AddLessonForm({
             <input
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="…or paste a hosted video link instead"
+              placeholder={translateT("…or paste a hosted video link instead", lang)}
               className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
             />
-            {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+            {uploadError && <p role="alert" className="text-xs text-red-600"><T k={uploadError} /></p>}
+      {submitError && <p role="alert" className="text-xs text-red-700"><T k={submitError} /></p>}
           </div>
         )}
       </div>
@@ -827,7 +853,7 @@ function AddLessonForm({
         )}
       </div>
       <p className="text-xs text-ink/45">
-        PDF and image attachments can be added right after you save the lesson below.
+        <T k="PDF and image attachments can be added right after you save the lesson below." />
       </p>
       <div className="flex gap-2">
         <button

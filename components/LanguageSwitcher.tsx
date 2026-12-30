@@ -6,7 +6,7 @@ import { SUPPORTED_LANGS, LANG_LABELS } from "@/lib/i18n";
 import { Globe } from "lucide-react";
 
 export default function LanguageSwitcher() {
-  const { lang, setLanguage, changing } = useLanguage();
+  const { lang, setLanguage, changing, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -24,7 +24,7 @@ export default function LanguageSwitcher() {
         onClick={() => setOpen((o) => !o)}
         disabled={changing}
         className="focus-ring flex items-center gap-1.5 rounded-full border border-[#114B36]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#114B36] transition hover:border-[#C59B3B] disabled:opacity-60"
-        aria-label="Change language"
+        aria-label={t("language")}
         aria-expanded={open}
       >
         <Globe className="h-3.5 w-3.5 shrink-0" /> <span>{LANG_LABELS[lang]}</span>

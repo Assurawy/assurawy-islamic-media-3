@@ -157,7 +157,7 @@ export default function CourseDetailPage() {
         {/* Navigation Breadcrumb */}
         <Link
           href="/quran-academy"
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#C5A059] hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#C59B3B] hover:underline"
         >
           ← Back to All Courses
         </Link>
@@ -165,7 +165,7 @@ export default function CourseDetailPage() {
         {/* Header Card */}
         <div className="rounded-2xl border border-[#D4AF37]/30 bg-white p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="rounded-full bg-[#1B2A4A]/10 px-3 py-1 text-[10px] font-bold uppercase text-[#C5A059]">
+            <span className="rounded-full bg-[#1B2A4A]/10 px-3 py-1 text-[10px] font-bold uppercase text-[#C59B3B]">
               {course.category}
             </span>
             <span className="text-xs font-semibold text-slate-500">
@@ -176,7 +176,7 @@ export default function CourseDetailPage() {
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1B2A4A]">
             {course.title}
           </h1>
-          <p className="font-serif text-lg text-[#C5A059] font-bold dir-rtl">
+          <p className="font-serif text-lg text-[#C59B3B] font-bold dir-rtl">
             {course.arabicTitle}
           </p>
 

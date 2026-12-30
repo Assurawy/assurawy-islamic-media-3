@@ -1,5 +1,7 @@
 "use client";
 
+import T from "@/components/dashboard/T";
+
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -22,21 +24,21 @@ function PaymentCallbackContent() {
   return (
     <div className="lux-page w-full rounded-xl2 border border-deep/10 bg-white p-8 text-center shadow-card">
       {!reference && (
-        <p className="text-sm text-red-600">No payment reference was provided.</p>
+        <p className="text-sm text-red-600"><T k="No payment reference was provided." /></p>
       )}
 
       {reference && !result && (
         <>
-          <p className="font-display text-lg font-semibold text-deep">Confirming your payment…</p>
-          <p className="mt-2 text-sm text-ink/60">This only takes a moment.</p>
+          <p className="font-display text-lg font-semibold text-deep"><T k="Confirming your payment…" /></p>
+          <p className="mt-2 text-sm text-ink/60"><T k="This only takes a moment." /></p>
         </>
       )}
 
       {result?.success && (
         <>
           <p className="text-3xl">✓</p>
-          <p className="mt-3 font-display text-xl font-semibold text-deep">Payment successful</p>
-          <p className="mt-2 text-sm text-ink/70">You've been enrolled in the course.</p>
+          <p className="mt-3 font-display text-xl font-semibold text-deep"><T k="Payment successful" /></p>
+          <p className="mt-2 text-sm text-ink/70"><T k="You've been enrolled in the course." /></p>
           <Link
             href="/dashboard"
             className="focus-ring mt-6 inline-block rounded-full bg-gold px-6 py-3 text-sm font-semibold text-deep hover:bg-goldLight"
@@ -49,7 +51,7 @@ function PaymentCallbackContent() {
       {result && !result.success && (
         <>
           <p className="text-3xl">✕</p>
-          <p className="mt-3 font-display text-xl font-semibold text-deep">Payment not completed</p>
+          <p className="mt-3 font-display text-xl font-semibold text-deep"><T k="Payment not completed" /></p>
           <p className="mt-2 text-sm text-ink/70">
             {result.error || "The transaction wasn't successful. You have not been charged an enrollment."}
           </p>
@@ -71,7 +73,7 @@ export default function PaymentCallbackPage() {
       <Suspense
         fallback={
           <div className="w-full rounded-xl2 border border-deep/10 bg-white p-8 text-center shadow-card">
-            <p className="font-display text-lg font-semibold text-deep">Loading…</p>
+            <p className="font-display text-lg font-semibold text-deep"><T k="Loading…" /></p>
           </div>
         }
       >

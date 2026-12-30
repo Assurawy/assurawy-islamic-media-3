@@ -1,3 +1,4 @@
+import T from "@/components/dashboard/T";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { Badge, ProgressBar } from "@/components/dashboard/UI";
@@ -62,7 +63,7 @@ export default async function TeacherProgramsPage() {
   return (
     <div className="lux-page">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Teacher</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold text-deep">My Programs</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="My Programs" /></h1>
       <p className="mt-2 max-w-2xl text-sm text-ink/60">
         Where your courses sit within Academic Programs, and how your students are progressing.
       </p>

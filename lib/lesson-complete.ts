@@ -14,6 +14,7 @@
  * lib/lesson-lock.ts and the two route handlers above.
  */
 import { prisma } from "@/lib/prisma";
+import { generateCertificateNo } from "@/lib/certificate-number";
 import { awardPoints, recordLearningActivity, checkAndAwardBadges, POINTS } from "@/lib/gamification";
 import { notify } from "@/lib/notifications";
 import { notifyCertificateIssued } from "@/lib/whatsapp";
@@ -97,16 +98,13 @@ export async function completeLessonForStudent(
       },
     });
     if (!existingCert) {
-      // Retry on a rare certificateNo collision (the suffix has ~9000 possible
-      // values per year) instead of letting the unhandled P2002 error crash
-      // the request after points have already been awarded above.
+      // Retry on an extraordinarily unlikely 128-bit random identifier collision.
+      // The database unique constraint remains the final safety net after points are awarded.
       let certificateNo = "";
       const maxAttempts = 5;
       let createdCert = false;
       for (let attempt = 0; attempt < maxAttempts && !createdCert; attempt++) {
-        certificateNo = `AIM-CERT-${new Date().getFullYear()}-${Math.floor(
-          1000 + Math.random() * 9000
-        )}`;
+        certificateNo = generateCertificateNo("AIM-CERT");
         try {
           await prisma.certificate.create({
             data: {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { generateCertificateNo } from "@/lib/certificate-number";
 import { requireRole } from "@/lib/session";
 import { notifyCertificateIssued } from "@/lib/whatsapp";
 import { emailCertificateIssued } from "@/lib/notify-email";
@@ -36,11 +37,12 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const certificateNo = typeof body.certificateNo === "string" ? body.certificateNo.trim() : "";
+    // Certificate identifiers are generated server-side; never trust a client-supplied number.
+    const certificateNo = generateCertificateNo("AIM-CERT");
     const studentId = typeof body.studentId === "string" ? body.studentId : "";
     const courseTitle = typeof body.courseTitle === "string" ? body.courseTitle.trim() : "";
 
-    if (!certificateNo || !studentId || !courseTitle) {
+    if (!studentId || !courseTitle) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 

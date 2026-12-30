@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/dashboard/T";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -67,6 +68,8 @@ export default function AdminProgramsPage() {
         return;
       }
       await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not connect to server.");
     } finally {
       setDeletingId(null);
     }
@@ -102,10 +105,11 @@ export default function AdminProgramsPage() {
 
   return (
     <div className="lux-page">
+      {error && !showForm && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><T k={error} /></p>}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-gold">Admin</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-deep">Academic Programs</h1>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-deep"><T k="Academic Programs" /></h1>
           <p className="mt-2 max-w-2xl text-sm text-ink/60">
             Build structured programs — Diploma, Hifdh, Qur'an &amp; Sunnah — each made up of ordered
             Levels containing your existing courses.
@@ -187,7 +191,7 @@ export default function AdminProgramsPage() {
 
       <div className="mt-8 space-y-3">
         {programs === null && <p className="text-sm text-ink/50">Loading…</p>}
-        {programs?.length === 0 && (
+        {!error && programs?.length === 0 && (
           <p className="rounded-xl2 border border-dashed border-deep/15 bg-white p-8 text-center text-sm text-ink/50">
             No programs yet. Create your first one above.
           </p>
