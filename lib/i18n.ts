@@ -141,6 +141,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     "e.g. Al-Baqarah": "Misali: Al-Baqarah",
     "e.g. 12–16": "Misali: 12–16",
     "e.g. Taharah — Chapter Quiz": "Misali: Tahara — Jarabawar Babi",
+    "e.g. 1–10": "Misali: 1–10",
   },
   ar: {
     slogan: "تمكين العقول من خلال الحكمة الإلهية",
@@ -976,6 +977,7 @@ const extendedTranslations: Record<Lang, Record<string, string>> = {
     "e.g. Al-Baqarah": "مثال: البقرة",
     "e.g. 12–16": "مثال: 12–16",
     "e.g. Taharah — Chapter Quiz": "مثال: الطهارة — اختبار الفصل",
+    "e.g. 1–10": "مثال: 1–10",
   },
 };
 

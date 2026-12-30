@@ -1,5 +1,6 @@
 "use client";
-import T from "@/components/dashboard/T";
+import T, { translateT } from "@/components/dashboard/T";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
 import { uploadFileToStorage } from "@/lib/upload-client";
@@ -18,6 +19,7 @@ type Recitation = {
 };
 
 export default function RecitationPage() {
+  const { lang } = useLanguage();
   const [recitations, setRecitations] = useState<Recitation[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -105,7 +107,7 @@ export default function RecitationPage() {
               required
               value={surah}
               onChange={(e) => setSurah(e.target.value)}
-              placeholder="e.g. Al-Baqarah"
+              placeholder={translateT("e.g. Al-Baqarah", lang)}
               className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
             />
           </div>
@@ -117,7 +119,7 @@ export default function RecitationPage() {
               required
               value={ayahRange}
               onChange={(e) => setAyahRange(e.target.value)}
-              placeholder="e.g. 1–10"
+              placeholder={translateT("e.g. 1–10", lang)}
               className="focus-ring w-full rounded-lg border border-deep/15 px-3 py-2.5 text-sm"
             />
           </div>

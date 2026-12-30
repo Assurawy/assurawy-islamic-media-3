@@ -130,7 +130,7 @@ export default async function CourseDetailPage({ params }: { params: { id: strin
                       ) : isLocked ? (
                         <span
                           className="flex items-center gap-1.5 text-ink/40"
-                          title="Complete the previous lesson to unlock this one"
+                          title={dictionary["Complete the previous lesson to unlock this one"] ?? "Complete the previous lesson to unlock this one"}
                         >
                           {l.title} <span className="text-xs">🔒</span>
                         </span>
