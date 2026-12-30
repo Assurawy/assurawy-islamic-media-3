@@ -655,21 +655,31 @@ function LessonRow({
 }
 
 function AddModuleForm({ courseId, onAdded }: { courseId: string; onAdded: () => void }) {
+  const { lang } = useLanguage();
   const [title, setTitle] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     setSubmitting(true);
-    await fetch(`/api/courses/${courseId}/modules`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title }),
-    });
-    setTitle("");
-    setSubmitting(false);
-    onAdded();
+    setError(null);
+    try {
+      const res = await fetch("/api/courses/" + courseId + "/modules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not save module.");
+      setTitle("");
+      onAdded();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not connect to server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -677,7 +687,7 @@ function AddModuleForm({ courseId, onAdded }: { courseId: string; onAdded: () =>
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="New module title, e.g. Fasting"
+        placeholder={translateT("New module title, e.g. Fasting", lang)}
         className="focus-ring flex-1 rounded-lg border border-deep/15 bg-white px-3 py-2.5 text-sm"
       />
       <button
@@ -687,6 +697,7 @@ function AddModuleForm({ courseId, onAdded }: { courseId: string; onAdded: () =>
       >
         + Add Module
       </button>
+      {error && <p role="alert" className="text-xs text-red-700"><T k={error} /></p>}
     </form>
   );
 }
@@ -700,11 +711,13 @@ function AddLessonForm({
   onDone: (lessonId?: string) => void;
   onCancel: () => void;
 }) {
+  const { lang } = useLanguage();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -745,14 +758,21 @@ function AddLessonForm({
     e.preventDefault();
     if (!title.trim()) return;
     setSubmitting(true);
-    const res = await fetch(`/api/modules/${moduleId}/lessons`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, content, videoUrl, audioUrl }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setSubmitting(false);
-    onDone(data?.lesson?.id);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/modules/" + moduleId + "/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content, videoUrl, audioUrl }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.lesson?.id) throw new Error(data.error || "Could not save lesson.");
+      onDone(data.lesson.id);
+    } catch (reason) {
+      setSubmitError(reason instanceof Error ? reason.message : "Could not connect to server.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -761,14 +781,14 @@ function AddLessonForm({
         required
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Lesson title"
+        placeholder={translateT("Lesson title", lang)}
         className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
       />
       <textarea
         dir="auto"
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Lesson notes / content (optional)"
+        placeholder={translateT("Lesson notes / content (optional)", lang)}
         rows={2}
         className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
       />
@@ -802,7 +822,8 @@ function AddLessonForm({
               placeholder="…or paste a hosted video link instead"
               className="focus-ring w-full rounded-lg border border-deep/15 bg-white px-3 py-2 text-sm"
             />
-            {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+            {uploadError && <p role="alert" className="text-xs text-red-600"><T k={uploadError} /></p>}
+      {submitError && <p role="alert" className="text-xs text-red-700"><T k={submitError} /></p>}
           </div>
         )}
       </div>
