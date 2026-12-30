@@ -336,6 +336,22 @@ const W: Record<string, Record<string, string>> = {
   "ORIENTATION": {"ha":"GABATARWA","ar":"تعريف"},
   "REVISION": {"ha":"BITA","ar":"مراجعة"},
   "EVENT": {"ha":"BANGARE NA MUSAMMAN","ar":"فعالية"},
+  "Student Growth": {"ha":"Ci gaban Ɗalibai","ar":"نمو الطلاب"},
+  "Overall Completion": {"ha":"Jimillar Kammalawa","ar":"الإكمال الإجمالي"},
+  "Recent Activities": {"ha":"Ayyukan Kwanan Nan","ar":"الأنشطة الأخيرة"},
+  "Certificate Issued": {"ha":"An Bayar da Takardar Shaida","ar":"تم إصدار شهادة"},
+  "Joined Assurawy LMS": {"ha":"Ya Shiga Assurawy LMS","ar":"انضم إلى Assurawy LMS"},
+  "Top Students": {"ha":"Fitattun Ɗalibai","ar":"أفضل الطلاب"},
+  "Quick Actions": {"ha":"Ayyuka Masu Sauri","ar":"إجراءات سريعة"},
+  "Create Quiz": {"ha":"Ƙirƙiri Jarabawa","ar":"إنشاء اختبار"},
+  "Announcement": {"ha":"Sanarwa","ar":"إعلان"},
+  "Completed Quiz": {"ha":"An Kammala Jarabawa","ar":"أكمل الاختبار"},
+  "Score": {"ha":"Maki","ar":"النتيجة"},
+  "Student registrations over the last six months": {"ha":"Sabbin rajistar ɗalibai a watanni shida da suka gabata","ar":"تسجيلات الطلاب خلال الأشهر الستة الماضية"},
+  "Students": {"ha":"Ɗalibai","ar":"الطلاب"},
+  "Revenue": {"ha":"Kuɗin Shiga","ar":"الإيرادات"},
+  "Completion": {"ha":"Kammalawa","ar":"الإكمال"},
+  "Settings": {"ha":"Saituna","ar":"الإعدادات"},
 };
 
 export function translateT(k: string, lang: Lang): string {
