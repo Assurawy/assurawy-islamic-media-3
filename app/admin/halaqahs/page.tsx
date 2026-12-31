@@ -7,6 +7,11 @@ export const dynamic = "force-dynamic";
 
 type Person = { id: string; name: string; email: string };
 type Halaqah = { id: string; name: string; teacher: Person; members: { id: string; student: Person; placedAt: string }[]; _count: { members: number } };
+type HalaqahReport = {
+  halaqah: { id: string; name: string; teacher: { id: string; name: string } };
+  summary: { students: number; memorizationVerified: number; memorizationPending: number; recitationsReviewed: number; recitationsPending: number };
+  students: { id: string; name: string; placedAt: string; memorization: { total: number; verified: number; pending: number; needsRevision: number }; recitation: { total: number; reviewed: number; pending: number; needsRevision: number } }[];
+};
 
 export default function AdminHalaqahsPage() {
   const { lang } = useLanguage();
