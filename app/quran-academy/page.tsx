@@ -118,6 +118,12 @@ export default function QuranAcademyPage() {
             <Link href="/quran-academy/mushaf" className="text-[#E7C98D] hover:underline">
               Open Mushaf Reader →
             </Link>
+            <Link href="/quran-academy/progress" className="text-[#E7C98D] hover:underline">
+              View Juz Progress →
+            </Link>
+            <Link href="/quran-academy/tajweed" className="text-[#E7C98D] hover:underline">
+              My Tajweed Assessments →
+            </Link>
           </div>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import T from "@/components/dashboard/T";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Award, GraduationCap, BookMarked, Mic, Bell, LockKeyhole } from "lucide-react";
+import { BookOpen, CheckCircle2, Award, GraduationCap, Bell, LockKeyhole } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import GamificationPanel from "@/components/dashboard/GamificationPanel";
@@ -8,14 +8,13 @@ import LearningGoalCard from "@/components/dashboard/LearningGoalCard";
 import DashboardUserMenu from "@/components/dashboard/DashboardUserMenu";
 import LiveClassesWidget from "@/components/LiveClassesWidget"; // 👈 Sabon Widget din Live Class
 import { StatCard, SectionHeader, HeroCard, HeroProgressBar } from "@/components/dashboard/UI";
-import { calculateJuzProgress } from "@/lib/quran-reference";
 
 export const metadata = { title: "Student Dashboard — Assurawy Islamic Media" };
 
 export default async function DashboardPage() {
   const session = (await getSession())!;
 
-  const [user, enrollments, certificates, quizAttempts, approvedRecitations] = await Promise.all([
+  const [user, enrollments, certificates, quizAttempts] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.sub },
       select: { name: true, avatarUrl: true },
@@ -30,10 +29,6 @@ export default async function DashboardPage() {
       orderBy: { submittedAt: "desc" },
       take: 5,
       include: { quiz: { select: { title: true } } },
-    }),
-    prisma.recitation.findMany({
-      where: { studentId: session.sub, reviewStatus: "REVIEWED" },
-      select: { surah: true, ayahRange: true },
     }),
   ]);
 
@@ -128,10 +123,6 @@ export default async function DashboardPage() {
   const avatarUrl = user?.avatarUrl || null;
 
   const totalLessonsCompleted = courses.reduce((s, c) => s + c.completedLessons, 0);
-  const juzProgress = calculateJuzProgress(approvedRecitations);
-  const completedJuzVerses = juzProgress.reduce((sum, juz) => sum + juz.completedVerses, 0);
-  const totalJuzVerses = juzProgress.reduce((sum, juz) => sum + juz.totalVerses, 0);
-  const overallJuzPercent = totalJuzVerses ? Math.round((completedJuzVerses / totalJuzVerses) * 100) : 0;
   const primaryProgram = programEnrollments[0];
 
   return (
@@ -181,18 +172,14 @@ export default async function DashboardPage() {
       </HeroCard>
 
       {/* QUICK ACTIONS */}
-      <nav className="mt-4 grid grid-cols-4 gap-2 sm:gap-4">
+      <nav className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
         <Link href="/dashboard/roadmap" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><GraduationCap className="h-5 w-5" /></span>
           <T k="My Journey" />
         </Link>
-        <Link href="/quran-academy/memorization" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><BookMarked className="h-5 w-5" /></span>
-          <T k="Memorization" />
-        </Link>
-        <Link href="/quran-academy/recitation" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
+        <Link href="/quran-academy" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><BookOpen className="h-5 w-5" /></span>
-          <T k="Recitation" />
+          <span>Qur'an Academy</span>
         </Link>
         <Link href="/dashboard/notifications" className="focus-ring flex flex-col items-center gap-2 rounded-2xl border border-gold/25 bg-white px-1 py-4 text-center text-[11px] font-semibold text-deep transition hover:-translate-y-0.5 sm:text-sm">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-deep text-goldLight"><Bell className="h-5 w-5" /></span>
@@ -208,37 +195,6 @@ export default async function DashboardPage() {
       </div>
 
       <LearningGoalCard />
-
-      {/* Automatic Juz coverage from teacher-approved recitations */}
-      <section className="mt-8 rounded-xl2 border border-emerald/20 bg-white p-5 shadow-card sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald">Qur'an memorisation</p>
-            <h2 className="mt-1 font-display text-xl font-semibold text-deep">My Juz Progress</h2>
-            <p className="mt-1 text-xs text-ink/55">Automatically updated from recitations approved by your teacher.</p>
-          </div>
-          <p className="text-sm font-semibold text-emerald">{overallJuzPercent}% of Qur'an covered</p>
-        </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-sand">
-          <div className="h-full rounded-full bg-emerald" style={{ width: `${overallJuzPercent}%` }} />
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {juzProgress.map((juz) => (
-            <div key={juz.juzNumber} className="rounded-xl border border-deep/10 bg-cream/50 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-deep">Juz {juz.juzNumber}</span>
-                <span className="text-xs font-semibold text-emerald">{juz.percent}%</span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand">
-                <div className="h-full rounded-full bg-emerald" style={{ width: `${juz.percent}%` }} />
-              </div>
-              <p className="mt-1.5 text-[10px] text-ink/50">{juz.completedVerses}/{juz.totalVerses} ayahs</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-ink/50">Pending and returned recitations do not count. Repeated or overlapping approved passages are counted only once.</p>
-      </section>
-
 
 
       {/* 🎓 ACADEMIC PROGRAM — My Program / Level */}
@@ -268,29 +224,6 @@ export default async function DashboardPage() {
       {/* 🔴 LIVE CLASSES WIDGET — existing widget, unmodified logic */}
       <div className="mt-8">
         <LiveClassesWidget userId={session.sub} />
-      </div>
-
-      {/* QUR'AN ACADEMY QUICK LINKS */}
-      <div className="mt-8 overflow-hidden rounded-xl2 border border-deep/10 bg-white shadow-card">
-        <div className="bg-arabesque bg-[length:200px] bg-repeat-x p-6 pb-4">
-          <SectionHeader eyebrow="Qur'an Academy" title="Continue your recitation journey" />
-        </div>
-        <div className="flex flex-wrap gap-3 p-6 pt-2">
-          <Link
-            href="/quran-academy/memorization"
-            className="focus-ring flex flex-1 items-center gap-3 rounded-xl2 border border-deep/10 bg-cream/60 px-4 py-3.5 text-sm font-semibold text-deep transition hover:border-emerald/40 hover:bg-emerald/5"
-          >
-            <BookMarked className="h-4 w-4 text-emerald" />
-            Memorization Tracker
-          </Link>
-          <Link
-            href="/quran-academy/recitation"
-            className="focus-ring flex flex-1 items-center gap-3 rounded-xl2 border border-deep/10 bg-cream/60 px-4 py-3.5 text-sm font-semibold text-deep transition hover:border-emerald/40 hover:bg-emerald/5"
-          >
-            <Mic className="h-4 w-4 text-emerald" />
-            Submit Recitation
-          </Link>
-        </div>
       </div>
 
       {/* ENROLLED COURSES — grouped by program/level, standalone courses last */}
