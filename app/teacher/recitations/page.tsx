@@ -26,14 +26,22 @@ export default function TeacherRecitationsPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [audioSecond, setAudioSecond] = useState<Record<string, string>>({});
+  const [decisions, setDecisions] = useState<Record<string, "REVIEWED" | "NEEDS_REVISION">>({});
   const [error, setError] = useState("");
 
   async function load() {
     setLoading(true);
-    const res = await fetch("/api/teacher/recitations");
-    const data = await res.json().catch(() => ({}));
-    setRecitations(data.recitations ?? []);
-    setLoading(false);
+    try {
+      const res = await fetch("/api/teacher/recitations");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not load recitations.");
+      setRecitations(Array.isArray(data.recitations) ? data.recitations : []);
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not load recitations.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -49,7 +57,7 @@ export default function TeacherRecitationsPage() {
       const rawSecond = audioSecond[id]?.trim();
       const response = await fetch(`/api/teacher/recitations/${id}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ feedback, audioSecond: rawSecond ? Number(rawSecond) : null }),
+        body: JSON.stringify({ feedback, audioSecond: rawSecond ? Number(rawSecond) : null, decision: decisions[id] || "REVIEWED" }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Could not save feedback.");
@@ -60,8 +68,8 @@ export default function TeacherRecitationsPage() {
   }
 
   const filtered = recitations.filter((r) => {
-    if (filter === "pending") return !r.feedback;
-    if (filter === "reviewed") return !!r.feedback;
+    if (filter === "pending") return !r.reviewStatus || r.reviewStatus === "PENDING";
+    if (filter === "reviewed") return r.reviewStatus === "REVIEWED" || r.reviewStatus === "NEEDS_REVISION";
     return true;
   });
 
@@ -108,7 +116,7 @@ export default function TeacherRecitationsPage() {
                     r.reviewStatus === "REVIEWED" ? "bg-emerald/10 text-emerald" : r.reviewStatus === "NEEDS_REVISION" ? "bg-amber-100 text-amber-800" : "bg-gold/10 text-gold"
                   }`}
                 >
-                  {r.feedback ? "Reviewed" : "Pending review"}
+                  {r.reviewStatus === "NEEDS_REVISION" ? "Needs revision" : r.reviewStatus === "REVIEWED" ? "Reviewed" : "Pending review"}
                 </span>
               </div>
 
@@ -123,7 +131,13 @@ export default function TeacherRecitationsPage() {
                 </p>
               )}
               <div className="mt-3 space-y-2 rounded-xl border border-deep/10 bg-cream/40 p-3">
-                <p className="text-xs font-semibold text-deep">{r.feedback ? "Add another timestamped note" : "Write your review"}</p>
+                <p className="text-xs font-semibold text-deep">{r.reviewStatus === "PENDING" ? "Write your review" : "Add another timestamped note"}</p>
+                <label className="block text-xs font-semibold text-deep">Review decision
+                  <select value={decisions[r.id] ?? (r.reviewStatus === "NEEDS_REVISION" ? "NEEDS_REVISION" : "REVIEWED")} onChange={(e) => setDecisions((previous) => ({ ...previous, [r.id]: e.target.value as "REVIEWED" | "NEEDS_REVISION" }))} className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 bg-white px-3 text-sm">
+                    <option value="REVIEWED">Reviewed — satisfactory</option>
+                    <option value="NEEDS_REVISION">Needs revision — student should practise again</option>
+                  </select>
+                </label>
                 <label className="block text-xs font-semibold text-deep">Audio timestamp in seconds (optional)<input type="number" min="0" max="7200" value={audioSecond[r.id] ?? ""} onChange={(e) => setAudioSecond((previous) => ({ ...previous, [r.id]: e.target.value }))} placeholder={translateT("e.g. 42", lang)} className="mt-1 min-h-10 w-full rounded-lg border border-deep/15 px-3 text-sm" /></label>
                 <textarea
                   value={drafts[r.id] ?? ""}

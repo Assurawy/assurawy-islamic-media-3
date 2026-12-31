@@ -21,7 +21,10 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   if (seconds !== null && (!Number.isInteger(seconds) || seconds < 0 || seconds > 7200)) {
     return NextResponse.json({ error: "audioSecond must be between 0 and 7200." }, { status: 400 });
   }
-  const decision = body.decision === "NEEDS_REVISION" ? "NEEDS_REVISION" : "REVIEWED";
+  const decision = body.decision === undefined ? "REVIEWED" : body.decision;
+  if (decision !== "REVIEWED" && decision !== "NEEDS_REVISION") {
+    return NextResponse.json({ error: "Decision must be REVIEWED or NEEDS_REVISION." }, { status: 400 });
+  }
   const [recitation] = await prisma.$transaction([
     prisma.recitation.update({
       where: { id: params.id },
