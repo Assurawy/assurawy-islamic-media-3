@@ -1,6 +1,8 @@
--- Track the furthest lesson-player position reached by each student.
+-- LessonView.progressPercent was created by 20260909190000_add_engagement_reminders.
+-- Preserve that existing column; add the missing default and lookup index expected by Prisma.
 ALTER TABLE "LessonView"
-ADD COLUMN "progressPercent" INTEGER NOT NULL DEFAULT 0;
+ALTER COLUMN "lastViewedAt" SET DEFAULT CURRENT_TIMESTAMP;
+CREATE INDEX IF NOT EXISTS "LessonView_lessonId_idx" ON "LessonView"("lessonId");
 
 -- Store the first publication date and configured late-opening penalty.
 ALTER TABLE "Lesson"

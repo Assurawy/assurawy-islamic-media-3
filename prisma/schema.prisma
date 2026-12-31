@@ -773,10 +773,11 @@ enum PaymentStatus {
 
 model LessonView {
   progressPercent Int      @default(0)
-  id       String   @id @default(cuid())
-  userId   String
-  lessonId String
-  viewedAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  userId          String   @map("studentId")
+  lessonId        String
+  startedAt       DateTime @default(now())
+  viewedAt        DateTime @default(now()) @map("lastViewedAt")
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
