@@ -66,6 +66,8 @@ model User {
   programEnrollments    ProgramEnrollment[]
   levelProgress         StudentLevelProgress[]
   createdSchedules      Schedule[]
+  tajweedAssessmentsReceived TajweedAssessment[] @relation("TajweedStudent")
+  tajweedAssessmentsGiven    TajweedAssessment[] @relation("TajweedAssessor")
 
   @@index([role])
 }
@@ -400,6 +402,7 @@ model Recitation {
   submittedAt DateTime @default(now())
   student     User     @relation(fields: [studentId], references: [id])
   notes       RecitationNote[]
+  tajweedAssessments TajweedAssessment[]
 
   @@index([studentId])
   @@index([reviewStatus, submittedAt])
@@ -1057,4 +1060,38 @@ model Schedule {
   @@index([programId])
   @@index([programLevelId])
   @@index([courseId])
+}
+
+model TajweedAssessment {
+  id          String   @id @default(cuid())
+  studentId   String
+  assessorId  String
+  recitationId String?
+  totalScore  Int
+  maxScore    Int
+  grade       String
+  comments    String?
+  assessedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  student     User       @relation("TajweedStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  assessor    User       @relation("TajweedAssessor", fields: [assessorId], references: [id], onDelete: Restrict)
+  recitation  Recitation? @relation(fields: [recitationId], references: [id], onDelete: SetNull)
+  scores      TajweedAssessmentScore[]
+
+  @@index([studentId, assessedAt])
+  @@index([assessorId, assessedAt])
+  @@index([recitationId])
+}
+
+model TajweedAssessmentScore {
+  id           String @id @default(cuid())
+  assessmentId String
+  category     String
+  score        Int
+  maxScore     Int
+  comments     String?
+  assessment   TajweedAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, category])
+  @@index([assessmentId])
 }

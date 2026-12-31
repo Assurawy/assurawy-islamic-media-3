@@ -75,3 +75,13 @@ const overlappingProgress = calculateJuzProgress([
 ]);
 assert.equal(overlappingProgress[0].completedVerses, 2);
 assert.equal(overlappingProgress[1].completedVerses, 1);
+
+import { calculateTajweedResult, TAJWEED_CATEGORIES } from "../lib/tajweed-assessment";
+assert.equal(TAJWEED_CATEGORIES.length, 6);
+assert.deepEqual(calculateTajweedResult(TAJWEED_CATEGORIES.map(() => ({ score: 9, maxScore: 10 }))), {
+  totalScore: 54, maxScore: 60, percentage: 90, grade: "A",
+});
+assert.equal(calculateTajweedResult(TAJWEED_CATEGORIES.map(() => ({ score: 8, maxScore: 10 }))).grade, "B");
+assert.throws(() => calculateTajweedResult([{ score: 11, maxScore: 10 }, ...TAJWEED_CATEGORIES.slice(1).map(() => ({ score: 5, maxScore: 10 }))]));
+assert.throws(() => calculateTajweedResult([{ score: 1, maxScore: 0 }, ...TAJWEED_CATEGORIES.slice(1).map(() => ({ score: 5, maxScore: 10 }))]));
+assert.throws(() => calculateTajweedResult([{ score: 1, maxScore: 10 }]));

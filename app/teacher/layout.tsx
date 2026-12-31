@@ -9,6 +9,7 @@ const teacherNav: NavItem[] = [
   { href: "/teacher/courses/new", label: "New Course", icon: "➕" },
   { href: "/teacher/announcements", label: "Announcements", icon: "📣" },
   { href: "/teacher/recitations", label: "Recitation Review", icon: "🎙️" },
+  { href: "/teacher/tajweed", label: "Tajweed Assessment", icon: "📋" },
   { href: "/teacher/memorization", label: "Memorisation Review", icon: "📖" },
 ];
 
