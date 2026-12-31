@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { checkRateLimit, clientIp, isRateLimited, resetRateLimit } from "../lib/rate-limit";
 import { generateCertificateNo } from "../lib/certificate-number";
 import { getDictionary } from "../lib/i18n";
-import { isValidQuranAyahRange, isValidQuranPassage, resolveSurahNumber } from "../lib/quran-reference";
+import { calculateJuzProgress, isValidQuranAyahRange, isValidQuranPassage, resolveSurahNumber } from "../lib/quran-reference";
 
 const rateLimitKey = "security-test-" + Date.now();
 const first = checkRateLimit(rateLimitKey, { limit: 2, windowMs: 60_000 });
@@ -53,3 +53,25 @@ assert.equal(isValidQuranAyahRange("Al-Fatihah", "1–7"), true);
 assert.equal(isValidQuranAyahRange("Al-Fatihah", "7-8"), false);
 assert.equal(isValidQuranAyahRange("Al-Baqarah", "1-10"), true);
 assert.equal(isValidQuranAyahRange("Al-Baqarah", "10-1"), false);
+
+
+// Juz progress is derived from approved passages by the dashboard query.
+// These tests cover empty progress, overlapping submissions, and a Juz boundary.
+const emptyJuzProgress = calculateJuzProgress([]);
+assert.equal(emptyJuzProgress.length, 30);
+assert.equal(emptyJuzProgress.every((juz) => juz.completedVerses === 0 && juz.percent === 0), true);
+assert.equal(emptyJuzProgress[0].totalVerses, 148);
+assert.equal(emptyJuzProgress[1].totalVerses, 111);
+
+const boundaryProgress = calculateJuzProgress([
+  { surah: "Al-Baqarah", ayahRange: "140-142" },
+]);
+assert.equal(boundaryProgress[0].completedVerses, 2); // 2:140-141 are in Juz 1.
+assert.equal(boundaryProgress[1].completedVerses, 1); // 2:142 begins Juz 2.
+
+const overlappingProgress = calculateJuzProgress([
+  { surah: "Al-Baqarah", ayahRange: "140-142" },
+  { surah: "2", ayahRange: "141-142" },
+]);
+assert.equal(overlappingProgress[0].completedVerses, 2);
+assert.equal(overlappingProgress[1].completedVerses, 1);
