@@ -65,7 +65,7 @@ export default function AdminHalaqahsPage() {
       const response = await fetch("/api/admin/halaqahs/" + activeHalaqah + "/members", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ studentIds: selectedStudents }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Could not place students.");
-      setNotice(data.added + " student(s) placed."); setSelectedStudents([]); await load();
+      setNotice(data.added + " student(s) placed."); setSelectedStudents([]); await load(); setReportReload((value) => value + 1);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not place students."); }
     finally { setBusy(false); }
   }
@@ -77,7 +77,7 @@ export default function AdminHalaqahsPage() {
       const response = await fetch("/api/admin/halaqahs/" + activeHalaqah + "/members", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ studentId }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Could not remove student.");
-      setNotice("Student removed from this Halaqah."); await load();
+      setNotice("Student removed from this Halaqah."); await load(); setReportReload((value) => value + 1);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not remove student."); }
     finally { setBusy(false); }
   }
