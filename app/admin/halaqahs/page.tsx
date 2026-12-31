@@ -21,6 +21,10 @@ export default function AdminHalaqahsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [report, setReport] = useState<HalaqahReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState("");
+  const [reportReload, setReportReload] = useState(0);
 
   async function load() {
     setLoading(true); setError("");
