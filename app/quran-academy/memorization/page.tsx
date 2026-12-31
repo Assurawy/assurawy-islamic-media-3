@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 type JuzEntry = { juzNumber: number; percentage: number; updatedAt: string | null };
 type MemorizationSession = { id: string; juzNumber: number; surah: string; ayahStart: number; ayahEnd: number; track: string; status: string; dueAt: string | null; createdAt: string };
 type DailyLog = { day: string; targetAyahs: number; completedAyahs: number };
-type MutashabihatEntry = { id: string; surah: string; ayahRange: string; note: string | null; weaknessLevel: number };
+type MutashabihatEntry = { id: string; surah: string; ayahRange: string; note: string | null; weaknessLevel: number; reviewedAt: string | null };
 
 const today = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"); };
 
@@ -162,6 +162,27 @@ export default function MemorizationTrackerPage() {
     }
   }
 
+  async function setMutashabihatReview(entry: MutashabihatEntry) {
+    setSaving(true);
+    setError(null);
+    setNotice("");
+    try {
+      const response = await fetch("/api/quran-academy/mutashabihat", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: entry.id, action: entry.reviewedAt ? "reopen" : "reviewed" }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Could not update this revision note.");
+      setMutashabihat((previous) => previous.map((item) => item.id === entry.id ? data.entry : item));
+      setNotice(entry.reviewedAt ? "Revision note reopened." : "Revision review recorded.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not update this revision note.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const inputClass = "mt-1 min-h-11 w-full rounded-xl border border-deep/15 bg-white px-3 py-2 text-sm text-deep";
   const cardClass = "rounded-2xl border border-deep/10 bg-white p-5 shadow-card";
 
@@ -244,8 +265,25 @@ export default function MemorizationTrackerPage() {
           <label className="block text-xs font-semibold text-deep">Difficulty<select className={inputClass} value={mutashabihatForm.weaknessLevel} onChange={(event) => setMutashabihatForm({ ...mutashabihatForm, weaknessLevel: event.target.value })}><option value="1">1 · Easy</option><option value="2">2 · Mild</option><option value="3">3 · Moderate</option><option value="4">4 · Difficult</option><option value="5">5 · Needs focus</option></select></label>
           <button disabled={saving || !mutashabihatForm.surah.trim() || !mutashabihatForm.ayahRange.trim()} className="min-h-11 rounded-xl bg-emerald px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Saving…" : "Save revision note"}</button>
           <div className="border-t border-deep/10 pt-3">
-            {mutashabihat.slice(0, 4).map((entry) => <p key={entry.id} className="py-2 text-sm text-deep">{entry.surah} · {entry.ayahRange} <span className="text-xs text-gold">Difficulty {entry.weaknessLevel}/5</span></p>)}
-            {mutashabihat.length === 0 && <p className="text-xs text-ink/45">Your saved revision notes will appear here.</p>}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-deep">Your revision queue</h3>
+              <span className="text-xs text-ink/50">{mutashabihat.filter((entry) => !entry.reviewedAt).length} to review · {mutashabihat.filter((entry) => entry.reviewedAt).length} reviewed</span>
+            </div>
+            <div className="mt-2 space-y-2">
+              {mutashabihat.map((entry) => (
+                <div key={entry.id} className="rounded-xl border border-deep/10 p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-deep">{entry.surah} · {entry.ayahRange}</p>
+                      <p className="mt-1 text-xs text-ink/55">Difficulty {entry.weaknessLevel}/5 · {entry.reviewedAt ? "Reviewed " + new Date(entry.reviewedAt).toLocaleDateString() : "Awaiting your review"}</p>
+                      {entry.note && <p className="mt-2 whitespace-pre-wrap text-sm text-ink/70">{entry.note}</p>}
+                    </div>
+                    <button type="button" disabled={saving} onClick={() => void setMutashabihatReview(entry)} className="min-h-9 shrink-0 rounded-lg border border-emerald/30 px-3 text-xs font-semibold text-emerald disabled:opacity-50">{entry.reviewedAt ? "Review again" : "Mark reviewed"}</button>
+                  </div>
+                </div>
+              ))}
+              {mutashabihat.length === 0 && <p className="text-xs text-ink/45">Your saved revision notes will appear here.</p>}
+            </div>
           </div>
         </form>
       </div>
