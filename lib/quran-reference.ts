@@ -56,3 +56,54 @@ export function isValidQuranAyahRange(surah: string, range: string): boolean {
   const parsed = parseAyahRange(range);
   return !!parsed && isValidQuranPassage(surah, parsed.start, parsed.end);
 }
+
+
+// Standard Madinah Mushaf Juz boundaries, expressed as the first ayah of each Juz.
+const JUZ_STARTS: Array<[number, number]> = [
+  [1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41],
+  [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56],
+  [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1],
+];
+
+export type ApprovedPassage = { surah: string; ayahRange: string };
+export type JuzProgress = { juzNumber: number; completedVerses: number; totalVerses: number; percent: number };
+
+function globalAyahIndex(surahNumber: number, ayah: number): number {
+  let index = 0;
+  for (let i = 0; i < surahNumber - 1; i++) index += SURAH_AYAH_COUNTS[i];
+  return index + ayah - 1;
+}
+
+/** Calculates unique approved-ayah coverage for all 30 Juz; overlapping submissions count once. */
+export function calculateJuzProgress(passages: ApprovedPassage[]): JuzProgress[] {
+  const starts = JUZ_STARTS.map(([surah, ayah]) => globalAyahIndex(surah, ayah));
+  const totalQuranVerses = SURAH_AYAH_COUNTS.reduce((sum, count) => sum + count, 0);
+  const ranges: Array<[number, number]> = [];
+
+  for (const passage of passages) {
+    const surahNumber = resolveSurahNumber(passage.surah);
+    const parsed = parseAyahRange(passage.ayahRange);
+    if (!surahNumber || !parsed || !isValidQuranPassage(passage.surah, parsed.start, parsed.end)) continue;
+    ranges.push([
+      globalAyahIndex(surahNumber, parsed.start),
+      globalAyahIndex(surahNumber, parsed.end),
+    ]);
+  }
+
+  ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged: Array<[number, number]> = [];
+  for (const range of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && range[0] <= last[1] + 1) last[1] = Math.max(last[1], range[1]);
+    else merged.push([...range]);
+  }
+
+  return starts.map((start, index) => {
+    const end = index === 29 ? totalQuranVerses - 1 : starts[index + 1] - 1;
+    const totalVerses = end - start + 1;
+    const completedVerses = merged.reduce((sum, [rangeStart, rangeEnd]) => {
+      return sum + Math.max(0, Math.min(end, rangeEnd) - Math.max(start, rangeStart) + 1);
+    }, 0);
+    return { juzNumber: index + 1, completedVerses, totalVerses, percent: Math.round((completedVerses / totalVerses) * 100) };
+  });
+}
