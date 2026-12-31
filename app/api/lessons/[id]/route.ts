@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, getSession } from "@/lib/session";
 import { getOwnedCourseByLesson } from "@/lib/course-access";
-import { isLessonLocked } from "@/lib/lesson-lock";
+import { isLessonLocked, isProgramLessonLocked } from "@/lib/lesson-lock";
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
@@ -15,6 +15,7 @@ type Params = { params: Promise<{ id: string }> };
  */
 export async function GET(_req: NextRequest, props: Params) {
   const params = await props.params;
+  const programCourseId = _req.nextUrl.searchParams.get("programCourseId");
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
@@ -41,15 +42,19 @@ export async function GET(_req: NextRequest, props: Params) {
     session.role === "ADMIN" || (session.role === "TEACHER" && session.sub === course.teacherId);
 
   if (!isOwnerOrAdmin) {
-    const enrollment = await prisma.enrollment.findUnique({
-      where: { studentId_courseId: { studentId: session.sub, courseId: course.id } },
-    });
-    if (!enrollment) {
-      return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
+    if (programCourseId) {
+      const placement = await prisma.programCourse.findUnique({ where: { id: programCourseId }, select: { courseId: true, level: { select: { programId: true } } } });
+      if (!placement || placement.courseId !== course.id) return NextResponse.json({ error: "Invalid program course placement." }, { status: 400 });
+      const programEnrollment = await prisma.programEnrollment.findUnique({ where: { studentId_programId: { studentId: session.sub, programId: placement.level.programId } }, select: { id: true } });
+      if (!programEnrollment) return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 });
+    } else {
+      const enrollment = await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId: session.sub, courseId: course.id } } });
+      if (!enrollment) return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
     }
-
     if (course.sequentialUnlockEnabled) {
-      const locked = await isLessonLocked(session.sub, course.id, lesson.id);
+      const locked = programCourseId
+        ? await isProgramLessonLocked(session.sub, course.id, lesson.id, programCourseId)
+        : await isLessonLocked(session.sub, course.id, lesson.id);
       if (locked) {
         return NextResponse.json(
           { error: "Complete the previous lesson first to unlock this one.", locked: true },
@@ -75,10 +80,20 @@ export async function GET(_req: NextRequest, props: Params) {
       }
     : null;
 
+  // A successful student lesson open is the event used by the seven-day
+  // engagement rule. Upsert preserves the first viewedAt timestamp.
+  if (session.role === "STUDENT") {
+    await prisma.lessonView.upsert({
+      where: { userId_lessonId: { userId: session.sub, lessonId: lesson.id } },
+      update: {},
+      create: { userId: session.sub, lessonId: lesson.id },
+    });
+  }
+
   const completed = session.role === "STUDENT"
-    ? await prisma.lessonProgress.findUnique({
-        where: { studentId_lessonId: { studentId: session.sub, lessonId: lesson.id } },
-      })
+    ? programCourseId
+      ? await prisma.programLessonProgress.findUnique({ where: { studentId_programCourseId_lessonId: { studentId: session.sub, programCourseId, lessonId: lesson.id } } })
+      : await prisma.lessonProgress.findUnique({ where: { studentId_lessonId: { studentId: session.sub, lessonId: lesson.id } } })
     : null;
 
   // Flatten every lesson across every module in this course, in order, so

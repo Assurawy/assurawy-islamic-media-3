@@ -64,7 +64,7 @@ export async function completeLessonForStudent(
 
   let currentStreak = 0;
   if (created) {
-    await awardPoints(studentId, POINTS.LESSON_COMPLETE);
+    await awardPoints(studentId, POINTS.LESSON_COMPLETE, { scopeType: "COURSE", scopeId: lesson.module.courseId, reason: "Lesson completed", sourceKey: "lesson:" + studentId + ":" + lesson.id });
     const result = await recordLearningActivity(studentId);
     currentStreak = result.currentStreak;
     await checkAndAwardBadges(studentId);
@@ -123,7 +123,7 @@ export async function completeLessonForStudent(
       }
       certificateIssued = true;
 
-      await awardPoints(studentId, POINTS.COURSE_COMPLETE);
+      await awardPoints(studentId, POINTS.COURSE_COMPLETE, { scopeType: "COURSE", scopeId: lesson.module.courseId, reason: "Course completed", sourceKey: "course-complete:" + studentId + ":" + lesson.module.courseId });
       await checkAndAwardBadges(studentId);
 
       const student = await prisma.user.findUnique({ where: { id: studentId } });
@@ -174,4 +174,57 @@ export async function completeLessonForStudent(
     currentStreak,
     totalPoints: user?.points ?? 0,
   };
+}
+
+/** Complete a lesson within one exact ProgramCourse placement without touching standalone-course progress. */
+export async function completeProgramLessonForStudent(studentId: string, lessonId: string, programCourseId: string): Promise<CompleteLessonResult> {
+  const placement = await prisma.programCourse.findUnique({ where: { id: programCourseId }, select: { courseId: true, level: { select: { programId: true } } } });
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { module: { select: { courseId: true } } } });
+  if (!placement || !lesson || placement.courseId !== lesson.module.courseId) throw new Error("PROGRAM_COURSE_LESSON_MISMATCH");
+  const enrollment = await prisma.programEnrollment.findUnique({ where: { studentId_programId: { studentId, programId: placement.level.programId } }, select: { id: true } });
+  if (!enrollment) throw new Error("PROGRAM_ENROLLMENT_REQUIRED");
+  let pointsAwarded = 0;
+  try {
+    pointsAwarded = await prisma.$transaction(async (tx) => {
+      const existing = await tx.programLessonProgress.findUnique({
+        where: { studentId_programCourseId_lessonId: { studentId, programCourseId, lessonId } },
+        select: { id: true },
+      });
+      if (existing) return 0;
+      await tx.programLessonProgress.create({ data: { studentId, lessonId, programCourseId } });
+      let awarded = POINTS.LESSON_COMPLETE;
+      await tx.user.update({ where: { id: studentId }, data: { points: { increment: POINTS.LESSON_COMPLETE } } });
+      await tx.pointEvent.create({ data: {
+        userId: studentId, amount: POINTS.LESSON_COMPLETE, scopeType: "PROGRAM_COURSE",
+        scopeId: programCourseId, reason: "Program lesson completed",
+        sourceKey: `program-lesson:${studentId}:${programCourseId}:${lessonId}`,
+      } });
+      const [totalLessons, completedLessons] = await Promise.all([
+        tx.lesson.count({ where: { module: { courseId: placement.courseId } } }),
+        tx.programLessonProgress.count({ where: { studentId, programCourseId } }),
+      ]);
+      if (totalLessons > 0 && completedLessons >= totalLessons) {
+        await tx.user.update({ where: { id: studentId }, data: { points: { increment: POINTS.COURSE_COMPLETE } } });
+        await tx.pointEvent.create({ data: {
+          userId: studentId, amount: POINTS.COURSE_COMPLETE, scopeType: "PROGRAM_COURSE",
+          scopeId: programCourseId, reason: "Program course completed",
+          sourceKey: `program-course-complete:${studentId}:${programCourseId}`,
+        } });
+        awarded += POINTS.COURSE_COMPLETE;
+      }
+      return awarded;
+    });
+  } catch (error: any) {
+    if (error?.code !== "P2002") throw error;
+    pointsAwarded = 0;
+  }
+  const created = pointsAwarded > 0;
+  let currentStreak = 0;
+  if (created) {
+    currentStreak = (await recordLearningActivity(studentId)).currentStreak;
+    await checkAndAwardBadges(studentId);
+    await recalculateLevelProgressForCourse(studentId, placement.courseId);
+  } else currentStreak = (await prisma.user.findUnique({ where: { id: studentId }, select: { currentStreak: true } }))?.currentStreak ?? 0;
+  const user = await prisma.user.findUnique({ where: { id: studentId }, select: { points: true } });
+  return { created, certificateIssued: false, pointsAwarded, currentStreak, totalPoints: user?.points ?? 0 };
 }

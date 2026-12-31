@@ -19,9 +19,18 @@ export async function POST(_req: NextRequest, props: { params: Promise<{ id: str
     return NextResponse.json({ error: "Lesson not found or not yours." }, { status: 404 });
   }
 
-  const result = await prisma.lessonContentBlock.updateMany({
-    where: { lessonId: params.id, published: false },
-    data: { published: true },
+  const result = await prisma.$transaction(async (tx) => {
+    const published = await tx.lessonContentBlock.updateMany({
+      where: { lessonId: params.id, published: false },
+      data: { published: true },
+    });
+    // Keep the original publication deadline on republish; editing and
+    // republishing must not give students a fresh seven-day grace period.
+    await tx.lesson.updateMany({
+      where: { id: params.id, publishedAt: null, module: { course: { published: true } } },
+      data: { publishedAt: new Date() },
+    });
+    return published;
   });
 
   return NextResponse.json({ publishedCount: result.count });

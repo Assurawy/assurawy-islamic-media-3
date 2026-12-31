@@ -9,12 +9,13 @@ export async function GET() {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
   }
 
-  const attempts = await prisma.quizAttempt.findMany({
-    where: { studentId: session.sub },
-    orderBy: { submittedAt: "desc" },
-    take: 10,
-    include: { quiz: { select: { title: true } } },
-  });
+  const [courseAttempts, programAttempts] = await Promise.all([
+    prisma.quizAttempt.findMany({ where: { studentId: session.sub }, orderBy: { submittedAt: "desc" }, take: 10, include: { quiz: { select: { title: true } } } }),
+    prisma.programQuizAttempt.findMany({ where: { studentId: session.sub }, orderBy: { submittedAt: "desc" }, take: 10, include: { quiz: { select: { title: true } } } }),
+  ]);
+  const attempts = [...courseAttempts, ...programAttempts]
+    .sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime())
+    .slice(0, 10);
 
   return NextResponse.json({
     attempts: attempts.map((a) => ({

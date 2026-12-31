@@ -77,7 +77,8 @@ function expectedLevelEnd(
 
 export async function getCourseCompletionForStudent(
   studentId: string,
-  courseId: string
+  courseId: string,
+  programCourseId?: string
 ): Promise<CourseCompletion> {
   const course = await prisma.course.findUnique({
     where: { id: courseId },
@@ -90,14 +91,19 @@ export async function getCourseCompletionForStudent(
     return { courseId, title: "", enrolled: false, totalLessons: 0, completedLessons: 0, percentage: 0, completed: false };
   }
 
-  const enrollment = await prisma.enrollment.findUnique({
-    where: { studentId_courseId: { studentId, courseId } },
-    select: { id: true },
-  });
+  const enrollment = programCourseId
+    ? await (async () => {
+        const placement = await prisma.programCourse.findFirst({ where: { id: programCourseId, courseId }, select: { level: { select: { programId: true } } } });
+        if (!placement) return null;
+        return prisma.programEnrollment.findUnique({ where: { studentId_programId: { studentId, programId: placement.level.programId } }, select: { id: true } });
+      })()
+    : await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId, courseId } }, select: { id: true } });
 
   const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
   const completedLessons = lessonIds.length
-    ? await prisma.lessonProgress.count({ where: { studentId, lessonId: { in: lessonIds } } })
+    ? programCourseId
+      ? await prisma.programLessonProgress.count({ where: { studentId, programCourseId, lessonId: { in: lessonIds } } })
+      : await prisma.lessonProgress.count({ where: { studentId, lessonId: { in: lessonIds } } })
     : 0;
 
   const totalLessons = lessonIds.length;
@@ -214,7 +220,7 @@ export async function recalculateLevelProgress(studentId: string, programLevelId
 
   let completedRequired = 0;
   for (const pc of requiredCourses) {
-    const c = await getCourseCompletionForStudent(studentId, pc.courseId);
+    const c = await getCourseCompletionForStudent(studentId, pc.courseId, pc.id);
     if (c.completed) completedRequired++;
   }
 
@@ -547,12 +553,12 @@ export async function getProgramRoadmap(studentId: string, programId: string) {
     const courses = [];
     for (const pc of level.programCourses) {
       const completion = enrollment
-        ? await getCourseCompletionForStudent(studentId, pc.courseId)
+        ? await getCourseCompletionForStudent(studentId, pc.courseId, pc.id)
         : null;
       const unmetPrereqs: string[] = [];
       for (const pr of pc.prerequisites) {
         const prereqCompletion = enrollment
-          ? await getCourseCompletionForStudent(studentId, pr.prerequisite.courseId)
+          ? await getCourseCompletionForStudent(studentId, pr.prerequisite.courseId, pr.prerequisite.id)
           : null;
         if (!prereqCompletion?.completed) unmetPrereqs.push(pr.prerequisite.courseId);
       }

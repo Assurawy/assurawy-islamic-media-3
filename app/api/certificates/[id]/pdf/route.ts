@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const certificate = await prisma.certificate.findUnique({
-    where: { certificateNo: params.id },
+    where: { certificateNo: params.id, revokedAt: null },
     include: { student: { select: { name: true } } },
   });
 

@@ -15,7 +15,7 @@ export async function GET(
     const certificateNo = resolvedParams.id;
 
     const certificate = await prisma.certificate.findUnique({
-      where: { certificateNo },
+      where: { certificateNo, revokedAt: null },
       include: { student: { select: { name: true } } },
     });
 

@@ -18,10 +18,20 @@ export const BADGE_CATALOG = [
   { code: "streak_30", name: "Month of Dedication", description: "Maintained a 30-day learning streak.", icon: "🕌" },
 ] as const;
 
-export async function awardPoints(userId: string, amount: number) {
-  await prisma.user.update({
-    where: { id: userId },
-    data: { points: { increment: amount } },
+export async function awardPoints(
+  userId: string,
+  amount: number,
+  scope: { scopeType?: "GLOBAL" | "COURSE" | "PROGRAM" | "PROGRAM_COURSE"; scopeId?: string; reason?: string; sourceKey?: string } = {},
+) {
+  if (!Number.isInteger(amount) || amount <= 0) return;
+  await prisma.$transaction(async (tx) => {
+    if (scope.sourceKey && await tx.pointEvent.findUnique({ where: { sourceKey: scope.sourceKey } })) return;
+    await tx.user.update({ where: { id: userId }, data: { points: { increment: amount } } });
+    await tx.pointEvent.create({ data: {
+      userId, amount, reason: scope.reason ?? "Learning activity",
+      scopeType: scope.scopeType ?? "GLOBAL", scopeId: scope.scopeId,
+      sourceKey: scope.sourceKey,
+    } });
   });
 }
 

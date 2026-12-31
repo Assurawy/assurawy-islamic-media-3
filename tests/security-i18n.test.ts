@@ -1,7 +1,9 @@
+import { pointsAfterScopedReset, sumPointEventsByUser } from "../lib/point-ledger";
 import { strict as assert } from "node:assert";
 import { checkRateLimit, clientIp, isRateLimited, resetRateLimit } from "../lib/rate-limit";
 import { generateCertificateNo } from "../lib/certificate-number";
 import { getDictionary } from "../lib/i18n";
+import { calculateDisciplineDeduction, isEligibleForDiscipline } from "../lib/lesson-discipline-rules";
 import { calculateJuzProgress, isValidQuranAyahRange, isValidQuranPassage, resolveSurahNumber } from "../lib/quran-reference";
 
 const rateLimitKey = "security-test-" + Date.now();
@@ -85,3 +87,26 @@ assert.equal(calculateTajweedResult(TAJWEED_CATEGORIES.map(() => ({ score: 8, ma
 assert.throws(() => calculateTajweedResult([{ score: 11, maxScore: 10 }, ...TAJWEED_CATEGORIES.slice(1).map(() => ({ score: 5, maxScore: 10 }))]));
 assert.throws(() => calculateTajweedResult([{ score: 1, maxScore: 0 }, ...TAJWEED_CATEGORIES.slice(1).map(() => ({ score: 5, maxScore: 10 }))]));
 assert.throws(() => calculateTajweedResult([{ score: 1, maxScore: 10 }]));
+
+const publication = new Date("2026-01-01T00:00:00.000Z");
+const deadline = new Date("2026-01-08T00:00:00.000Z");
+assert.equal(isEligibleForDiscipline(publication, new Date("2026-01-07T23:59:59.000Z"), deadline), false);
+assert.equal(isEligibleForDiscipline(publication, deadline, deadline), false); // opening exactly at the deadline is on time
+assert.equal(isEligibleForDiscipline(publication, null, deadline), true);
+assert.equal(isEligibleForDiscipline(publication, new Date("2026-01-08T00:00:01.000Z"), deadline), true);
+
+const signedResetTotals = sumPointEventsByUser([
+  { userId: "student-a", amount: 40 },
+  { userId: "student-a", amount: -15 },
+  { userId: "student-b", amount: -8 },
+]);
+if (signedResetTotals.get("student-a") !== 25) throw new Error("Signed point events must net discipline deductions against awards.");
+if (pointsAfterScopedReset(70, signedResetTotals.get("student-a")!) !== 45) throw new Error("Scoped reset must remove net earned points and restore deducted points.");
+if (pointsAfterScopedReset(3, 10) !== 0) throw new Error("Scoped reset must not make point balances negative.");
+if (pointsAfterScopedReset(25, -15) !== 40) throw new Error("Resetting a penalty-only scope must restore the deducted points.");
+
+assert.equal(calculateDisciplineDeduction(100, 25), 25);
+assert.equal(calculateDisciplineDeduction(7, 25), 7);
+assert.equal(calculateDisciplineDeduction(0, 25), 0);
+assert.equal(calculateDisciplineDeduction(-8, 25), 0);
+assert.equal(calculateDisciplineDeduction(10, -2), 0);

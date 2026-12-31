@@ -44,10 +44,19 @@ export async function GET() {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
+    const programQuizAttempts = await prisma.programQuizAttempt.findMany({
+      where: { studentId: session.sub },
+      orderBy: { submittedAt: "desc" },
+      take: 10,
+      select: { id: true, percentage: true, passed: true, submittedAt: true, quiz: { select: { title: true } } },
+    });
     const { quizAttempts, ...rest } = user;
+    const quizScores = [...quizAttempts, ...programQuizAttempts]
+      .sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime())
+      .slice(0, 10);
     return NextResponse.json({
       ...rest,
-      quizScores: quizAttempts.map((a) => ({
+      quizScores: quizScores.map((a) => ({
         id: a.id,
         title: a.quiz.title,
         percentage: a.percentage,

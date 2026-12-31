@@ -98,3 +98,17 @@ export async function isLessonLocked(
   const locked = await getLockedLessonIds(studentId, courseId);
   return locked.has(lessonId);
 }
+
+/** Program placement equivalent of sequential lesson locking; it never reads standalone progress. */
+export async function isProgramLessonLocked(studentId: string, courseId: string, lessonId: string, programCourseId: string): Promise<boolean> {
+  const ordered = await getOrderedLessons(courseId);
+  let blocked = false;
+  for (const lesson of ordered) {
+    if (lesson.id === lessonId) return blocked;
+    const satisfied = lesson.quizId
+      ? Boolean(await prisma.programQuizAttempt.findFirst({ where: { studentId, programCourseId, quizId: lesson.quizId, passed: true }, select: { id: true } }))
+      : Boolean(await prisma.programLessonProgress.findUnique({ where: { studentId_programCourseId_lessonId: { studentId, programCourseId, lessonId: lesson.id } }, select: { id: true } }));
+    if (!satisfied) blocked = true;
+  }
+  return true;
+}

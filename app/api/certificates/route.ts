@@ -9,7 +9,7 @@ export async function GET() {
   }
 
   const certificates = await prisma.certificate.findMany({
-    where: { studentId: session.sub },
+    where: { studentId: session.sub, revokedAt: null },
     orderBy: { issuedAt: "desc" }
   });
 

@@ -40,6 +40,8 @@ model User {
   forumComments         ForumComment[]
   forumPosts            ForumPost[]
   lessonProgress        LessonProgress[]
+  lessonDisciplinePenalties LessonDisciplinePenalty[]
+  pointEvents            PointEvent[]
   liveAttendances       LiveAttendance[]
   liveClasses           LiveClass[]            @relation("TeacherLiveClasses")
   memorization          MemorizationEntry[]
@@ -70,6 +72,8 @@ model User {
   tajweedAssessmentsGiven    TajweedAssessment[] @relation("TajweedAssessor")
 
   @@index([role])
+  programLessonProgress ProgramLessonProgress[]
+  programQuizAttempts ProgramQuizAttempt[]
 }
 
 model Course {
@@ -148,15 +152,19 @@ model Lesson {
   audioUrl    String?
   content     String?
   moduleId    String
+  publishedAt DateTime?
+  disciplinePoints Int @default(0)
   attachments Attachment[]
   module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress    LessonProgress[]
   views       LessonView[]
+  disciplinePenalties LessonDisciplinePenalty[]
   contentBlocks LessonContentBlock[]
   quiz        Quiz?
   schedules   Schedule[]
 
   @@index([moduleId])
+  programProgress ProgramLessonProgress[]
 }
 
 model Attachment {
@@ -287,6 +295,7 @@ model Quiz {
   questions    Question[]
   lesson       Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   attempts     QuizAttempt[]
+  programAttempts ProgramQuizAttempt[]
 }
 
 model Question {
@@ -367,6 +376,9 @@ model Certificate {
   courseId       String?
   programId      String?
   programLevelId String?
+  revokedAt      DateTime?
+  revokedReason  String?
+  revokedById    String?
   student       User     @relation(fields: [studentId], references: [id])
   course       Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
   program      Program?      @relation(fields: [programId], references: [id], onDelete: SetNull)
@@ -376,6 +388,7 @@ model Certificate {
   @@index([courseId])
   @@index([programId])
   @@index([programLevelId])
+  @@index([revokedAt])
 }
 
 model MemorizationEntry {
@@ -759,6 +772,7 @@ enum PaymentStatus {
 }
 
 model LessonView {
+  progressPercent Int      @default(0)
   id       String   @id @default(cuid())
   userId   String
   lessonId String
@@ -944,12 +958,50 @@ model ProgramCourse {
   @@unique([programLevelId, courseId])
   @@index([programLevelId])
   @@index([courseId])
+  lessonProgress ProgramLessonProgress[]
+  quizAttempts ProgramQuizAttempt[]
 }
 
 // Self-join on ProgramCourse: programCourseId requires prerequisiteId to be
 // completed first (e.g. "Arabic 201" requires "Arabic 101"). Scoped to
 // ProgramCourse rather than raw Course so a prerequisite is always
 // meaningful within one program's structure.
+model ProgramLessonProgress {
+  id             String       @id @default(cuid())
+  studentId      String
+  programCourseId String
+  lessonId       String
+  completedAt    DateTime     @default(now())
+  student        User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  programCourse  ProgramCourse @relation(fields: [programCourseId], references: [id], onDelete: Cascade)
+  lesson         Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, programCourseId, lessonId])
+  @@index([programCourseId, studentId])
+  @@index([studentId, lessonId])
+}
+
+model ProgramQuizAttempt {
+  id               String        @id @default(cuid())
+  studentId        String
+  programCourseId  String
+  quizId           String
+  answers          Json
+  score            Int
+  maxScore         Int
+  percentage       Int
+  passed           Boolean
+  timeTakenSeconds Int?
+  autoSubmitted    Boolean       @default(false)
+  submittedAt      DateTime      @default(now())
+  student          User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  programCourse    ProgramCourse @relation(fields: [programCourseId], references: [id], onDelete: Cascade)
+  quiz             Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, programCourseId, quizId])
+  @@index([programCourseId, studentId])
+}
+
 model ProgramCoursePrerequisite {
   id              String @id @default(cuid())
   programCourseId String
@@ -1094,4 +1146,34 @@ model TajweedAssessmentScore {
 
   @@unique([assessmentId, category])
   @@index([assessmentId])
+}
+
+
+model LessonDisciplinePenalty {
+  id        String   @id @default(cuid())
+  studentId String
+  lessonId  String
+  points    Int
+  appliedAt DateTime @default(now())
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lessonId])
+  @@index([lessonId])
+  @@index([studentId])
+}
+
+model PointEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  reason    String
+  scopeType String   @default("GLOBAL")
+  scopeId   String?
+  sourceKey String?  @unique
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([scopeType, scopeId, userId])
+  @@index([userId, createdAt])
 }

@@ -158,7 +158,7 @@ export default async function RoadmapPage(props: { searchParams: Promise<{ progr
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <Link href={`/courses/${c.courseId}`} className="text-sm font-medium text-deep hover:underline">
+                            <Link href={`/courses/${c.courseId}?programCourseId=${c.programCourseId}`} className="text-sm font-medium text-deep hover:underline">
                               {c.title}
                             </Link>
                             {!c.required && <span className="text-[10px] text-ink/40">elective</span>}
@@ -175,7 +175,7 @@ export default async function RoadmapPage(props: { searchParams: Promise<{ progr
                           <Badge tone="emerald">Done</Badge>
                         ) : c.completion?.enrolled ? (
                           <Link
-                            href={`/courses/${c.courseId}`}
+                            href={`/courses/${c.courseId}?programCourseId=${c.programCourseId}`}
                             className="focus-ring rounded-full border border-emerald/30 px-3 py-1 text-[11px] font-semibold text-emerald hover:bg-emerald/5"
                           >
                             Continue

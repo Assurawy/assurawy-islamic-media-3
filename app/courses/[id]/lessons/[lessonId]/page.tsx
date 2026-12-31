@@ -4,7 +4,7 @@ import T, { translateT } from "@/components/dashboard/T";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import QuizTimer from "@/components/QuizTimer";
 import BlockRenderer, { type ContentBlock } from "@/components/lessons/BlockRenderer";
@@ -43,6 +43,8 @@ type LeaderboardEntry = {
 export default function LessonPlayerPage() {
   const { lang, t } = useLanguage();
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
+  const searchParams = useSearchParams();
+  const programCourseId = searchParams.get("programCourseId");
 
 
   const [lesson, setLesson] = useState<LessonData | null>(null);
@@ -84,7 +86,7 @@ export default function LessonPlayerPage() {
     if (now - lastHeartbeatRef.current < 15000) return;
     lastHeartbeatRef.current = now;
     const percent = Math.round((currentTime / duration) * 100);
-    fetch(`/api/lessons/${lessonId}/progress`, {
+    fetch(`/api/lessons/${lessonId}/progress${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ progressPercent: percent }),
@@ -95,7 +97,7 @@ export default function LessonPlayerPage() {
   }
 
   useEffect(() => {
-    fetch(`/api/lessons/${lessonId}`)
+    fetch(`/api/lessons/${lessonId}${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`)
       .then(async (r) => {
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || "Could not load lesson.");
@@ -120,7 +122,7 @@ export default function LessonPlayerPage() {
     setMarking(true);
     setFlash(null);
     setError(null);
-    const res = await fetch(`/api/lessons/${lessonId}/complete`, { method: "POST" });
+    const res = await fetch(`/api/lessons/${lessonId}/complete${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`, { method: "POST" });
     const data = await res.json();
     setMarking(false);
     if (!res.ok) {
@@ -143,7 +145,7 @@ export default function LessonPlayerPage() {
     const res = await fetch(`/api/quizzes/${lesson.quiz.id}/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ answers, timeTakenSeconds: elapsedRef.current, autoSubmitted: auto }),
+      body: JSON.stringify({ answers, timeTakenSeconds: elapsedRef.current, autoSubmitted: auto, ...(programCourseId ? { programCourseId } : {}) }),
     });
     const data = await res.json();
     setSubmittingQuiz(false);
@@ -172,7 +174,7 @@ export default function LessonPlayerPage() {
       <section className="lux-page mx-auto max-w-3xl px-5 py-20 text-center">
         <p className="text-4xl">🔒</p>
         <p className="mt-4 text-ink/70">{error}</p>
-        <Link href={`/courses/${courseId}`} className="mt-6 inline-block text-sm font-semibold text-emerald hover:text-deep">
+        <Link href={`/courses/${courseId}${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`} className="mt-6 inline-block text-sm font-semibold text-emerald hover:text-deep">
           ← Back to course
         </Link>
       </section>
@@ -185,7 +187,7 @@ export default function LessonPlayerPage() {
   return (
     <section className="lux-page mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
       <div className="lux-page mx-auto max-w-5xl">
-      <Link href={`/courses/${courseId}`} className="text-xs font-semibold text-emerald hover:text-deep">
+      <Link href={`/courses/${courseId}${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`} className="text-xs font-semibold text-emerald hover:text-deep">
         ← Back to {courseTitle}
       </Link>
       <div className="premium-card mt-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
@@ -276,7 +278,7 @@ export default function LessonPlayerPage() {
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-deep/10 pt-6">
           {previousLesson ? (
             <Link
-              href={`/courses/${courseId}/lessons/${previousLesson.id}`}
+              href={`/courses/${courseId}/lessons/${previousLesson.id}${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`}
               className="focus-ring flex min-w-0 flex-1 items-center gap-2 rounded-xl2 border border-deep/10 bg-white px-4 py-3 text-sm hover:border-emerald"
             >
               <span aria-hidden>←</span>
@@ -302,7 +304,7 @@ export default function LessonPlayerPage() {
               </span>
             ) : (
               <Link
-                href={`/courses/${courseId}/lessons/${nextLesson.id}`}
+                href={`/courses/${courseId}/lessons/${nextLesson.id}${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`}
                 className="focus-ring flex min-w-0 flex-1 items-center justify-end gap-2 rounded-xl2 border border-deep/10 bg-white px-4 py-3 text-right text-sm hover:border-emerald"
               >
                 <span className="min-w-0">

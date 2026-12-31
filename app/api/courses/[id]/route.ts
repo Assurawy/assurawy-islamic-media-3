@@ -113,19 +113,30 @@ export async function PATCH(req: NextRequest, props: Params) {
     sequentialUnlockEnabled,
   } = body;
 
-  const updated = await prisma.course.update({
-    where: { id: params.id },
-    data: {
-      title,
-      description,
-      level,
-      thumbnailUrl,
-      published,
-      priceKobo,
-      certificatesEnabled,
-      plannedLessonCount,
-      sequentialUnlockEnabled,
-    },
+  const updated = await prisma.$transaction(async (tx) => {
+    const nextCourse = await tx.course.update({
+      where: { id: params.id },
+      data: {
+        title,
+        description,
+        level,
+        thumbnailUrl,
+        published,
+        priceKobo,
+        certificatesEnabled,
+        plannedLessonCount,
+        sequentialUnlockEnabled,
+      },
+    });
+    // Starting the course's public availability also starts the seven-day
+    // lesson deadline for legacy lessons and blocks published beforehand.
+    if (published === true && !course.published) {
+      await tx.lesson.updateMany({
+        where: { module: { courseId: params.id }, publishedAt: null },
+        data: { publishedAt: new Date() },
+      });
+    }
+    return nextCourse;
   });
 
   // Announce only on the false -> true transition, so re-saving an already

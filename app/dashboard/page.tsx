@@ -14,7 +14,7 @@ export const metadata = { title: "Student Dashboard — Assurawy Islamic Media" 
 export default async function DashboardPage() {
   const session = (await getSession())!;
 
-  const [user, enrollments, certificates, quizAttempts] = await Promise.all([
+  const [user, enrollments, certificates, courseQuizAttempts, programQuizAttempts] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.sub },
       select: { name: true, avatarUrl: true },
@@ -30,7 +30,16 @@ export default async function DashboardPage() {
       take: 5,
       include: { quiz: { select: { title: true } } },
     }),
+    prisma.programQuizAttempt.findMany({
+      where: { studentId: session.sub },
+      orderBy: { submittedAt: "desc" },
+      take: 5,
+      include: { quiz: { select: { title: true } } },
+    }),
   ]);
+  const quizAttempts = [...courseQuizAttempts, ...programQuizAttempts]
+    .sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime())
+    .slice(0, 5);
 
   const completedLessonIds = new Set(
     (
