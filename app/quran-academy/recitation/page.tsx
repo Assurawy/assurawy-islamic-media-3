@@ -184,12 +184,12 @@ export default function RecitationPage() {
                 </p>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    r.feedback
+                    r.reviewStatus === "REVIEWED"
                       ? "bg-emerald/10 text-emerald"
-                      : "bg-gold/10 text-gold"
+                      : r.reviewStatus === "NEEDS_REVISION" ? "bg-amber-100 text-amber-800" : "bg-gold/10 text-gold"
                   }`}
                 >
-                  {r.feedback ? "Reviewed" : "Pending review"}
+                  {r.reviewStatus === "NEEDS_REVISION" ? "Needs revision" : r.reviewStatus === "REVIEWED" ? "Reviewed" : "Pending review"}
                 </span>
               </div>
               <p className="mt-1 text-xs text-ink/50">Riwayah: {r.riwayah || "Hafs an Asim"}</p>

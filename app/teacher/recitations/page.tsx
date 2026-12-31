@@ -105,7 +105,7 @@ export default function TeacherRecitationsPage() {
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    r.feedback ? "bg-emerald/10 text-emerald" : "bg-gold/10 text-gold"
+                    r.reviewStatus === "REVIEWED" ? "bg-emerald/10 text-emerald" : r.reviewStatus === "NEEDS_REVISION" ? "bg-amber-100 text-amber-800" : "bg-gold/10 text-gold"
                   }`}
                 >
                   {r.feedback ? "Reviewed" : "Pending review"}

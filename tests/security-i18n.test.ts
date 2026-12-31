@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { checkRateLimit, clientIp, isRateLimited, resetRateLimit } from "../lib/rate-limit";
 import { generateCertificateNo } from "../lib/certificate-number";
 import { getDictionary } from "../lib/i18n";
+import { isValidQuranAyahRange, isValidQuranPassage, resolveSurahNumber } from "../lib/quran-reference";
 
 const rateLimitKey = "security-test-" + Date.now();
 const first = checkRateLimit(rateLimitKey, { limit: 2, windowMs: 60_000 });
@@ -40,3 +41,15 @@ assert.equal(getDictionary("ar")["Our Mission"], "رسالتنا");
 assert.equal(getDictionary("en")["Active Students"] ?? "Active Students", "Active Students");
 
 console.log("Security and i18n smoke tests passed.");
+
+
+assert.equal(resolveSurahNumber("Al-Baqarah"), 2);
+assert.equal(resolveSurahNumber("Surah An-Nas"), 114);
+assert.equal(resolveSurahNumber("115"), null);
+assert.equal(isValidQuranPassage("Al-Baqarah", 1, 286), true);
+assert.equal(isValidQuranPassage("Al-Baqarah", 287, 287), false);
+assert.equal(isValidQuranPassage("Al-Fatihah", 1, 7), true);
+assert.equal(isValidQuranAyahRange("Al-Fatihah", "1–7"), true);
+assert.equal(isValidQuranAyahRange("Al-Fatihah", "7-8"), false);
+assert.equal(isValidQuranAyahRange("Al-Baqarah", "1-10"), true);
+assert.equal(isValidQuranAyahRange("Al-Baqarah", "10-1"), false);
