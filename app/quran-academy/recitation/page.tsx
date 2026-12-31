@@ -3,6 +3,7 @@ import T, { translateT } from "@/components/dashboard/T";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { uploadFileToStorage } from "@/lib/upload-client";
 export const dynamic = "force-dynamic";
 
@@ -88,7 +89,7 @@ export default function RecitationPage() {
   return (
     <section className="lux-page mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold">Qur'an Academy</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold text-deep"><T k="Recitation Submission" /></h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="mt-2 font-display text-3xl font-semibold text-deep"><T k="Recitation Submission" /></h1><Link href="/quran-academy/tajweed" className="focus-ring rounded-full border border-emerald/30 px-4 py-2 text-xs font-semibold text-emerald hover:bg-emerald/5">My Tajweed assessments</Link></div>
       <p className="mt-2 max-w-2xl text-sm text-ink/60">
         Record and upload your recitation for tajweed feedback from a teacher.
       </p>
