@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFImage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import fs from "fs/promises";
 import path from "path";
@@ -35,6 +35,10 @@ type CertificateData = {
   totalScore?: number;
   maxScore?: number;
   overallPercentage?: number;
+  organizationName?: string;
+  tagline?: string;
+  signatoryTitle?: string;
+  signatoryOrg?: string;
 };
 
 const C = {
@@ -157,6 +161,99 @@ async function readOptionalPng(url: string | undefined, fallbackPath: string): P
   } catch { return null; }
 }
 
+
+function drawCourseCompletionLayout(args: {
+  page: PDFPage; body: PDFFont; display: PDFFont; script: PDFFont;
+  logo: PDFImage | null; signature: PDFImage | null;
+  studentName: string; courseTitle: string; programTitle?: string;
+  certificateNo: string; issuedAt: Date; certificateTitle?: string;
+  congratulatoryMessage?: string; verifyUrl?: string;
+  organizationName?: string; tagline?: string; signatoryTitle?: string; signatoryOrg?: string;
+}) {
+  const { page, body, display, script, logo, signature } = args;
+  const { width: w, height: h } = page.getSize();
+  const navy = rgb(0.039, 0.133, 0.224);
+  const gold = rgb(0.788, 0.604, 0.180);
+  const paleGold = rgb(0.906, 0.784, 0.431);
+  const cream = rgb(0.988, 0.973, 0.933);
+  const emerald = rgb(0.059, 0.361, 0.243);
+  const ink = navy;
+  const organization = (args.organizationName || "ASSURAWY ISLAMIC MEDIA").toUpperCase();
+  const tagline = args.tagline || "Knowledge. Faith. Transformation.";
+  const signatoryOrg = args.signatoryOrg || "Assurawy Islamic Media";
+  const date = args.issuedAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+  page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: cream });
+  const corners = [
+    "M 0 595 L 218 595 C 151 552 72 510 0 440 Z",
+    "M 842 595 L 624 595 C 691 552 770 510 842 440 Z",
+    "M 0 0 L 260 0 C 181 38 79 95 0 171 Z",
+    "M 842 0 L 582 0 C 661 38 763 95 842 171 Z",
+  ];
+  for (const path of corners) page.drawSvgPath(path, { color: navy });
+  page.drawRectangle({ x: 12, y: 12, width: w - 24, height: h - 24, borderColor: gold, borderWidth: 1.2 });
+  page.drawRectangle({ x: 20, y: 20, width: w - 40, height: h - 40, borderColor: paleGold, borderWidth: 0.45 });
+
+  if (logo) page.drawImage(logo, { x: 264, y: 508, width: 48, height: 48 });
+  page.drawLine({ start: { x: 324, y: 505 }, end: { x: 324, y: 559 }, thickness: 1.5, color: navy });
+  centered(page, organization, 486, 535, display, 17, navy);
+  centered(page, tagline, 486, 516, body, 9, navy);
+
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const x = 205 + i * 10;
+      const y = 425 + i * 4;
+      page.drawEllipse({ x: side < 0 ? x : w - x, y, xScale: 4.5, yScale: 9, color: gold, opacity: 0.92 });
+    }
+  }
+  page.drawRectangle({ x: 226, y: 408, width: 390, height: 48, color: navy, borderColor: gold, borderWidth: 2.2 });
+  page.drawRectangle({ x: 232, y: 414, width: 378, height: 36, borderColor: paleGold, borderWidth: 0.8 });
+  centered(page, args.certificateTitle || "COURSE COMPLETION CERTIFICATE", w / 2, 425, display, 18, rgb(1, 1, 1));
+
+  centered(page, "This is to certify that", w / 2, 377, body, 13, ink);
+  const name = shapeArabic(args.studentName.trim());
+  let nameSize = 36;
+  while (script.widthOfTextAtSize(name, nameSize) > 650 && nameSize > 22) nameSize -= 1;
+  centered(page, name, w / 2, 330, script, nameSize, navy);
+  page.drawLine({ start: { x: 155, y: 316 }, end: { x: 687, y: 316 }, thickness: 1.2, color: gold });
+  centered(page, "has successfully completed the course", w / 2, 288, body, 12, ink);
+
+  const course = shapeArabic(args.courseTitle);
+  let courseSize = 21;
+  while (display.widthOfTextAtSize(course, courseSize) > 590 && courseSize > 13) courseSize -= 1;
+  page.drawRectangle({ x: 222, y: 237, width: 398, height: 42, color: navy, borderColor: gold, borderWidth: 1.8 });
+  centered(page, course, w / 2, 250, display, courseSize, rgb(1, 1, 1));
+
+  const program = args.programTitle?.trim();
+  if (program) {
+    centered(page, "under the", w / 2, 211, body, 11, ink);
+    centered(page, program, w / 2, 191, display, 13, navy);
+    centered(page, `program organized by ${signatoryOrg}.`, w / 2, 173, body, 10, ink);
+  } else centered(page, `organized by ${signatoryOrg}.`, w / 2, 196, body, 11, ink);
+
+  const note = args.congratulatoryMessage || "May Allah accept this effort and make it beneficial.";
+  wrapText(note, body, 9, 590).slice(0, 2).forEach((line, i) => centered(page, shapeArabic(line), w / 2, 148 - i * 13, body, 9, emerald));
+
+  page.drawLine({ start: { x: 72, y: 91 }, end: { x: 770, y: 91 }, thickness: 0.7, color: gold });
+  page.drawText("Completion Date:", { x: 90, y: 68, font: body, size: 9, color: ink });
+  page.drawText(date, { x: 90, y: 53, font: display, size: 10, color: ink });
+  page.drawCircle({ x: w / 2, y: 67, size: 32, color: gold, borderColor: paleGold, borderWidth: 2 });
+  page.drawCircle({ x: w / 2, y: 67, size: 25, color: emerald, borderColor: cream, borderWidth: 1.3 });
+  page.drawCircle({ x: w / 2, y: 67, size: 19, borderColor: paleGold, borderWidth: 0.8 });
+  centered(page, "AIM", w / 2, 64, display, 11, cream);
+  if (signature) page.drawImage(signature, { x: 633, y: 62, width: 82, height: 30 });
+  page.drawLine({ start: { x: 610, y: 57 }, end: { x: 744, y: 57 }, thickness: 0.8, color: navy });
+  centered(page, args.signatoryTitle || "Director of Academic Affairs", 677, 43, display, 7.5, ink);
+  centered(page, signatoryOrg, 677, 32, body, 7, ink);
+  page.drawText(`Certificate No: ${args.certificateNo}`, { x: 90, y: 28, font: body, size: 6.5, color: ink });
+  const verify = args.verifyUrl ? `Verify: ${args.verifyUrl}` : "";
+  if (verify) {
+    const size = 6;
+    const width = body.widthOfTextAtSize(verify, size);
+    page.drawText(verify, { x: Math.max(90, w - 90 - Math.min(width, 360)), y: 28, font: body, size, color: emerald, maxWidth: 360 });
+  }
+}
+
 export async function generateCertificatePdf(data: CertificateData): Promise<Uint8Array> {
   const templateId = safeTemplate(data.templateId);
   const theme = TEMPLATES[templateId];
@@ -175,6 +272,7 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   const body = await pdf.embedFont(regularBytes, { subset: true });
   const display = await pdf.embedFont(boldBytes, { subset: true });
   const serifDisplay = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const script = await pdf.embedFont(StandardFonts.TimesRomanItalic);
   const displayFontFor = (value: string): PDFFont =>
     Array.from(value).every((character) => (character.codePointAt(0) || 0) <= 255)
       ? serifDisplay
@@ -183,6 +281,19 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   const signatureBytes = await readOptionalPng(data.directorSignatureUrl, "public/images/certificate/signature.png");
   const logo = logoBytes ? await pdf.embedPng(logoBytes).catch(() => null) : null;
   const signature = signatureBytes ? await pdf.embedPng(signatureBytes).catch(() => null) : null;
+
+  if (type === "COURSE") {
+    drawCourseCompletionLayout({
+      page, body, display, script, logo, signature,
+      studentName: data.studentName, courseTitle: data.courseTitle,
+      programTitle: data.programTitle, certificateNo: data.certificateNo,
+      issuedAt: data.issuedAt, certificateTitle: data.certificateTitle,
+      congratulatoryMessage: data.congratulatoryMessage, verifyUrl: data.verifyUrl,
+      organizationName: data.organizationName, tagline: data.tagline,
+      signatoryTitle: data.signatoryTitle, signatoryOrg: data.signatoryOrg,
+    });
+    return pdf.save();
+  }
 
   page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: theme.background });
   if (templateId === "classic-emerald") {

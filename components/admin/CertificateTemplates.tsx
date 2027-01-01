@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Eye, Loader2, Award } from "lucide-react";
 
 const templates = [
-  { id: "classic-emerald", name: "Classic Emerald", description: "Ivory stock, double emerald and gold frame, central academy seal.", style: "classic" },
+  { id: "classic-emerald", name: "Navy & Gold Course", description: "Formal navy title banner, gold geometric corners, course ribbon, embossed seal and director signature.", style: "classic" },
   { id: "royal-midnight", name: "Royal Midnight", description: "Midnight navy and antique gold with a formal ivory centre.", style: "royal" },
   { id: "minimal-editorial", name: "Minimal Editorial", description: "Quiet white space, charcoal hairline and a refined emerald accent.", style: "minimal" },
   { id: "andalusian-arch", name: "Andalusian Arch", description: "Parchment, pointed arch geometry and teal-gold detailing.", style: "andalusian" },

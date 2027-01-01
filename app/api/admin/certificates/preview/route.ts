@@ -12,14 +12,18 @@ export async function GET(request: NextRequest) {
   try {
     const pdf = await generateCertificatePdf({
       studentName: "SAUDAT BASHIR SULAIMAN",
-      courseTitle: "Diploma in Islamic Education",
-      programTitle: "Diploma in Islamic Education",
+      courseTitle: "Fiqhu",
+      programTitle: "Certificate in Islamic Education 1",
       certificateNo: "AIM-DEMO-2026-001",
       issuedAt: new Date(),
-      type: "PROGRAM",
+      type: "COURSE",
       templateId,
       verifyUrl: "https://assurawy.org/verify/AIM-DEMO-2026-001",
-      congratulatoryMessage: "Congratulations on completing your studies. May Allah place barakah in your knowledge and make it beneficial to the community.",
+      congratulatoryMessage: "May Allah accept this effort and make it beneficial.",
+      organizationName: "ASSURAWY ISLAMIC MEDIA",
+      tagline: "Knowledge. Faith. Transformation.",
+      signatoryTitle: "Director of Academic Affairs",
+      signatoryOrg: "Assurawy Islamic Media",
     });
     return new NextResponse(Buffer.from(pdf), {
       headers: {

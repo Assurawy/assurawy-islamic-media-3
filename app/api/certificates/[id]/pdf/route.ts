@@ -22,6 +22,7 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
   // score data is looked up by matching the title back to a real course.
   // If the course was renamed/deleted since, or has no quizzes yet, the
   // certificate still generates fine — just without the results table.
+  let linkedProgramNames: string[] = [];
   let totalScore: number | undefined;
   let maxScore: number | undefined;
   let overallPercentage: number | undefined;
@@ -38,12 +39,14 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
             },
           },
         },
+        programCourses: { select: { level: { select: { program: { select: { title: true } } } } } },
       },
     });
 
     // Two courses can share a title; show no results rather than the wrong ones.
 
     const course = matches.length === 1 ? matches[0] : null;
+    linkedProgramNames = Array.from(new Set((course?.programCourses ?? []).map((item) => item.level.program.title)));
 
 
     const quizIds = (course?.modules ?? [])
@@ -85,17 +88,21 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
     activeCertificateTemplate: string;
     certificateProgramTitle: string | null;
     logoUrl: string;
+    siteName: string;
+    siteTagline: string;
   } | null = null;
   try {
     siteSettings = await prisma.siteSettings.findUnique({
       where: { id: "default" },
-      select: { activeCertificateTemplate: true, certificateProgramTitle: true, logoUrl: true },
+      select: { activeCertificateTemplate: true, certificateProgramTitle: true, logoUrl: true, siteName: true, siteTagline: true },
     });
   } catch (settingsError) {
     // Preview deployments may target a database that has not received the
     // production-only additive migration yet. Keep legacy downloads usable.
     console.warn("Certificate template settings unavailable; using defaults.", settingsError);
   }
+
+  const resolvedProgramTitle = siteSettings?.certificateProgramTitle || (linkedProgramNames.length === 1 ? linkedProgramNames[0] : undefined);
 
   let pdfBytes: Uint8Array;
   try {
@@ -106,8 +113,12 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
       issuedAt: certificate.issuedAt,
       type: certificate.type as "COURSE" | "LEVEL" | "PROGRAM",
       templateId: siteSettings?.activeCertificateTemplate || "classic-emerald",
-      programTitle: siteSettings?.certificateProgramTitle || certificate.courseTitle,
+      programTitle: resolvedProgramTitle,
       logoUrl: siteSettings?.logoUrl,
+      organizationName: siteSettings?.siteName || "ASSURAWY ISLAMIC MEDIA",
+      tagline: siteSettings?.siteTagline || "Knowledge. Faith. Transformation.",
+      signatoryTitle: "Director of Academic Affairs",
+      signatoryOrg: siteSettings?.siteName || "Assurawy Islamic Media",
       verifyUrl: `${new URL(_req.url).origin}/verify/${encodeURIComponent(certificate.certificateNo)}`,
       totalScore,
       maxScore,
