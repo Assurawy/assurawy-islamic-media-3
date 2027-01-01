@@ -26,6 +26,9 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
   let totalScore: number | undefined;
   let maxScore: number | undefined;
   let overallPercentage: number | undefined;
+  let scoreRank: number | undefined;
+  let scoreCohortSize: number | undefined;
+  let scoreRemarks: string | undefined;
 
   try {
     const matches = await prisma.course.findMany({
@@ -40,6 +43,7 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
           },
         },
         programCourses: { select: { level: { select: { program: { select: { name: true } } } } } },
+        enrollments: { select: { studentId: true } },
       },
     });
 
@@ -55,28 +59,46 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
       .filter((id): id is string => Boolean(id));
 
     if (quizIds.length > 0) {
+      // Rank students enrolled in this course by their combined best quiz result.
+      // Latest attempt per student/quiz is counted once, so retakes do not inflate totals.
+      const cohortIds = Array.from(new Set([
+        ...(course?.enrollments ?? []).map((enrollment) => enrollment.studentId),
+        certificate.studentId,
+      ]));
       const attempts = await prisma.quizAttempt.findMany({
-        where: { studentId: certificate.studentId, quizId: { in: quizIds } },
+        where: { studentId: { in: cohortIds }, quizId: { in: quizIds } },
         orderBy: { submittedAt: "desc" },
-        select: { quizId: true, score: true, maxScore: true },
+        select: { studentId: true, quizId: true, score: true, maxScore: true },
       });
-
-      // Best/most recent attempt per quiz, to avoid double-counting retakes.
-      const bestPerQuiz = new Map<string, { score: number; maxScore: number }>();
-      for (const a of attempts) {
-        if (!bestPerQuiz.has(a.quizId)) {
-          bestPerQuiz.set(a.quizId, { score: a.score, maxScore: a.maxScore });
+      const bestByStudent = new Map<string, Map<string, { score: number; maxScore: number }>>();
+      for (const attempt of attempts) {
+        let studentBest = bestByStudent.get(attempt.studentId);
+        if (!studentBest) {
+          studentBest = new Map();
+          bestByStudent.set(attempt.studentId, studentBest);
+        }
+        if (!studentBest.has(attempt.quizId)) {
+          studentBest.set(attempt.quizId, { score: attempt.score, maxScore: attempt.maxScore });
         }
       }
-
-      if (bestPerQuiz.size > 0) {
-        totalScore = 0;
-        maxScore = 0;
-        for (const { score, maxScore: m } of bestPerQuiz.values()) {
-          totalScore += score;
-          maxScore += m;
+      const cohortResults = Array.from(bestByStudent.entries()).map(([studentId, scores]) => {
+        let score = 0;
+        let maximum = 0;
+        for (const result of scores.values()) {
+          score += result.score;
+          maximum += result.maxScore;
         }
-        overallPercentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : undefined;
+        return { studentId, score, maximum, percentage: maximum > 0 ? (score / maximum) * 100 : 0 };
+      }).filter((result) => result.maximum > 0)
+        .sort((a, b) => b.percentage - a.percentage || b.score - a.score);
+      const current = cohortResults.find((result) => result.studentId === certificate.studentId);
+      if (current) {
+        totalScore = current.score;
+        maxScore = current.maximum;
+        overallPercentage = Math.round(current.percentage);
+        scoreCohortSize = cohortResults.length;
+        scoreRank = cohortResults.findIndex((result) => result.percentage === current.percentage && result.score === current.score) + 1;
+        scoreRemarks = overallPercentage >= 90 ? "Outstanding — an excellent achievement." : overallPercentage >= 80 ? "Excellent work — maintain this standard." : overallPercentage >= 70 ? "Very good progress — continue striving for excellence." : overallPercentage >= 60 ? "Good effort — strengthen your consistency." : "Completion achieved — keep learning and improving.";
       }
     }
   } catch (err) {
@@ -129,6 +151,10 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
       totalScore,
       maxScore,
       overallPercentage,
+      scoreRank,
+      scoreCohortSize,
+      scoreRemarks,
+      duaText: "رَبِّ زِدْنِي عِلْمًا",
     });
   } catch (err) {
     // Keep PDF generation failures visible in server logs; embedded fonts cover
