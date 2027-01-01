@@ -22,6 +22,7 @@ type CertificateData = {
   issuedAt: Date;
   type?: CertificateType;
   templateId?: string;
+  templateBackgroundUrl?: string;
   certificateTitle?: string;
   programTitle?: string;
   arabicTitle?: string;
@@ -74,6 +75,19 @@ const TITLES: Record<CertificateType, { en: string; ar: string; lead: string }> 
   PROGRAM: { en: "CERTIFICATE OF PROGRAM COMPLETION", ar: "شهادة إتمام البرنامج", lead: "for successfully completing the program of study" },
 };
 const DEFAULT_WISH = "Barka da kammala karatu! Allah Ya sa albarka a ilimin da aka samu, Ya sa amfani gare shi da al'umma baki daya.";
+
+function isLatinOnly(value: string): boolean {
+  return Array.from(value).every((ch) => {
+    const code = ch.codePointAt(0) || 0;
+    return code <= 0x024f || /\\s/.test(ch);
+  });
+}
+
+function fitFontSize(text: string, font: PDFFont, maxWidth: number, startSize: number, minSize: number): number {
+  let size = startSize;
+  while (size > minSize && font.widthOfTextAtSize(text, size) > maxWidth) size -= 0.5;
+  return size;
+}
 
 function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
   const lines: string[] = [];
@@ -162,15 +176,48 @@ async function readOptionalPng(url: string | undefined, fallbackPath: string): P
 }
 
 
+function drawSealMedallion(
+  page: PDFPage,
+  cx: number,
+  cy: number,
+  logo: PDFImage | null,
+  gold: ReturnType<typeof rgb>,
+  paleGold: ReturnType<typeof rgb>,
+  emerald: ReturnType<typeof rgb>,
+  cream: ReturnType<typeof rgb>,
+  display: PDFFont
+) {
+  page.drawPolygon([
+    { x: cx - 18, y: cy - 16 }, { x: cx - 28, y: cy - 46 },
+    { x: cx - 12, y: cy - 38 }, { x: cx - 4, y: cy - 48 }, { x: cx + 2, y: cy - 18 },
+  ], { color: gold });
+  page.drawPolygon([
+    { x: cx + 18, y: cy - 16 }, { x: cx + 28, y: cy - 46 },
+    { x: cx + 12, y: cy - 38 }, { x: cx + 4, y: cy - 48 }, { x: cx - 2, y: cy - 18 },
+  ], { color: gold });
+  for (let i = 0; i < 18; i++) {
+    const angle = (i / 18) * Math.PI * 2;
+    page.drawCircle({ x: cx + Math.cos(angle) * 31, y: cy + Math.sin(angle) * 31, size: 5.5, color: gold });
+  }
+  page.drawCircle({ x: cx, y: cy, size: 29, color: paleGold, borderColor: gold, borderWidth: 1.8 });
+  page.drawCircle({ x: cx, y: cy, size: 23, color: emerald, borderColor: cream, borderWidth: 1.2 });
+  if (logo) {
+    const dims = logo.scaleToFit(30, 30);
+    page.drawImage(logo, { x: cx - dims.width / 2, y: cy - dims.height / 2, width: dims.width, height: dims.height });
+  } else {
+    centered(page, "AIM", cx, cy - 4, display, 10, cream);
+  }
+}
+
 function drawCourseCompletionLayout(args: {
   page: PDFPage; body: PDFFont; display: PDFFont; script: PDFFont;
-  logo: PDFImage | null; signature: PDFImage | null;
+  logo: PDFImage | null; signature: PDFImage | null; background: PDFImage | null;
   studentName: string; courseTitle: string; programTitle?: string;
   certificateNo: string; issuedAt: Date; certificateTitle?: string;
   congratulatoryMessage?: string; verifyUrl?: string;
   organizationName?: string; tagline?: string; signatoryTitle?: string; signatoryOrg?: string;
 }) {
-  const { page, body, display, script, logo, signature } = args;
+  const { page, body, display, script, logo, signature, background } = args;
   const { width: w, height: h } = page.getSize();
   const navy = rgb(0.039, 0.133, 0.224);
   const gold = rgb(0.788, 0.604, 0.180);
@@ -183,47 +230,55 @@ function drawCourseCompletionLayout(args: {
   const signatoryOrg = args.signatoryOrg || "Assurawy Islamic Media";
   const date = args.issuedAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-  page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: cream });
-  const corners = [
-    "M 0 595 L 218 595 C 151 552 72 510 0 440 Z",
-    "M 842 595 L 624 595 C 691 552 770 510 842 440 Z",
-    "M 0 0 L 260 0 C 181 38 79 95 0 171 Z",
-    "M 842 0 L 582 0 C 661 38 763 95 842 171 Z",
-  ];
-  for (const path of corners) page.drawSvgPath(path, { color: navy });
-  page.drawRectangle({ x: 12, y: 12, width: w - 24, height: h - 24, borderColor: gold, borderWidth: 1.2 });
-  page.drawRectangle({ x: 20, y: 20, width: w - 40, height: h - 40, borderColor: paleGold, borderWidth: 0.45 });
+  if (background) {
+    page.drawImage(background, { x: 0, y: 0, width: w, height: h });
+  } else {
+    page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: cream });
+    const corners = [
+      "M 0 595 L 218 595 C 151 552 72 510 0 440 Z",
+      "M 842 595 L 624 595 C 691 552 770 510 842 440 Z",
+      "M 0 0 L 260 0 C 181 38 79 95 0 171 Z",
+      "M 842 0 L 582 0 C 661 38 763 95 842 171 Z",
+    ];
+    for (const corner of corners) page.drawSvgPath(corner, { color: navy });
+    page.drawRectangle({ x: 12, y: 12, width: w - 24, height: h - 24, borderColor: gold, borderWidth: 1.2 });
+    page.drawRectangle({ x: 20, y: 20, width: w - 40, height: h - 40, borderColor: paleGold, borderWidth: 0.45 });
+  }
 
-  if (logo) page.drawImage(logo, { x: 264, y: 508, width: 48, height: 48 });
+  if (logo && !background) page.drawImage(logo, { x: 264, y: 508, width: 48, height: 48 });
   page.drawLine({ start: { x: 324, y: 505 }, end: { x: 324, y: 559 }, thickness: 1.5, color: navy });
   centered(page, organization, 486, 535, display, 17, navy);
   centered(page, tagline, 486, 516, body, 9, navy);
 
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 5; i++) {
-      const x = 205 + i * 10;
-      const y = 425 + i * 4;
-      page.drawEllipse({ x: side < 0 ? x : w - x, y, xScale: 4.5, yScale: 9, color: gold, opacity: 0.92 });
+  if (!background) {
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) {
+        const x = 205 + i * 10;
+        const y = 425 + i * 4;
+        page.drawEllipse({ x: side < 0 ? x : w - x, y, xScale: 4.5, yScale: 9, color: gold, opacity: 0.92 });
+      }
     }
+    page.drawRectangle({ x: 226, y: 408, width: 390, height: 48, color: navy, borderColor: gold, borderWidth: 2.2 });
+    page.drawRectangle({ x: 232, y: 414, width: 378, height: 36, borderColor: paleGold, borderWidth: 0.8 });
   }
-  page.drawRectangle({ x: 226, y: 408, width: 390, height: 48, color: navy, borderColor: gold, borderWidth: 2.2 });
-  page.drawRectangle({ x: 232, y: 414, width: 378, height: 36, borderColor: paleGold, borderWidth: 0.8 });
   centered(page, args.certificateTitle || "COURSE COMPLETION CERTIFICATE", w / 2, 425, display, 18, rgb(1, 1, 1));
 
   centered(page, "This is to certify that", w / 2, 377, body, 13, ink);
   const name = shapeArabic(args.studentName.trim());
-  const nameFont = Array.from(args.studentName).every((character) => (character.codePointAt(0) || 0) <= 255) ? script : display;
-  let nameSize = 36;
-  while (nameFont.widthOfTextAtSize(name, nameSize) > 650 && nameSize > 22) nameSize -= 1;
+  const nameFont = isLatinOnly(args.studentName) ? script : display;
+  const nameSize = fitFontSize(name, nameFont, 650, isLatinOnly(args.studentName) ? 44 : 34, 22);
   centered(page, name, w / 2, 330, nameFont, nameSize, navy);
   page.drawLine({ start: { x: 155, y: 316 }, end: { x: 687, y: 316 }, thickness: 1.2, color: gold });
   centered(page, "has successfully completed the course", w / 2, 288, body, 12, ink);
 
   const course = shapeArabic(args.courseTitle);
-  let courseSize = 21;
-  while (display.widthOfTextAtSize(course, courseSize) > 590 && courseSize > 13) courseSize -= 1;
-  page.drawRectangle({ x: 222, y: 237, width: 398, height: 42, color: navy, borderColor: gold, borderWidth: 1.8 });
-  centered(page, course, w / 2, 250, display, courseSize, rgb(1, 1, 1));
+  const courseFont = isLatinOnly(args.courseTitle) ? display : body;
+  const courseSize = fitFontSize(course, courseFont, 560, 21, 13);
+  const courseWidth = courseFont.widthOfTextAtSize(course, courseSize);
+  const badgeWidth = Math.max(240, Math.min(620, courseWidth + 72));
+  const badgeX = (w - badgeWidth) / 2;
+  if (!background) page.drawRectangle({ x: badgeX, y: 237, width: badgeWidth, height: 42, color: navy, borderColor: gold, borderWidth: 1.8 });
+  centered(page, course, w / 2, 250, courseFont, courseSize, rgb(1, 1, 1));
 
   const program = args.programTitle?.trim();
   if (program) {
@@ -238,11 +293,11 @@ function drawCourseCompletionLayout(args: {
   page.drawLine({ start: { x: 72, y: 91 }, end: { x: 770, y: 91 }, thickness: 0.7, color: gold });
   page.drawText("Completion Date:", { x: 90, y: 68, font: body, size: 9, color: ink });
   page.drawText(date, { x: 90, y: 53, font: display, size: 10, color: ink });
-  page.drawCircle({ x: w / 2, y: 67, size: 32, color: gold, borderColor: paleGold, borderWidth: 2 });
-  page.drawCircle({ x: w / 2, y: 67, size: 25, color: emerald, borderColor: cream, borderWidth: 1.3 });
-  page.drawCircle({ x: w / 2, y: 67, size: 19, borderColor: paleGold, borderWidth: 0.8 });
-  centered(page, "AIM", w / 2, 64, display, 11, cream);
-  if (signature) page.drawImage(signature, { x: 633, y: 62, width: 82, height: 30 });
+  if (!background) drawSealMedallion(page, w / 2, 67, logo, gold, paleGold, emerald, cream, display);
+  if (signature) {
+    const dims = signature.scaleToFit(118, 36);
+    page.drawImage(signature, { x: 677 - dims.width / 2, y: 62, width: dims.width, height: dims.height });
+  }
   page.drawLine({ start: { x: 610, y: 57 }, end: { x: 744, y: 57 }, thickness: 0.8, color: navy });
   centered(page, args.signatoryTitle || "Director of Academic Affairs", 677, 43, display, 7.5, ink);
   centered(page, signatoryOrg, 677, 32, body, 7, ink);
@@ -280,12 +335,14 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
       : display;
   const logoBytes = await readOptionalPng(data.logoUrl, "public/images/certificate/logo.png");
   const signatureBytes = await readOptionalPng(data.directorSignatureUrl, "public/images/certificate/signature.png");
+  const backgroundBytes = await readOptionalPng(data.templateBackgroundUrl, "public/images/certificate/course-completion-bg.png");
   const logo = logoBytes ? await pdf.embedPng(logoBytes).catch(() => null) : null;
   const signature = signatureBytes ? await pdf.embedPng(signatureBytes).catch(() => null) : null;
+  const background = backgroundBytes ? await pdf.embedPng(backgroundBytes).catch(() => null) : null;
 
   if (type === "COURSE" && templateId === "classic-emerald") {
     drawCourseCompletionLayout({
-      page, body, display, script, logo, signature,
+      page, body, display, script, logo, signature, background,
       studentName: data.studentName, courseTitle: data.courseTitle,
       programTitle: data.programTitle, certificateNo: data.certificateNo,
       issuedAt: data.issuedAt, certificateTitle: data.certificateTitle,
