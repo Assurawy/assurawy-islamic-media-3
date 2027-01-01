@@ -103,6 +103,11 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
   }
 
   const resolvedProgramTitle = siteSettings?.certificateProgramTitle || (linkedProgramNames.length === 1 ? linkedProgramNames[0] : undefined);
+  const normalizedTagline =
+    !siteSettings?.siteTagline ||
+    siteSettings.siteTagline.trim().toLowerCase().includes("designing da'wah")
+      ? "Knowledge. Faith. Transformation."
+      : siteSettings.siteTagline;
 
   let pdfBytes: Uint8Array;
   try {
@@ -115,8 +120,9 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
       templateId: siteSettings?.activeCertificateTemplate || "classic-emerald",
       programTitle: resolvedProgramTitle,
       logoUrl: siteSettings?.logoUrl,
+      templateBackgroundUrl: "/images/certificate/course-completion-bg.png",
       organizationName: siteSettings?.siteName || "ASSURAWY ISLAMIC MEDIA",
-      tagline: siteSettings?.siteTagline || "Knowledge. Faith. Transformation.",
+      tagline: normalizedTagline,
       signatoryTitle: "Director of Academic Affairs",
       signatoryOrg: siteSettings?.siteName || "Assurawy Islamic Media",
       verifyUrl: `${new URL(_req.url).origin}/verify/${encodeURIComponent(certificate.certificateNo)}`,
