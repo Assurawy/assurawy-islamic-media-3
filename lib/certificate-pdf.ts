@@ -421,13 +421,14 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   }
 
   const hasScore = typeof data.totalScore === "number" && typeof data.maxScore === "number" && typeof data.overallPercentage === "number" && data.maxScore > 0;
-  if (hasScore) {
+  {
     const tableW = 500, tableH = 30, tx = center - tableW / 2, ty = 132;
     page.drawRectangle({ x: tx, y: ty, width: tableW, height: tableH, color: rgb(0.94, 0.93, 0.89), borderColor: theme.secondary, borderWidth: 1 });
     const rank = data.scoreRank && data.scoreCohortSize ? `Rank: ${data.scoreRank}/${data.scoreCohortSize}` : "Rank: N/A";
-    const values = [`Score: ${data.totalScore}/${data.maxScore}`, `Result: ${data.overallPercentage}%`, rank];
-    values.forEach((v, i) => centered(page, v, tx + tableW * (i + 0.5) / 3, ty + 11, body, 8.5, theme.ink));
-    const remarks = data.scoreRemarks || (data.overallPercentage >= 90 ? "Outstanding performance" : data.overallPercentage >= 80 ? "Excellent performance" : data.overallPercentage >= 70 ? "Very good performance" : data.overallPercentage >= 60 ? "Good effort — keep improving" : "Course completed — keep learning");
+    const scoreText = hasScore ? `Score: ${data.totalScore}/${data.maxScore}` : "Score: N/A";
+    const resultText = hasScore ? `Result: ${data.overallPercentage}%` : "Result: N/A";
+    [scoreText, resultText, rank].forEach((v, i) => centered(page, v, tx + tableW * (i + 0.5) / 3, ty + 11, body, 8.5, theme.ink));
+    const remarks = data.scoreRemarks || (hasScore ? (data.overallPercentage! >= 90 ? "Outstanding performance" : data.overallPercentage! >= 80 ? "Excellent performance" : data.overallPercentage! >= 70 ? "Very good performance" : data.overallPercentage! >= 60 ? "Good effort — keep improving" : "Course completed — keep learning") : "Assessment result not recorded for this certificate.");
     centered(page, `Academic Remark: ${remarks}`, center, 119, body, 8, theme.accent);
   }
 
