@@ -19,7 +19,6 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
     where: { id: params.id },
     include: {
       quiz: { select: { id: true } },
-      releaseAt: true,
       module: { select: { courseId: true } },
     },
   });
