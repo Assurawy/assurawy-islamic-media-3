@@ -126,10 +126,10 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
 
   const resolvedProgramTitle = siteSettings?.certificateProgramTitle || (linkedProgramNames.length === 1 ? linkedProgramNames[0] : undefined);
   const normalizedTagline =
-    !siteSettings?.siteTagline ||
-    siteSettings.siteTagline.trim().toLowerCase().includes("designing da'wah")
+    !siteSettings?.siteTagline?.trim() ||
+    /designing da['’]wah/i.test(siteSettings.siteTagline)
       ? "Knowledge. Faith. Transformation."
-      : siteSettings.siteTagline;
+      : siteSettings.siteTagline.trim();
 
   let pdfBytes: Uint8Array;
   try {
@@ -143,6 +143,7 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
       programTitle: resolvedProgramTitle,
       logoUrl: siteSettings?.logoUrl,
       templateBackgroundUrl: "/images/certificate/course-completion-bg.png",
+      directorSignatureUrl: "/images/certificate/signature.png",
       organizationName: siteSettings?.siteName || "ASSURAWY ISLAMIC MEDIA",
       tagline: normalizedTagline,
       signatoryTitle: "Director of Academic Affairs",

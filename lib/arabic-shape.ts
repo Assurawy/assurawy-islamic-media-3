@@ -7,8 +7,9 @@
  * Arabic-only phrases and mixed Arabic/Latin names are supported; all
  * other text is kept as independent LTR runs.
  *
- * DejaVu Sans is embedded by lib/certificate-pdf.ts and contains the
- * Arabic Presentation Forms-B glyphs used by this helper.
+ * Amiri Regular/Bold are embedded by lib/certificate-pdf.ts. This helper
+ * supplies presentation forms and a conservative visual-order pass because
+ * pdf-lib does not run OpenType shaping or the Unicode BiDi algorithm.
  */
 
 // base codepoint -> [isolated, initial, medial, final] (0 = form not defined)
