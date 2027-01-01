@@ -46,7 +46,7 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
     // Two courses can share a title; show no results rather than the wrong ones.
 
     const course = matches.length === 1 ? matches[0] : null;
-    linkedProgramNames = Array.from(new Set((course?.programCourses ?? []).map((item) => item.level.program.title)));
+    linkedProgramNames = Array.from(new Set((course?.programCourses ?? []).map((item) => item.level.program.name)));
 
 
     const quizIds = (course?.modules ?? [])
