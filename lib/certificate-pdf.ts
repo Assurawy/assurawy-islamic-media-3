@@ -212,9 +212,10 @@ function drawCourseCompletionLayout(args: {
 
   centered(page, "This is to certify that", w / 2, 377, body, 13, ink);
   const name = shapeArabic(args.studentName.trim());
+  const nameFont = Array.from(args.studentName).every((character) => (character.codePointAt(0) || 0) <= 255) ? script : display;
   let nameSize = 36;
-  while (script.widthOfTextAtSize(name, nameSize) > 650 && nameSize > 22) nameSize -= 1;
-  centered(page, name, w / 2, 330, script, nameSize, navy);
+  while (nameFont.widthOfTextAtSize(name, nameSize) > 650 && nameSize > 22) nameSize -= 1;
+  centered(page, name, w / 2, 330, nameFont, nameSize, navy);
   page.drawLine({ start: { x: 155, y: 316 }, end: { x: 687, y: 316 }, thickness: 1.2, color: gold });
   centered(page, "has successfully completed the course", w / 2, 288, body, 12, ink);
 
@@ -282,7 +283,7 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   const logo = logoBytes ? await pdf.embedPng(logoBytes).catch(() => null) : null;
   const signature = signatureBytes ? await pdf.embedPng(signatureBytes).catch(() => null) : null;
 
-  if (type === "COURSE") {
+  if (type === "COURSE" && templateId === "classic-emerald") {
     drawCourseCompletionLayout({
       page, body, display, script, logo, signature,
       studentName: data.studentName, courseTitle: data.courseTitle,
