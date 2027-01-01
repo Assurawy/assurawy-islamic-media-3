@@ -1,0 +1,199 @@
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans, Playfair_Display, Fira_Code, Cinzel, Amiri } from "next/font/google";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import SiteHeader from "@/components/SiteHeader";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import PushNotificationManager from "@/components/PushNotificationManager";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { isSupportedLang, type Lang } from "@/lib/i18n";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+// 1. Primary Sans Font
+const inter = Plus_Jakarta_Sans({ 
+  subsets: ["latin"], 
+  variable: "--font-inter",
+  display: "swap"
+});
+
+// 2. Serif Font
+const playfair = Playfair_Display({ 
+  subsets: ["latin"], 
+  variable: "--font-playfair",
+  display: "swap"
+});
+
+// 3. Monospace Code Font
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap"
+});
+
+// 4. Modern Display Font
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  variable: "--font-cinzel",
+  display: "swap"
+});
+
+// 5. Arabic / Calligraphy Font
+const amiri = Amiri({
+  weight: ["400", "700"],
+  subsets: ["arabic"],
+  variable: "--font-amiri",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Assurawy | Premier Islamic & Qur'an Academy",
+  description: "Authentic Qur'anic studies, Tajweed, Tafseer, and classical Islamic learning for discerning students.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Assurawy",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#114B36",
+};
+
+import { getDictionary } from "@/lib/i18n";
+
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  let settings = null;
+  try {
+    const db = prisma as any;
+    settings = await db.siteSettings.findUnique({
+      where: { id: "default" },
+    });
+  } catch (error) {
+    console.error("Error loading layout settings:", error);
+  }
+
+  const primaryColor = "#114B36";
+
+  // Language priority: explicit cookie choice (set by LanguageSwitcher) >
+  // the logged-in user's saved preference > the admin's site-wide default.
+  const cookieStore = await cookies();
+  const cookieLang = cookieStore.get("lang")?.value;
+  let resolvedLang: string | undefined = isSupportedLang(cookieLang) ? cookieLang : undefined;
+
+  if (!resolvedLang) {
+    const session = await getSession();
+    if (session) {
+      const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { language: true } });
+      if (isSupportedLang(user?.language)) resolvedLang = user!.language;
+    }
+  }
+
+  const defaultLang: Lang = (resolvedLang as Lang) || (isSupportedLang(settings?.defaultLanguage) ? settings.defaultLanguage : "ha");
+  const isRtl = defaultLang === "ar";
+
+  const t = getDictionary(defaultLang);
+
+  return (
+    <html 
+      lang={defaultLang} 
+      dir={isRtl ? "rtl" : "ltr"} 
+      suppressHydrationWarning
+      className={`${inter.variable} ${playfair.variable} ${firaCode.variable} ${cinzel.variable} ${amiri.variable} scroll-smooth`}
+      style={{ "--primary-color": primaryColor } as React.CSSProperties}
+    >
+      <body 
+        suppressHydrationWarning
+        className="font-sans text-deep bg-cream antialiased min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900"
+      >
+        <ServiceWorkerRegister />
+        <PushNotificationManager />
+        <LanguageProvider initialLang={defaultLang}>
+
+        {/* Unified site navigation: brand, links, language and profile controls. */}
+              <SiteHeader
+          siteName={settings?.siteName || "Assurawy"}
+          tagline={settings?.siteTagline || "Qur'an Academy"}
+          logoUrl={settings?.logoUrl || "/logo.png"}
+          links={[
+            { href: "/", label: t.home },
+            { href: "/quran-academy", label: t.academy },
+            { href: "/courses", label: t.courses },
+            { href: "/programs", label: t.programs },
+            { href: "/about", label: t.mission },
+            { href: "/contact", label: t.contact },
+          ]}
+        />
+
+  {/* 3. MAIN CONTENT */}
+        <main className="site-main flex-1 bg-cream text-deep">{children}</main>
+
+        {/* 4. LIGHT FOOTER */}
+        <footer className="relative bg-white text-slate-600 border-t border-slate-200 mt-auto overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 grid grid-cols-1 md:grid-cols-4 gap-10 relative z-10">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white font-bold text-base shadow-sm">
+                  ☪
+                </div>
+                <span className="font-serif text-xl font-bold tracking-wide text-primary">
+                  {settings?.siteName || "Assurawy"}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                {t.footerDesc}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="font-serif text-sm font-bold tracking-wider text-[#1E2421]">{t.navTitle}</h4>
+              <ul className="space-y-2.5 text-xs text-slate-500 font-medium">
+                <li><Link href="/quran-academy" className="hover:text-primary transition">{t.academy}</Link></li>
+                <li><Link href="/about" className="hover:text-primary transition">{t.mission}</Link></li>
+                <li><Link href="/dashboard" className="hover:text-primary transition">{t.portal}</Link></li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="font-serif text-sm font-bold tracking-wider text-primary">{t.academicTitle}</h4>
+              <ul className="space-y-2.5 text-xs text-slate-500 font-medium">
+                <li className="hover:text-slate-700 transition">{t.tajweed}</li>
+                <li className="hover:text-slate-700 transition">{t.memorization}</li>
+                <li className="hover:text-slate-700 transition">{t.tafseer}</li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="font-serif text-sm font-bold tracking-wider text-primary">{t.touchTitle}</h4>
+              <div className="text-xs text-slate-500 space-y-1.5 font-medium">
+                <p>Email: <span className="text-slate-800 font-semibold">info@assurawy.org</span></p>
+                <p>Campus: <span className="text-slate-800 font-semibold">Kano, Nigeria</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 py-6 text-center text-[11px] text-slate-400 font-medium">
+            <p>© {new Date().getFullYear()} {settings?.siteName || "Assurawy"} {t.rights}</p>
+          </div>
+        </footer>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}
