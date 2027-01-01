@@ -39,7 +39,7 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
             },
           },
         },
-        programCourses: { select: { level: { select: { program: { select: { title: true } } } } } },
+        programCourses: { select: { level: { select: { program: { select: { name: true } } } } } },
       },
     });
 
