@@ -36,6 +36,7 @@ type Level = {
   endDate: string | null;
   requireAllRequiredCourses: boolean;
   minimumCompletionPercentage: number;
+  certificatesEnabled: boolean;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   programCourses: ProgramCourse[];
   _count: { levelProgress: number };
@@ -317,6 +318,14 @@ export default function ProgramBuilderPage(props: { params: Promise<{ id: string
                 <Badge tone={STATUS_TONE[level.status]}>{level.status}</Badge>
               </div>
               <div className="flex gap-2">
+                <button
+                  disabled={busy}
+                  onClick={() => patchLevel(level.id, { certificatesEnabled: !level.certificatesEnabled })}
+                  aria-label={level.certificatesEnabled ? "Pause level certificates" : "Resume level certificates"}
+                  className={`focus-ring rounded-full border px-3 py-1.5 text-xs font-semibold ${level.certificatesEnabled ? "border-emerald/30 text-emerald hover:bg-emerald/5" : "border-gold/40 text-deep hover:bg-gold/10"}`}
+                >
+                  {level.certificatesEnabled ? "Pause certificates" : "Resume certificates"}
+                </button>
                 {level.status !== "PUBLISHED" && (
                   <button
                     disabled={busy}
@@ -334,6 +343,10 @@ export default function ProgramBuilderPage(props: { params: Promise<{ id: string
                   Delete
                 </button>
               </div>
+              <p className="mt-2 text-xs text-ink/55">
+                Level certificates: <strong>{level.certificatesEnabled ? "Enabled" : "Paused"}</strong>.
+                Pausing affects new level certificates only; student learning and progress continue.
+              </p>
             </div>
 
             {/* Level scheduling + completion rule */}

@@ -15,6 +15,7 @@ const ALLOWED_FIELDS = [
   "endDate",
   "requireAllRequiredCourses",
   "minimumCompletionPercentage",
+  "certificatesEnabled",
   "status",
   "order",
 ] as const;

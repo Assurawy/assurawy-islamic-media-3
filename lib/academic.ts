@@ -256,13 +256,15 @@ export async function recalculateLevelProgress(studentId: string, programLevelId
       { link: `/dashboard/roadmap` }
     ).catch(() => {});
 
-    await issueCertificate({
-      studentId,
-      title: `${level.program.name} — ${level.name}`,
-      type: "LEVEL",
-      programId: level.programId,
-      programLevelId: level.id,
-    }).catch(() => {});
+    if (level.certificatesEnabled) {
+      await issueCertificate({
+        studentId,
+        title: `${level.program.name} — ${level.name}`,
+        type: "LEVEL",
+        programId: level.programId,
+        programLevelId: level.id,
+      }).catch(() => {});
+    }
 
     await unlockNextLevel(studentId, level.programId, level.order);
   }

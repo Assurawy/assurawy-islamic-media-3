@@ -917,6 +917,8 @@ model ProgramLevel {
   // "complete at least N% of required courses" rule instead.
   requireAllRequiredCourses   Boolean       @default(true)
   minimumCompletionPercentage Int           @default(100)
+  // Controls only automatic LEVEL certificates; learning and progression continue while paused.
+  certificatesEnabled         Boolean       @default(true)
   status                      ProgramStatus @default(DRAFT)
   createdAt                   DateTime      @default(now())
   updatedAt                   DateTime      @updatedAt
