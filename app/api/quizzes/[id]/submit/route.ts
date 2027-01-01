@@ -6,6 +6,7 @@ import { notify } from "@/lib/notifications";
 import { notifyQuizResult } from "@/lib/whatsapp";
 import { completeLessonForStudent, completeProgramLessonForStudent } from "@/lib/lesson-complete";
 import { isLessonLocked, isProgramLessonLocked } from "@/lib/lesson-lock";
+import { isLessonAvailableToStudent } from "@/lib/lesson-release";
 export const dynamic = 'force-dynamic';
 type Answers = Record<string, string>;
 
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   }
 
   const courseId = quiz.lesson.module.courseId;
+  if (!(await isLessonAvailableToStudent(session.sub, quiz.lessonId, quiz.lesson.releaseAt, programCourseId))) return NextResponse.json({ error: "This lesson has not been released yet.", locked: true }, { status: 403 });
 
   const enrollment = await prisma.enrollment.findUnique({
     where: {

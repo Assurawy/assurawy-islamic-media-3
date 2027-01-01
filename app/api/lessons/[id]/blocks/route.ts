@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/session";
 import { getOwnedCourseByLesson } from "@/lib/course-access";
 import { validateBlockContent } from "@/lib/lesson-blocks";
+import { isLessonAvailableToStudent } from "@/lib/lesson-release";
 export const dynamic = "force-dynamic";
 
 // GET - list a lesson's content blocks, ordered.
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ id: strin
     // Not the owning teacher/an admin — must be an enrolled student.
     const lesson = await prisma.lesson.findUnique({
       where: { id: params.id },
-      select: { module: { select: { courseId: true } } },
+      select: { releaseAt: true, module: { select: { courseId: true } } },
     });
     if (!lesson) {
       return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
@@ -45,6 +46,8 @@ export async function GET(req: NextRequest, props: { params: Promise<{ id: strin
     if (!enrollment) {
       return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
     }
+    const programCourseId = new URL(req.url).searchParams.get("programCourseId");
+    if (!(await isLessonAvailableToStudent(session.sub, params.id, lesson.releaseAt, programCourseId))) return NextResponse.json({ error: "This lesson has not been released yet.", locked: true }, { status: 403 });
   }
 
   const includeDrafts = wantsPreview && Boolean(owned);

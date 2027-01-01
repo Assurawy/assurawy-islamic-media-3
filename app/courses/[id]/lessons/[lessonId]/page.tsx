@@ -4,7 +4,7 @@ import T, { translateT } from "@/components/dashboard/T";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 import { useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import QuizTimer from "@/components/QuizTimer";
 import BlockRenderer, { type ContentBlock } from "@/components/lessons/BlockRenderer";
@@ -44,6 +44,7 @@ export default function LessonPlayerPage() {
   const { lang, t } = useLanguage();
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const programCourseId = searchParams.get("programCourseId");
 
 
@@ -109,7 +110,7 @@ export default function LessonPlayerPage() {
       })
       .catch((e) => setError(e.message));
 
-    fetch(`/api/lessons/${lessonId}/blocks`)
+    fetch(`/api/lessons/${lessonId}/blocks${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`)
       .then((r) => r.json())
       .then((data) => setBlocks(data.blocks ?? []))
       .catch(() => {
@@ -117,6 +118,21 @@ export default function LessonPlayerPage() {
         // fine with an empty block list.
       });
   }, [lessonId]);
+
+  async function advanceToNextLesson() {
+    try {
+      const url = `/api/lessons/${lessonId}${programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : ""}`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      const next = data.nextLesson;
+      setNextLesson(next ?? null);
+      if (next && !next.locked) {
+        const query = programCourseId ? `?programCourseId=${encodeURIComponent(programCourseId)}` : "";
+        router.push(`/courses/${courseId}/lessons/${next.id}${query}`);
+      }
+    } catch { /* Completion remains saved if navigation refresh fails. */ }
+  }
 
   async function markComplete() {
     setMarking(true);
@@ -136,6 +152,7 @@ export default function LessonPlayerPage() {
     }
     if (data.certificateIssued) parts.push("🎓 Certificate earned! Check your dashboard.");
     setFlash(parts.join(" · ") || "Lesson marked complete.");
+    void advanceToNextLesson();
   }
 
   async function submitQuiz(auto = false) {
@@ -156,6 +173,7 @@ export default function LessonPlayerPage() {
     setQuizResult(data.attempt);
     if (data.attempt.passed) {
       setCompleted(true);
+      void advanceToNextLesson();
     }
     if (data.gamification) {
       const parts: string[] = [];

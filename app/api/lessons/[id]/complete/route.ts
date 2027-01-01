@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { completeLessonForStudent, completeProgramLessonForStudent } from "@/lib/lesson-complete";
 import { isLessonLocked, isProgramLessonLocked } from "@/lib/lesson-lock";
+import { isLessonAvailableToStudent } from "@/lib/lesson-release";
 export const dynamic = 'force-dynamic';
 
 export async function POST(_req: Request, props: { params: Promise<{ id: string }> }) {
@@ -18,6 +19,7 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
     where: { id: params.id },
     include: {
       quiz: { select: { id: true } },
+      releaseAt: true,
       module: { select: { courseId: true } },
     },
   });
@@ -39,6 +41,8 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
     const programEnrollment = await prisma.programEnrollment.findUnique({ where: { studentId_programId: { studentId: session.sub, programId: placement.level.programId } }, select: { id: true } });
     if (!programEnrollment) return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 });
   }
+
+  if (!(await isLessonAvailableToStudent(session.sub, lesson.id, lesson.releaseAt, programCourseId))) return NextResponse.json({ error: "This lesson has not been released yet.", locked: true }, { status: 403 });
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },

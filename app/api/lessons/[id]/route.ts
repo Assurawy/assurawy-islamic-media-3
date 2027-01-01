@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, getSession } from "@/lib/session";
 import { getOwnedCourseByLesson } from "@/lib/course-access";
 import { isLessonLocked, isProgramLessonLocked } from "@/lib/lesson-lock";
+import { isLessonAvailableToStudent, isLessonReleased } from "@/lib/lesson-release";
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
@@ -51,6 +52,7 @@ export async function GET(_req: NextRequest, props: Params) {
       const enrollment = await prisma.enrollment.findUnique({ where: { studentId_courseId: { studentId: session.sub, courseId: course.id } } });
       if (!enrollment) return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
     }
+    if (!(await isLessonAvailableToStudent(session.sub, lesson.id, lesson.releaseAt, programCourseId))) return NextResponse.json({ error: "This lesson has not been released yet.", locked: true, releaseAt: lesson.releaseAt }, { status: 403 });
     if (course.sequentialUnlockEnabled) {
       const locked = programCourseId
         ? await isProgramLessonLocked(session.sub, course.id, lesson.id, programCourseId)
@@ -103,7 +105,7 @@ export async function GET(_req: NextRequest, props: Params) {
     include: {
       modules: {
         orderBy: { order: "asc" },
-        include: { lessons: { orderBy: { order: "asc" }, select: { id: true, title: true } } },
+        include: { lessons: { orderBy: { order: "asc" }, select: { id: true, title: true, releaseAt: true } } },
       },
     },
   });
@@ -115,9 +117,12 @@ export async function GET(_req: NextRequest, props: Params) {
   // Whether the NEXT lesson is locked, so the UI can show a lock icon
   // on the "Next Lesson" link instead of the student hitting a 403
   // after clicking through.
-  let nextLessonLocked = false;
+  let nextLessonLocked = Boolean(nextLessonRaw && !isLessonReleased(nextLessonRaw.releaseAt));
   if (nextLessonRaw && session.role === "STUDENT" && course.sequentialUnlockEnabled) {
-    nextLessonLocked = await isLessonLocked(session.sub, course.id, nextLessonRaw.id);
+    const sequentiallyLocked = programCourseId
+      ? await isProgramLessonLocked(session.sub, course.id, nextLessonRaw.id, programCourseId)
+      : await isLessonLocked(session.sub, course.id, nextLessonRaw.id);
+    nextLessonLocked = nextLessonLocked || sequentiallyLocked;
   }
   const nextLesson = nextLessonRaw ? { ...nextLessonRaw, locked: nextLessonLocked } : null;
 
@@ -146,10 +151,20 @@ export async function PATCH(req: NextRequest, props: Params) {
   const owned = await getOwnedCourseByLesson(params.id, session);
   if (!owned) return NextResponse.json({ error: "Lesson not found or not yours." }, { status: 404 });
 
-  const { title, videoUrl, audioUrl, content, order } = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({}));
+  const { title, videoUrl, audioUrl, content, order } = body;
+  let releaseAt: Date | null | undefined;
+  if (Object.prototype.hasOwnProperty.call(body, "releaseAt")) {
+    if (session.role !== "ADMIN") return NextResponse.json({ error: "Only admins can change lesson release dates." }, { status: 403 });
+    if (body.releaseAt === null || body.releaseAt === "") releaseAt = null;
+    else {
+      releaseAt = new Date(body.releaseAt);
+      if (!Number.isFinite(releaseAt.getTime())) return NextResponse.json({ error: "Invalid lesson release date." }, { status: 400 });
+    }
+  }
   const updated = await prisma.lesson.update({
     where: { id: params.id },
-    data: { title, videoUrl, audioUrl, content, order },
+    data: { title, videoUrl, audioUrl, content, order, ...(releaseAt !== undefined ? { releaseAt } : {}) },
   });
 
   return NextResponse.json({ lesson: updated });

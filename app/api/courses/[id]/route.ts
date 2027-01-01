@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, getSession } from "@/lib/session";
 import { notifyMany } from "@/lib/notifications";
+import { isLessonAvailableToStudent } from "@/lib/lesson-release";
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
@@ -63,23 +64,15 @@ export async function GET(_req: NextRequest, props: Params) {
   return NextResponse.json({
     course: {
       ...course,
-      modules: course.modules.map((m) => ({
+      modules: await Promise.all(course.modules.map(async (m) => ({
         ...m,
-        lessons: m.lessons.map((l) =>
-          canSeeContent
-            ? l
-            : {
-                id: l.id,
-                title: l.title,
-                order: l.order,
-                moduleId: l.moduleId,
-                videoUrl: null,
-                audioUrl: null,
-                content: null,
-                attachments: [],
-                quiz: l.quiz,
-              }
-        ),
+        lessons: await Promise.all(m.lessons.map(async (l) => {
+          const released = session?.role !== "STUDENT" || await isLessonAvailableToStudent(session.sub, l.id, l.releaseAt);
+          return canSeeContent && released ? l : {
+            id: l.id, title: l.title, order: l.order, moduleId: l.moduleId, releaseAt: l.releaseAt,
+            videoUrl: null, audioUrl: null, content: null, attachments: [], quiz: released ? l.quiz : null,
+          };
+        })),
       })),
     },
   });

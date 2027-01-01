@@ -36,6 +36,7 @@ type Course = {
 import { uploadFileToStorage } from "@/lib/upload-client";
 import { AttachmentViewer } from "@/components/lessons/AttachmentViewer";
 import LessonBlockEditor from "@/components/lesson-editor/LessonBlockEditor";
+import LessonReleaseScheduler from "@/components/admin/LessonReleaseScheduler";
 
 /**
  * Deletes a lesson or module, handling the "students already have progress
@@ -261,6 +262,8 @@ export default function CourseManagePage() {
           building the course. Leave blank to just show the current lesson count.
         </p>
       </div>
+
+      {isAdmin && <LessonReleaseScheduler courseId={course.id} lessonCount={course.modules.reduce((sum, module) => sum + module.lessons.length, 0)} />}
 
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/70">{course.description}</p>
 

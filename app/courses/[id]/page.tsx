@@ -8,6 +8,7 @@ import EnrollButton from "@/components/EnrollButton";
 import type { Metadata } from "next";
 import { safeJsonLd } from "@/lib/json-ld";
 import { getLockedLessonIds } from "@/lib/lesson-lock";
+import { isLessonReleased } from "@/lib/lesson-release";
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const params = await props.params;
@@ -121,7 +122,8 @@ export default async function CourseDetailPage(props: { params: Promise<{ id: st
               <p className="font-display text-lg font-semibold text-deep">{m.title}</p>
               <ul className="mt-2 space-y-1 text-sm text-ink/70">
                 {m.lessons.map((l) => {
-                  const isLocked = isEnrolled && lockedLessonIds.has(l.id);
+                  const releaseLocked = !isLessonReleased(l.releaseAt);
+                  const isLocked = isEnrolled && (lockedLessonIds.has(l.id) || releaseLocked);
                   return (
                     <li key={l.id} className="flex items-center gap-2">
                       <span className="text-ink/30">▸</span>
@@ -135,7 +137,7 @@ export default async function CourseDetailPage(props: { params: Promise<{ id: st
                       ) : isLocked ? (
                         <span
                           className="flex items-center gap-1.5 text-ink/40"
-                          title={dictionary["Complete the previous lesson to unlock this one"] ?? "Complete the previous lesson to unlock this one"}
+                          title={releaseLocked ? `Available ${l.releaseAt?.toLocaleString()}` : (dictionary["Complete the previous lesson to unlock this one"] ?? "Complete the previous lesson to unlock this one")}
                         >
                           {l.title} <span className="text-xs">🔒</span>
                         </span>

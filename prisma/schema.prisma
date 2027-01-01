@@ -153,6 +153,7 @@ model Lesson {
   content     String?
   moduleId    String
   publishedAt DateTime?
+  releaseAt   DateTime?
   disciplinePoints Int @default(0)
   attachments Attachment[]
   module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
