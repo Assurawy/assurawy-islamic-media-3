@@ -401,8 +401,13 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   ]);
   const body = await pdf.embedFont(regularBytes, { subset: true });
   const display = await pdf.embedFont(boldBytes, { subset: true });
-  const arabic = await pdf.embedFont(amiriBytes, { subset: true });
-  const arabicBold = await pdf.embedFont(amiriBoldBytes, { subset: true });
+  // The shaping helper emits Arabic Presentation Forms (U+FE70–U+FEFF).
+  // Amiri's current cmap does not cover every emitted presentation-form glyph,
+  // which caused pdf-lib to embed blank .notdef glyphs. DejaVu Sans has the
+  // required presentation-form coverage and keeps Arabic visible until the
+  // shaping pipeline is replaced with full OpenType GSUB/Unicode BiDi support.
+  const arabic = await pdf.embedFont(regularBytes, { subset: true });
+  const arabicBold = await pdf.embedFont(boldBytes, { subset: true });
   const serifDisplay = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const script = await pdf.embedFont(StandardFonts.TimesRomanItalic);
   const displayFontFor = (value: string): PDFFont =>
