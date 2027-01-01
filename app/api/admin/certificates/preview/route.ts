@@ -24,6 +24,13 @@ export async function GET(request: NextRequest) {
       tagline: "Knowledge. Faith. Transformation.",
       signatoryTitle: "Director of Academic Affairs",
       signatoryOrg: "Assurawy Islamic Media",
+      totalScore: 46,
+      maxScore: 50,
+      overallPercentage: 92,
+      scoreRank: 2,
+      scoreCohortSize: 38,
+      scoreRemarks: "Outstanding performance — excellent understanding and consistency.",
+      duaText: "رَبِّ زِدْنِي عِلْمًا",
     });
     return new NextResponse(Buffer.from(pdf), {
       headers: {
