@@ -243,6 +243,52 @@ function drawSealMedallion(
   }
 }
 
+function drawCourseCompletionBackground(
+  page: PDFPage,
+  width: number,
+  height: number,
+  navy: ReturnType<typeof rgb>,
+  gold: ReturnType<typeof rgb>,
+  paleGold: ReturnType<typeof rgb>,
+  cream: ReturnType<typeof rgb>
+) {
+  page.drawRectangle({ x: 0, y: 0, width, height, color: cream });
+  page.drawSvgPath("M 0 595 L 220 595 C 158 552 76 500 0 426 Z", { color: navy });
+  page.drawSvgPath("M 842 595 L 622 595 C 684 552 766 500 842 426 Z", { color: navy });
+  page.drawSvgPath("M 0 0 L 0 116 C 65 67 139 28 224 0 Z", { color: navy });
+  page.drawSvgPath("M 842 0 L 842 116 C 777 67 703 28 618 0 Z", { color: navy });
+  page.drawRectangle({ x: 12, y: 12, width: width - 24, height: height - 24, borderColor: gold, borderWidth: 1.25 });
+  page.drawRectangle({ x: 20, y: 20, width: width - 40, height: height - 40, borderColor: paleGold, borderWidth: 0.45 });
+
+  for (let i = 0; i < 9; i++) {
+    const offset = i * 18;
+    page.drawLine({ start: { x: 8 + offset, y: 446 }, end: { x: 94 + offset, y: 594 }, thickness: 0.55, color: paleGold, opacity: 0.42 });
+    page.drawLine({ start: { x: width - 8 - offset, y: 446 }, end: { x: width - 94 - offset, y: 594 }, thickness: 0.55, color: paleGold, opacity: 0.42 });
+    page.drawLine({ start: { x: 8 + offset, y: 8 }, end: { x: 94 + offset, y: 116 }, thickness: 0.5, color: paleGold, opacity: 0.35 });
+    page.drawLine({ start: { x: width - 8 - offset, y: 8 }, end: { x: width - 94 - offset, y: 116 }, thickness: 0.5, color: paleGold, opacity: 0.35 });
+  }
+
+  for (const side of [-1, 1]) {
+    const baseX = side < 0 ? 46 : width - 46;
+    page.drawRectangle({ x: baseX - 4, y: 28, width: 8, height: 48, color: paleGold, opacity: 0.82 });
+    page.drawSvgPath("M 0 0 L 0 12 C 0 25 16 25 16 12 L 16 0 Z", { x: baseX - 8, y: 75, color: paleGold, opacity: 0.82 });
+    page.drawRectangle({ x: baseX - 2, y: 28, width: 4, height: 12, color: navy });
+    const domeX = side < 0 ? 106 : width - 138;
+    page.drawRectangle({ x: domeX, y: 28, width: 32, height: 24, color: paleGold, opacity: 0.82 });
+    page.drawSvgPath("M 0 0 C 0 30 32 30 32 0 Z", { x: domeX, y: 52, color: paleGold, opacity: 0.82 });
+    page.drawSvgPath("M 0 0 L 5 9 L 10 0 Z", { x: domeX + 11, y: 82, color: gold });
+  }
+
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 7; i++) {
+      const angle = (i / 6) * Math.PI * 0.82 + Math.PI * 0.08;
+      const x = width / 2 + side * Math.cos(angle) * 55;
+      const y = 66 + Math.sin(angle) * 38;
+      page.drawEllipse({ x, y, xScale: 3.2, yScale: 8, color: gold, opacity: 0.78, rotate: side < 0 ? -angle : angle });
+    }
+  }
+}
+
 function drawCourseCompletionLayout(args: {
   page: PDFPage; body: PDFFont; display: PDFFont; script: PDFFont;
   arabic: PDFFont; arabicBold: PDFFont;
@@ -268,16 +314,7 @@ function drawCourseCompletionLayout(args: {
   if (background) {
     page.drawImage(background, { x: 0, y: 0, width: w, height: h });
   } else {
-    page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: cream });
-    const corners = [
-      "M 0 595 L 218 595 C 151 552 72 510 0 440 Z",
-      "M 842 595 L 624 595 C 691 552 770 510 842 440 Z",
-      "M 0 0 L 260 0 C 181 38 79 95 0 171 Z",
-      "M 842 0 L 582 0 C 661 38 763 95 842 171 Z",
-    ];
-    for (const corner of corners) page.drawSvgPath(corner, { color: navy });
-    page.drawRectangle({ x: 12, y: 12, width: w - 24, height: h - 24, borderColor: gold, borderWidth: 1.2 });
-    page.drawRectangle({ x: 20, y: 20, width: w - 40, height: h - 40, borderColor: paleGold, borderWidth: 0.45 });
+    drawCourseCompletionBackground(page, w, h, navy, gold, paleGold, cream);
   }
 
   if (logo && !background) page.drawImage(logo, { x: 264, y: 508, width: 48, height: 48 });
@@ -340,8 +377,8 @@ function drawCourseCompletionLayout(args: {
   page.drawText(`Certificate No: ${args.certificateNo}`, { x: 90, y: 15, font: body, size: 6.2, color: ink });
   if (args.verifyUrl) {
     const verify = `Verify: ${args.verifyUrl}`;
-    const size = fitFontSize(verify, body, 590, 5.8, 4.5);
-    centered(page, verify, w / 2, 5, body, size, emerald);
+    const size = fitFontSize(verify, body, 350, 6, 4.5);
+    page.drawText(verify, { x: 405, y: 15, font: body, size, color: emerald });
   }
 }
 
