@@ -73,7 +73,7 @@ export async function GET(_req: NextRequest, props: Params) {
             videoUrl: null, audioUrl: null, content: null, attachments: [], quiz: released ? l.quiz : null,
           };
         })),
-      })),
+      }))),
     },
   });
 }

@@ -165,6 +165,7 @@ model Lesson {
   schedules   Schedule[]
 
   @@index([moduleId])
+  @@index([releaseAt])
   programProgress ProgramLessonProgress[]
 }
 

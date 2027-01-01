@@ -40,13 +40,24 @@ export async function GET(req: NextRequest, props: { params: Promise<{ id: strin
     if (!lesson) {
       return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
     }
-    const enrollment = await prisma.enrollment.findUnique({
-      where: { studentId_courseId: { studentId: session.sub, courseId: lesson.module.courseId } },
-    });
-    if (!enrollment) {
-      return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
-    }
     const programCourseId = new URL(req.url).searchParams.get("programCourseId");
+    if (programCourseId) {
+      const placement = await prisma.programCourse.findUnique({
+        where: { id: programCourseId },
+        select: { courseId: true, level: { select: { programId: true } } },
+      });
+      if (!placement || placement.courseId !== lesson.module.courseId) return NextResponse.json({ error: "Invalid program course placement." }, { status: 400 });
+      const programEnrollment = await prisma.programEnrollment.findUnique({
+        where: { studentId_programId: { studentId: session.sub, programId: placement.level.programId } },
+        select: { id: true },
+      });
+      if (!programEnrollment) return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 });
+    } else {
+      const enrollment = await prisma.enrollment.findUnique({
+        where: { studentId_courseId: { studentId: session.sub, courseId: lesson.module.courseId } },
+      });
+      if (!enrollment) return NextResponse.json({ error: "You are not enrolled in this course." }, { status: 403 });
+    }
     if (!(await isLessonAvailableToStudent(session.sub, params.id, lesson.releaseAt, programCourseId))) return NextResponse.json({ error: "This lesson has not been released yet.", locked: true }, { status: 403 });
   }
 
