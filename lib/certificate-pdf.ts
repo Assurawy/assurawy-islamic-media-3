@@ -187,14 +187,14 @@ function drawSealMedallion(
   cream: ReturnType<typeof rgb>,
   display: PDFFont
 ) {
-  page.drawPolygon([
-    { x: cx - 18, y: cy - 16 }, { x: cx - 28, y: cy - 46 },
-    { x: cx - 12, y: cy - 38 }, { x: cx - 4, y: cy - 48 }, { x: cx + 2, y: cy - 18 },
-  ], { color: gold });
-  page.drawPolygon([
-    { x: cx + 18, y: cy - 16 }, { x: cx + 28, y: cy - 46 },
-    { x: cx + 12, y: cy - 38 }, { x: cx + 4, y: cy - 48 }, { x: cx - 2, y: cy - 18 },
-  ], { color: gold });
+  page.drawSvgPath(
+    "M -18 -16 L -28 -46 L -12 -38 L -4 -48 L 2 -18 Z",
+    { x: cx, y: cy, color: gold }
+  );
+  page.drawSvgPath(
+    "M 18 -16 L 28 -46 L 12 -38 L 4 -48 L -2 -18 Z",
+    { x: cx, y: cy, color: gold }
+  );
   for (let i = 0; i < 18; i++) {
     const angle = (i / 18) * Math.PI * 2;
     page.drawCircle({ x: cx + Math.cos(angle) * 31, y: cy + Math.sin(angle) * 31, size: 5.5, color: gold });
