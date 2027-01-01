@@ -36,6 +36,10 @@ type CertificateData = {
   totalScore?: number;
   maxScore?: number;
   overallPercentage?: number;
+  scoreRank?: number;
+  scoreCohortSize?: number;
+  scoreRemarks?: string;
+  duaText?: string;
   organizationName?: string;
   tagline?: string;
   signatoryTitle?: string;
@@ -62,11 +66,11 @@ const TEMPLATES: Record<CertificateTemplateId, {
   accent: ReturnType<typeof rgb>; secondary: ReturnType<typeof rgb>;
 }> = {
   "classic-emerald": { label: "Classic Emerald", background: C.ivory, ink: C.deep, accent: C.emerald, secondary: C.gold },
-  "royal-midnight": { label: "Royal Midnight", background: C.ivory, ink: C.navy, accent: C.navy, secondary: C.gold },
-  "minimal-editorial": { label: "Minimal Editorial", background: C.white, ink: C.charcoal, accent: C.emerald, secondary: C.stone },
-  "andalusian-arch": { label: "Andalusian Arch", background: C.ivory, ink: C.deep, accent: C.teal, secondary: C.gold },
-  "ivory-crest": { label: "Ivory Crest", background: rgb(0.98, 0.96, 0.91), ink: C.deep, accent: C.emerald, secondary: C.gold },
-  "obsidian-gold": { label: "Obsidian Gold", background: C.ivory, ink: C.charcoal, accent: C.charcoal, secondary: C.gold },
+  "royal-midnight": { label: "Royal Midnight", background: rgb(0.975, 0.965, 0.925), ink: rgb(0.035, 0.075, 0.16), accent: rgb(0.035, 0.075, 0.16), secondary: rgb(0.78, 0.62, 0.30) },
+  "minimal-editorial": { label: "Minimal Editorial", background: rgb(0.985, 0.988, 0.992), ink: rgb(0.13, 0.17, 0.23), accent: rgb(0.20, 0.31, 0.45), secondary: rgb(0.70, 0.75, 0.81) },
+  "andalusian-arch": { label: "Andalusian Arch", background: rgb(0.975, 0.955, 0.90), ink: rgb(0.055, 0.19, 0.18), accent: rgb(0.035, 0.31, 0.30), secondary: rgb(0.73, 0.43, 0.22) },
+  "ivory-crest": { label: "Ivory Crest", background: rgb(0.99, 0.965, 0.91), ink: rgb(0.24, 0.10, 0.16), accent: rgb(0.40, 0.13, 0.22), secondary: rgb(0.75, 0.59, 0.31) },
+  "obsidian-gold": { label: "Obsidian Gold", background: rgb(0.975, 0.965, 0.93), ink: rgb(0.10, 0.105, 0.12), accent: rgb(0.10, 0.105, 0.12), secondary: rgb(0.82, 0.68, 0.39) },
 };
 
 const TITLES: Record<CertificateType, { en: string; ar: string; lead: string }> = {
@@ -416,18 +420,23 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
     y -= 12;
   }
 
-  if (typeof data.totalScore === "number" && typeof data.maxScore === "number" && typeof data.overallPercentage === "number" && data.maxScore > 0) {
-    const tableW = 390, tableH = 34, tx = center - tableW / 2, ty = 125;
-    page.drawRectangle({ x: tx, y: ty, width: tableW, height: tableH, color: rgb(0.96,0.94,0.89), borderColor: theme.secondary, borderWidth: 0.7 });
-    const values = [`Score: ${data.totalScore}/${data.maxScore}`, `Overall: ${data.overallPercentage}%`, data.overallPercentage >= 70 ? "Grade: Good" : "Grade: Completed"];
-    values.forEach((v, i) => centered(page, v, tx + tableW * (i + 0.5) / 3, ty + 12, body, 8, theme.ink));
+  const hasScore = typeof data.totalScore === "number" && typeof data.maxScore === "number" && typeof data.overallPercentage === "number" && data.maxScore > 0;
+  if (hasScore) {
+    const tableW = 500, tableH = 30, tx = center - tableW / 2, ty = 132;
+    page.drawRectangle({ x: tx, y: ty, width: tableW, height: tableH, color: rgb(0.94, 0.93, 0.89), borderColor: theme.secondary, borderWidth: 1 });
+    const rank = data.scoreRank && data.scoreCohortSize ? `Rank: ${data.scoreRank}/${data.scoreCohortSize}` : "Rank: N/A";
+    const values = [`Score: ${data.totalScore}/${data.maxScore}`, `Result: ${data.overallPercentage}%`, rank];
+    values.forEach((v, i) => centered(page, v, tx + tableW * (i + 0.5) / 3, ty + 11, body, 8.5, theme.ink));
+    const remarks = data.scoreRemarks || (data.overallPercentage >= 90 ? "Outstanding performance" : data.overallPercentage >= 80 ? "Excellent performance" : data.overallPercentage >= 70 ? "Very good performance" : data.overallPercentage >= 60 ? "Good effort — keep improving" : "Course completed — keep learning");
+    centered(page, `Academic Remark: ${remarks}`, center, 119, body, 8, theme.accent);
   }
 
   const date = data.issuedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  centered(page, `Issued on ${date}`, center, 104, body, 8, theme.secondary);
-  centered(page, shapeArabic("بارك الله فيك ونفع بك الإسلام والمسلمين"), center, 88, body, 10, theme.ink);
+  centered(page, `Issued on ${date}`, center, hasScore ? 104 : 116, body, 8, theme.secondary);
+  centered(page, shapeArabic(data.duaText || "رَبِّ زِدْنِي عِلْمًا"), center, hasScore ? 88 : 98, body, 11, theme.ink);
+  centered(page, "My Lord, increase me in knowledge.", center, hasScore ? 76 : 85, body, 7, theme.secondary);
 
-  const sigY = 68;
+  const sigY = 58;
   const left = contentLeft + 28, right = contentRight - 28;
   const sigCenterLeft = left + 95, sigCenterRight = right - 95;
   page.drawLine({ start: { x: sigCenterLeft - 78, y: sigY }, end: { x: sigCenterLeft + 78, y: sigY }, thickness: 0.8, color: theme.accent });
