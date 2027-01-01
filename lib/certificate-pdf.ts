@@ -79,7 +79,7 @@ const DEFAULT_WISH = "Barka da kammala karatu! Allah Ya sa albarka a ilimin da a
 function isLatinOnly(value: string): boolean {
   return Array.from(value).every((ch) => {
     const code = ch.codePointAt(0) || 0;
-    return code <= 0x024f || /\\s/.test(ch);
+    return code <= 0x024f || /\s/.test(ch);
   });
 }
 
@@ -283,7 +283,7 @@ function drawCourseCompletionLayout(args: {
   const program = args.programTitle?.trim();
   if (program) {
     centered(page, "under the", w / 2, 211, body, 11, ink);
-    centered(page, program, w / 2, 191, display, 13, navy);
+    centered(page, shapeArabic(program), w / 2, 191, display, 13, navy);
     centered(page, `program organized by ${signatoryOrg}.`, w / 2, 173, body, 10, ink);
   } else centered(page, `organized by ${signatoryOrg}.`, w / 2, 196, body, 11, ink);
 
@@ -330,9 +330,7 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   const serifDisplay = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const script = await pdf.embedFont(StandardFonts.TimesRomanItalic);
   const displayFontFor = (value: string): PDFFont =>
-    Array.from(value).every((character) => (character.codePointAt(0) || 0) <= 255)
-      ? serifDisplay
-      : display;
+    isLatinOnly(value) ? serifDisplay : display;
   const logoBytes = await readOptionalPng(data.logoUrl, "public/images/certificate/logo.png");
   const signatureBytes = await readOptionalPng(data.directorSignatureUrl, "public/images/certificate/signature.png");
   const backgroundBytes = await readOptionalPng(data.templateBackgroundUrl, "public/images/certificate/course-completion-bg.png");
