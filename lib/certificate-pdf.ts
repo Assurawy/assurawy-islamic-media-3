@@ -284,7 +284,7 @@ function drawCourseCompletionBackground(
       const angle = (i / 6) * Math.PI * 0.82 + Math.PI * 0.08;
       const x = width / 2 + side * Math.cos(angle) * 55;
       const y = 66 + Math.sin(angle) * 38;
-      page.drawEllipse({ x, y, xScale: 3.2, yScale: 8, color: gold, opacity: 0.78, rotate: side < 0 ? -angle : angle });
+      page.drawEllipse({ x, y, xScale: 3.2, yScale: 8, color: gold, opacity: 0.78 });
     }
   }
 }
